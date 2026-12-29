@@ -17,7 +17,10 @@ Guida interattiva in italiano per chi parte da zero con la stampa 3D a filamento
 |---|---|
 | 1A, teoria e PC | 0 Sicurezza · 1 Come funziona la stampa FDM · 2 Conoscere la X2D · 3 Bambu Studio e MakerWorld · 5 Claude 3D Builds · 6 Materiali · 7 Parametri · 8 Tinkercad (facoltativo) |
 | 1B, alla stampante | 4 Prima stampa guidata · progetti C1 e C1-bis |
-| 2, in preparazione | CAD parametrico con FreeCAD, laboratorio casa, AI per creare oggetti, Blender, difetti e diagnosi, manutenzione, plastico di terreno da DTM |
+| Laboratori | 9 FreeCAD parametrico e vaschetta per cassetto (C3) |
+| In preparazione | Altri progetti per la casa, AI per creare oggetti, Blender, difetti e diagnosi, manutenzione, plastico di terreno da DTM |
+
+Nel modulo 1 puoi seguire la deposizione in pianta e in sezione. I modelli STL dei laboratori sono generati nel browser. Prima di stampare controlla le misure e i percorsi nello slicer.
 
 I moduli con operazioni sulla macchina portano l'etichetta «da provare sulla macchina» finché non sono stati verificati sulla stampante.
 

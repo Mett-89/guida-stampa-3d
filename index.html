@@ -160,6 +160,22 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 .tag{margin-bottom:14px}.line{gap:8px}.field{font-size:15px}
 }
 @media(max-width:380px){.barinside{padding-inline:9px}.wrap{padding-inline:14px}#progress{font-size:12px}.splash .copy{padding-inline:18px}.splash h1{font-size:36px}}
+.labNav{border-block:1px solid var(--edge);margin-top:16px}
+.labNav button{display:grid;grid-template-columns:52px 1fr 24px;text-align:left;width:100%;padding:14px 6px;border:0;border-radius:0}
+.labNav button+button{border-top:1px solid var(--edge)}
+.labNav .indice{color:var(--teal);font:28px/1 var(--serif);font-variant-numeric:tabular-nums}
+.labNav b{font-size:18px}.labNav small{display:block;margin-top:3px;font-weight:400}
+.laboratorio{margin-block:24px;padding:20px;border-radius:12px;background:#e6f0ea}
+.laboratorio .art{width:100%;display:block;max-height:360px;margin:6px auto}
+.selettori{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px}
+.selettori button{flex:1 1 auto;padding-inline:12px}
+.laboratorio .split{gap:10px 16px}.laboratorio .split .field{font-size:14px}
+.laboratorio output{font-weight:600}
+.laboratorio .disegno{font-size:16px;line-height:1.55}
+.laboratorio .disegno b{color:#0d554b}
+.laboratorio .notaLab{padding:10px 0;border-top:1px solid #acc7bb;margin-top:12px}
+@media(max-width:580px){.laboratorio{padding:14px;margin-inline:-6px}.laboratorio .quote{grid-template-columns:1fr 1fr}.quote .field{justify-content:space-between}.labNav button{grid-template-columns:38px 1fr 21px}.selettori button{font-size:14px;padding:8px}}
+@media print{.laboratorio{background:white;padding:0}.labNav button{display:grid}.laboratorio .art{max-height:60mm}}
 .fdm-lab{text-align:left}.fdm-lab #layers{max-width:620px;margin:6px auto}.fdm-lab #height{font-size:15px;color:var(--soft)}.fdm-lab .line{margin:4px 0 16px}.fdm-lab label{gap:0;border-top:1px solid #b5cfc4;padding-top:12px}.fdm-lab #stadio{font-size:15px}.fdm-lab .meta{margin-top:-9px}.fdm-lab #quotaCorrente{font-size:14px}.fdm-lab output{font-weight:650}.fdm-lab .line button{flex:1 1 auto;padding:10px 12px}.fdm-lab #filo-play{min-width:106px}
 .rapidi{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px;font-size:15px}
 .rapidi button{padding:9px 13px;color:var(--teal);font-size:14px}
@@ -225,7 +241,127 @@ const sessions=[
  ['Disegnare un fermacavo su misura','Prepara la variante C1-bis con Claude 3D Builds o con il modello locale.',45,[5]],
  ['Confrontare le anteprime','Registra peso e durata di tre varianti prima di stampare.','30–45',[7]]
 ];
-const order=[0,1,2,3,6,5,7,8,4];
+// I laboratori hanno numeri stabili nel piano e nel file dei progressi.
+const laboratori=[
+ {id:9,titolo:'FreeCAD parametrico',sintesi:'Disegna una vaschetta per il cassetto e scarica il provino in STL.',tempo:'45 min',
+ obiettivo:'Parti dalle dimensioni utili di un cassetto. Disegna una vaschetta aperta e scopri quali quote devi cambiare per adattarla a un altro spazio.',
+ errore:'Se la tasca è profonda quanto il pezzo, il fondo scompare. In sezione verifica il fondo e lo spessore di entrambe le pareti prima di esportare.',corpo:cad,
+ domande:[
+ ['Quanto è larga la vaschetta con spazio di 90 mm e margine di 1 mm su ogni lato?','88 mm','89 mm','92 mm','Sottrai due volte il margine.'],
+ ['Quale operazione trasforma il rettangolo chiuso in un blocco?','Estrusione (Pad)','Tasca (Pocket)','Allineamento della vista','L’estrusione aggiunge materiale lungo una direzione.'],
+ ['Blocco alto 24 mm e fondo da 2 mm. Quanto è profonda la tasca?','22 mm','20 mm','24 mm','La profondità è l’altezza esterna meno lo spessore del fondo.'],
+ ['Dopo aver allargato solo il rettangolo esterno cosa controlli?','Lo spessore rimasto sulle pareti','La velocità della stampante','Il colore della bobina','Se il rettangolo interno non segue quello esterno, cambiano gli spessori.'],
+ ['Quale file conservi per modificare i vincoli in FreeCAD?','Il progetto FCStd','Solo il file STL','Una foto della vaschetta','Il progetto conserva schizzi e operazioni modificabili.']
+ ]}
+];
+for(const lab of laboratori)titles[lab.id]=lab.titolo;
+function indiceLab(){
+ return `<h2>Laboratori pratici</h2><p class="meta">${laboratori.filter(l=>passed(l.id)).length} di ${laboratori.length} completati · I risultati dei laboratori sono separati dagli otto moduli di base.</p>
+ <div class="labNav">${laboratori.map(l=>go('m'+l.id,`<span class="indice">${String(l.id).padStart(2,'0')}</span><span><b>${l.titolo}</b><small>${l.tempo} · ${l.sintesi}</small></span>${icon(locked('m'+l.id)?'lock':passed(l.id)?'ok':'right')}`)).join('')}</div>`
+}
+function sceltaLab(chiave,opzioni){
+ return '<div class="selettori">'+opzioni.map((t,i)=>`<button data-gruppo="${chiave}" data-indice="${i}" aria-pressed="${String(val(chiave,'0')===String(i))}">${t}</button>`).join('')+'</div>'
+}
+function cad(){
+ return `<h2>Dal rettangolo al solido</h2>
+ <p>Un disegno quotato indica quanto deve misurare un oggetto. In FreeCAD puoi fare in modo che le quote guidino direttamente la forma. Se hai già disegnato in 2D, il passaggio nuovo è decidere cosa deve restare fisso quando cambi una dimensione.</p>
+ <p>Per esempio, quando allarghi una vaschetta vuoi mantenere lo stesso spessore delle pareti. Il contorno esterno e quello interno dovranno quindi crescere insieme. È il principio del <b>modello parametrico</b>.</p>
+ <h2>In pratica</h2>
+ <p>Misura la larghezza e la profondità dello spazio disponibile in più punti e usa i valori minori. Scegli un’altezza che lasci libero il movimento del cassetto. Inizia dai valori di esempio, poi inserisci le tue misure.</p>
+ <section class="laboratorio" aria-label="Configuratore della vaschetta">
+ ${sceltaLab('faseCad',['Schizzo','Estrusione','Tasca','Sezione'])}
+ <div id="cadArt"></div>
+ <div id="cadText" class="disegno" aria-live="polite"></div>
+ <div class="split quote">${num('vanoX','Larghezza libera (mm)',92,25,240)}${num('vanoY','Profondità libera (mm)',62,25,240)}${num('vascaH','Altezza esterna (mm)',24,6,90)}${num('margineV','Margine per lato (mm)',1,0,4)}${num('pareteV','Parete (mm)',2,1.2,5)}${num('fondoV','Fondo (mm)',2,1.2,5)}</div>
+ <p class="small">Limiti di questo esercizio, fino a due decimali. Il margine è lo spazio fra oggetto e cassetto su ciascun lato.</p>
+ <div id="cadMisure" class="notaLab"></div>
+ <div class="line">${act('vasca-stl','Scarica la vaschetta STL','main','save')}${act('vasca-esempio','Ripristina l’esempio')}</div>
+ <p class="small">Il file contiene sempre la vaschetta completa in millimetri, anche quando guardi lo schizzo. Riaprila in Bambu Studio per verificare le quote. Il modello non include impostazioni di stampa.</p>
+ </section>
+ ${box('Una prova prima di aprire FreeCAD','Seleziona Tasca. Aumenta la larghezza libera di 10 mm e osserva la larghezza interna. Poi aumenta entrambe le pareti di 1 mm. Lo spazio interno si riduce di 2 mm.','tip')}
+ <h2>Ricostruisci C3 in FreeCAD</h2><p>Apri ${link('https://www.freecad.org/','FreeCAD')} sul computer. Tieni accanto le misure del configuratore. I nomi inglesi fra parentesi ti aiutano a trovare gli strumenti anche se la traduzione cambia.</p>
+ ${list([
+ '<b>Schizzo.</b> In Part Design crea un corpo (Body), poi uno schizzo (Sketch) sul piano XY. Disegna un rettangolo con il centro sull’origine. Applica i vincoli di larghezza e profondità esterne. Verifica che il rettangolo sia completamente vincolato.',
+ '<b>Estrusione.</b> Chiudi lo schizzo. Selezionalo e usa Pad per dare al rettangolo l’altezza esterna della vaschetta. Hai un blocco pieno.',
+ '<b>Tasca.</b> Crea uno schizzo sulla faccia superiore. Centra un secondo rettangolo sulla stessa verticale del primo. Assegna le due dimensioni interne, chiudi lo schizzo e usa Pocket verso il fondo per la profondità calcolata. Non scegliere il taglio passante.',
+ '<b>Modifica controllata.</b> Cambia una quota del primo schizzo e controlla che cosa è rimasto fermo. Se hai inserito due valori indipendenti, aggiorna anche il secondo rettangolo. Per legarli usa un’espressione nella quota interna, pari alla corrispondente dimensione esterna meno due volte la parete.',
+ '<b>Esportazione.</b> Conserva il progetto FCStd. Seleziona il risultato finale del corpo, esportalo come STL e controlla nello slicer il fondo, le pareti e l’apertura. Confronta le dimensioni con il file della guida.'
+ ])}
+ ${todo('cad',['Ho controllato che il rettangolo sia vincolato.','La tasca lascia il fondo previsto.','Ho confrontato i due modelli in anteprima.'])}
+ ${project(3)}<p class="small">Fonti · FreeCAD, ${link('https://www.freecad.org/news/tutorial-on-view-parameters/','quote nello schizzo')} e ${link('https://www.freecad.org/news/tutorial-multiple-operations-from-a-single-sketch/','operazioni di estrusione e tasca')}.</p>`
+}
+const quoteCad=['vanoX','vanoY','vascaH','margineV','pareteV','fondoV'];
+function dueDecimali(n){return Number.isFinite(n)&&Math.abs(n*100-Math.round(n*100))<1e-6}
+function misureVasca(){
+ const misure=quoteCad.map(readNum);
+ if(!misure.every(dueDecimali))return null;
+ const [x,y,h,m,s,f]=misure,w=x-2*m,d=y-2*m;
+ return {w,d,h,m,s,f,a:w-2*s,b:d-2*s,z:h-f}
+}
+function aggiornaCad(){
+ const v=misureVasca(),tasto=document.querySelector('[data-act=vasca-stl]');
+ tasto.disabled=!v;
+ if(!v){
+  $('cadArt').innerHTML='';$('cadMisure').textContent='';
+  $('cadText').innerHTML=box('Controlla le quote','Vano da 25 a 240 mm, altezza da 6 a 90 mm, margine da 0 a 4 mm, pareti e fondo da 1,2 a 5 mm. Usa al massimo due decimali.','warn');return
+ }
+ const {w,d,h,m,s,f,a,b,z}=v,passo=Number(val('faseCad','0')),dim=(...valori)=>valori.map(x=>fmt(x)).join(' × ')+' mm';
+ const k=Math.min(388/(w+.54*d),212/(h+.48*d));
+ const punto=([x,y,z])=>[245+(x-w/2+.54*(y-d/2))*k,146+(h/2-z-.48*(y-d/2))*k];
+ const poligono=(punti,colore)=>`<polygon points="${punti.map(p=>punto(p).join(',')).join(' ')}" fill="${colore}" stroke="#164f46" stroke-width="1.25" stroke-linejoin="round"/>`;
+ const rett=(m,z)=>[[m,m,z],[w-m,m,z],[w-m,d-m,z],[m,d-m,z]];
+ const base=rett(0,0),alto=rett(0,h),interno=rett(s,h),basso=rett(s,f);
+ const faccia=(r,t,i,c)=>poligono([r[i],r[(i+1)%4],t[(i+1)%4],t[i]],c);
+ let scena='';
+ const testo=(x,y,t)=>`<text x="${x}" y="${y}" font-size="17" font-weight="600" font-family="Segoe UI,Arial" fill="#153d37" text-anchor="middle">${t}</text>`;
+ if(passo===0||passo===3){
+  const front=passo===3,q=front?h:d,r=Math.min(380/w,196/q),x=(490-w*r)/2,y=(278-q*r)/2;
+  const forma=`M${x} ${y}h${w*r}v${q*r}H${x}Z`;
+  const vuoto=front?`M${x+s*r} ${y}v${z*r}h${a*r}V${y}Z`:'';
+  scena=`<path d="M245 28V254M35 139H455" stroke="#71988b" stroke-dasharray="4 5"/>
+   <path d="${forma} ${vuoto}" fill-rule="evenodd" fill="${front?'#dc6738':'#c3ddd0'}" stroke="#1b6657" stroke-width="2"/>
+   <path d="M${x} 255v9m0-4h${w*r}m0-5v9" stroke="#245f53"/>
+   ${testo(245,285,fmt(w)+' mm')}${testo(245,21,front?'Fondo '+fmt(f)+' mm':'Profondità '+fmt(d)+' mm')}`;
+ }else{
+  scena=poligono(alto,'#8fc6b2');
+  if(passo===2){
+   scena+=faccia(interno,basso,2,'#569d8b')+faccia(interno,basso,3,'#377b69')+poligono(basso,'#e1f1eb');
+   // I bordi vicini coprono il fondo quando la vaschetta è alta.
+   scena+=faccia(interno,basso,1,'#529986')+faccia(interno,basso,0,'#83bcaa');
+   for(let j=0;j<4;j++)scena+=faccia(alto,interno,j,'#ffb588')
+  }
+  scena+=faccia(base,alto,1,'#155548')+faccia(base,alto,0,'#3b8776');
+  scena+=testo(245,284,dim(w,d,h))
+ }
+ $('cadArt').innerHTML=svg('0 0 490 300','Vaschetta, '+['schizzo in pianta','blocco pieno','tasca aperta','sezione frontale'][passo],scena);
+ $('cadText').innerHTML=[
+  'Il rettangolo esterno misura <b>'+dim(w,d)+'</b>. Da ciascuna dimensione del vano togli due volte il margine scelto.',
+  'L’estrusione aggiunge <b>'+fmt(h)+' mm</b> di altezza. Per ora il blocco è pieno.',
+  'Scava una tasca di <b>'+dim(a,b)+'</b>, profonda <b>'+fmt(z)+' mm</b>.',
+  'La sezione mostra due pareti da <b>'+fmt(s)+' mm</b> e un fondo da <b>'+fmt(f)+' mm</b>.'
+ ][passo];
+ $('cadMisure').innerHTML=`<b>Esterno</b> · ${dim(w,d,h)}<br><b>Spazio interno</b> · ${dim(a,b,z)}<br><b>Capacità geometrica</b> · ${fmt(a*b*z/1000,1)} cm³`
+}
+// Quattro anelli di vertici. Fondo, pareti e bordo condividono gli spigoli.
+function vascaSTL({w,d,h,s,f}){
+ const anello=(m,z)=>[[m,m,z],[w-m,m,z],[w-m,d-m,z],[m,d-m,z]];
+ const b=anello(0,0),a=anello(0,h),i=anello(s,h),p=anello(s,f);
+ let file='solid vaschetta\n';
+ function faccia(n,A,B,C,D){
+  for(const triangolo of [[A,B,C],[A,C,D]]){
+   file+='facet normal '+n.join(' ')+'\nouter loop\n'+triangolo.map(v=>'vertex '+v.map(x=>+x.toFixed(3)).join(' ')+'\n').join('')+'endloop\nendfacet\n'
+  }
+ }
+ faccia([0,0,-1],...b.slice().reverse());faccia([0,0,1],...p);
+ [[0,-1,0],[1,0,0],[0,1,0],[-1,0,0]].forEach((n,j)=>{
+  const k=(j+1)%4;
+  faccia(n,b[j],b[k],a[k],a[j]);faccia([0,0,1],a[j],a[k],i[k],i[j]);
+  faccia(n.map(x=>-x),i[j],i[k],p[k],p[j])
+ });
+ return file+'endsolid vaschetta\n'
+}
+const order=[0,1,2,3,6,5,7,8,4,...laboratori.map(l=>l.id)];
+const isChapter=id=>typeof id==='string'&&/^m\d+$/.test(id)&&order.includes(+id.slice(1));
 const tools=[['progetti','folder','Progetti e diario'],['materiali','drop','Quale materiale?'],['calcolo','calc','Costo e durata'],['glossario','book','Glossario'],['dati','save','I miei progressi']];
 const routes=['inizio','macchina',...tools.map(t=>t[0]),...order.map(i=>'m'+i)];
 function go(id,txt,cl='',ico=''){return '<button class="'+cl+'" data-go="'+id+'">'+(ico?icon(ico):'')+txt+'</button>'}
@@ -239,7 +375,7 @@ function valid(o){
  if(!obj(o.campi)||!obj(o.quiz)||!Array.isArray(o.diario))return false;
  if(!Object.entries(o.campi).every(([k,v])=>/^[a-zA-Z][\w-]{0,60}$/.test(k)&&(typeof v==='boolean'||(typeof v==='string'&&v.length<=8000))))return false;
  if(!o.diario.every(e=>obj(e)&&['data','nome','nota','esito'].every(k=>typeof e[k]==='string'&&e[k].length<=8000)))return false;
- return Object.entries(o.quiz).every(([k,q])=>/^[0-8]$/.test(k)&&obj(q)&&[true,false].includes(q.valutato)&&Array.isArray(q.r)&&q.r.length===5&&q.r.every(x=>[-1,0,1,2].includes(x))&&(!q.valutato||!q.r.includes(-1))&&Number.isInteger(q.migliore)&&q.migliore>=0&&q.migliore<=5);
+ return Object.entries(o.quiz).every(([k,q])=>isChapter('m'+k)&&obj(q)&&[true,false].includes(q.valutato)&&Array.isArray(q.r)&&q.r.length===5&&q.r.every(x=>[-1,0,1,2].includes(x))&&(!q.valutato||!q.r.includes(-1))&&Number.isInteger(q.migliore)&&q.migliore>=0&&q.migliore<=5);
 }
 function toast(msg){$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3800)}
 function storageStatus(){
@@ -268,7 +404,7 @@ function shot(t){return '<div class="shot">'+icon('camera')+'<span><b>Foto da sc
 function table(cols,rows){return '<table><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td'+(i?' data-th="'+cols[i]+'"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 
 function passed(i){return (state.quiz[i]?.migliore||0)>=4}
-function locked(id){return !passed(0)&&(/^m[1-8]$/.test(id)||['progetti','materiali','macchina'].includes(id))}
+function locked(id){return !passed(0)&&((isChapter(id)&&id!=='m0')||['progetti','materiali','macchina'].includes(id))}
 function progress(){
  const done=order.filter(i=>i<8&&passed(i)).length;
  $('tally').textContent=done+' / 8';$('fill').style.width=(done*12.5)+'%';
@@ -280,7 +416,7 @@ function nav(){
  const item=(id,label,prefix,status='')=>`<button data-go="${id}" ${id===page?'aria-current="page"':''}>${prefix}${label}${locked(id)?icon('lock','end')+'<span class="visually">Bloccato</span>':status}</button>`;
  $('rail').innerHTML=`<div class="brand">${icon('logo')}<div><strong>Stampa 3D</strong><small>Bambu Lab X2D</small></div><button class="drawer" data-act="close" aria-label="Chiudi indice">${icon('x')}</button></div>
  <nav>${item('inizio','Il mio percorso',icon('home'))}<div class="navlabel">Moduli</div>
- ${titles.map((t,i)=>item('m'+i,i===3?'Bambu Studio':t,'<span class="num">0'+i+'</span>',passed(i)?icon('ok','end pass')+'<span class="visually">Superato</span>':'')).join('')}
+ ${titles.map((t,i)=>(i===9?'<div class="navlabel">Laboratori</div>':'')+item('m'+i,i===3?'Bambu Studio':t,'<span class="num">'+String(i).padStart(2,'0')+'</span>',passed(i)?icon('ok','end pass')+'<span class="visually">Superato</span>':'')).join('')}
  <div class="navlabel">Strumenti</div>${tools.map(([id,k,t])=>item(id,t,icon(k))).join('')}</nav>`;
  progress()
 }
@@ -327,12 +463,13 @@ function home(){
  ${start?go('m0','Inizia dalla sicurezza '+icon('arrow'),'hot'):act('resume','Riprendi da dove eri '+icon('arrow'),'hot')}
  <span class="trail">${start?'4 h 30 – 4 h 45 · Teoria e PC':('Riparti da '+(titles[+resume.slice(1)]||'Sicurezza'))}</span></div>${cover()}</section>
  <div class="spread"><h2>Il mio percorso</h2><span class="meta" style="align-self:end;margin-bottom:16px" id="sessionCount"></span></div>
- <p class="meta">29 dicembre 2026 – 10 gennaio 2027 · Spunta una sessione quando hai finito l’esercizio. La barra in alto conta i quiz superati.</p>
+ <p class="meta">29 dicembre 2026 – 10 gennaio 2027 · Spunta una sessione quando hai finito l’esercizio. La barra in alto conta i quiz superati nei moduli da 0 a 7.</p>
  <div class="agenda">${sessions.map(([t,d,time,ids],i)=>`<div class="session ${ids.includes(next)?'next':''}"><button data-go="m${ids.find(n=>!passed(n))??ids[0]}"><span class="code">S${i+1}</span><span><strong>${t}</strong><small>${d}</small></span><span class="time">${time} min</span>${icon(locked('m'+ids[0])?'lock':'right')}</button>${check('sessione'+i,'','','Sessione '+(i+1)+' completata')}</div>`).join('')}</div>
  <div class="line">${go('m8','Facoltativo · Etichetta con Tinkercad','plain','right')}</div>
  <h2>Alla stampante</h2><p>Dall’11 gennaio 2027, prova il modulo 4 con una persona esperta. Confronta il fermacavo scaricato e quello su misura sullo stesso cavo.</p>
  <div class="line">${go('m4','Prima stampa guidata','main','printer')}${go('progetti','Progetti e diario','','folder')}</div>
- ${details('In arrivo dopo la prima prova','<p>FreeCAD, progettazione per la casa e laboratorio di oggetti, altri strumenti di intelligenza artificiale, Blender, diagnosi dei difetti, manutenzione e plastico del terreno da un modello digitale delle quote.</p>')}
+ ${indiceLab()}
+ ${details('In arrivo dopo la prima prova','<p>Altri progetti per la casa, altri strumenti di intelligenza artificiale, Blender, diagnosi dei difetti, manutenzione e plastico del terreno da un modello digitale delle quote.</p>')}
  ${details('Usare la guida su più dispositivi',deviceHelp()+go('dati','Trasferisci progressi','plain','save'))}`
 }
 const warning=()=>'<div class="tag">'+icon('alert')+'Da provare sulla macchina</div>';
@@ -630,7 +767,7 @@ const videos=[
  [['hYdEYcgraD8','Le basi della stampa 3D · Supporti di stampa','Help3D','5:27','IT','Guarda dove è necessario sostenere una sporgenza.']],
  [['eA7CcwlLkDo','Come usare Tinkercad da zero','LemonPower21','6:01','IT','Individua il piano di lavoro.'],['uUaMfz7zumo','Cos’è Tinkercad?','paolo aliverti','6:53','IT','Osserva come si uniscono i solidi.']]
 ];
-function videoBlock(i){return videos[i].length?`<h2>Video di approfondimento</h2><p class="small">Visione dall’inizio (0:00). I passaggi specifici non sono cronometrati. Il lettore si collega a YouTube solo al tocco.${videos[i].some(v=>v[4]==='EN')?' Per i video in inglese prova Impostazioni → Sottotitoli → Traduzione automatica → Italiano, se disponibile.':''}</p>`+videos[i].map(([id,t,c,d,l,w])=>`<div class="videos"><h3>${t}</h3><p class="small">${c} · ${d} · ${l==='IT'?'Italiano':'Inglese'}</p><p>${w}</p><div id="v${id}"></div><div class="line">${navigator.onLine?act('play-'+id,'Guarda il video','','play'):''}${link('https://www.youtube.com/watch?v='+id,'Apri su YouTube')}${check('visto'+id,'Visto','','Segna come visto '+t)}</div></div>`).join(''):''}
+function videoBlock(i){return videos[i]?.length?`<h2>Video di approfondimento</h2><p class="small">Visione dall’inizio (0:00). I passaggi specifici non sono cronometrati. Il lettore si collega a YouTube solo al tocco.${videos[i].some(v=>v[4]==='EN')?' Per i video in inglese prova Impostazioni → Sottotitoli → Traduzione automatica → Italiano, se disponibile.':''}</p>`+videos[i].map(([id,t,c,d,l,w])=>`<div class="videos"><h3>${t}</h3><p class="small">${c} · ${d} · ${l==='IT'?'Italiano':'Inglese'}</p><p>${w}</p><div id="v${id}"></div><div class="line">${navigator.onLine?act('play-'+id,'Guarda il video','','play'):''}${link('https://www.youtube.com/watch?v='+id,'Apri su YouTube')}${check('visto'+id,'Visto','','Segna come visto '+t)}</div></div>`).join(''):''}
 // Domanda, risposta, due alternative, motivazione. L’ordine delle scelte è stabile anche dopo il ripristino.
 const quiz=[
 [
@@ -688,12 +825,17 @@ const quiz=[
  ['Quando ha senso cambiare colore?','Al primo strato delle lettere','A metà della base per forza','Dopo la fine','Controlla la quota in anteprima.'],
  ['Come verifichi lettere troppo sottili?','Scorro i percorsi nell’anteprima','Aumento il prezzo della bobina','Cambio il nome al file','Se parti del testo spariscono, ingrandisci i tratti.']
 ]];
+for(const lab of laboratori){
+ const i=lab.id;
+ lessons[i]=lab.corpo;goal[i]=lab.obiettivo;mistakes[i]=lab.errore;quiz[i]=lab.domande
+}
 function correct(i,j){return (i*2+[1,2,0,2,1][j])%3}
 function score(i,q){return q.r.filter((x,j)=>x===correct(i,j)).length}
 function quizBody(i){
  const q=state.quiz[i]||{r:Array(5).fill(-1)},ok=passed(i),n=score(i,q);
  const session=sessions.findIndex(row=>row[3].includes(i));
- const next=[1,2,3,6,null,7,5,4,4][i];
+ const seq=[0,1,2,3,6,5,7,4,...laboratori.map(l=>l.id)];
+ const next=i===8?9:(seq[seq.indexOf(i)+1]??null);
  return `<h2>Verifica le conoscenze</h2><p class="meta" id="quizState">${q.r.filter(x=>x>=0).length} risposte su 5</p><p>Servono 4 risposte corrette su 5. ${ok?'Modulo già superato.':i?'Puoi continuare e riprovare in seguito.':'Supera il quiz per aprire il percorso.'}</p>${quiz[i].map(([question,a,b,c,exp],j)=>{
  const idx=correct(i,j);
  return `<fieldset><legend>${j+1}. ${question}</legend>${[0,1,2].map(n=>`<label class="check ${q.valutato?(n===idx?'corretta':q.r[j]===n?'errata':''):''}"><input type="radio" name="q${j}" data-answer="${j}" value="${n}" ${q.r[j]===n?'checked':''} ${q.valutato?'disabled':''}>${[a,b,c][(n-idx+3)%3]}</label>`).join('')}${q.valutato?box(q.r[j]===idx?'Corretto':'Risposta corretta · '+a,exp,q.r[j]===idx?'tip':'warn'):''}</fieldset>`
@@ -709,10 +851,10 @@ function modulePage(i){
  return `<p class="lede">${goal[i]}</p><div class="rapidi noprint">${act('pratica',i===1?'Prova la simulazione':'In pratica')}${videos[i]?.length?act('video','Video'):''}${act('quiz','Quiz'+(passed(i)?' · superato':''))}</div><div id="lezione">${contenuto}</div>${box('Errori tipici',mistakes[i])}<div id="video">${videoBlock(i)}</div><section class="quiz" id="quiz">${quizBody(i)}</section>`
 }
 
-const projects=['C1 · Fermacavo da MakerWorld','C1-bis · Fermacavo su misura','C2 · Etichetta in rilievo'];
+const projects=['C1 · Fermacavo da MakerWorld','C1-bis · Fermacavo su misura','C2 · Etichetta in rilievo','C3 · Vaschetta per cassetto'];
 function project(i){
  return `<h3>${projects[i]}</h3><div class="split">${select('stato'+i,'Stato del progetto',['Da fare','File pronto','Stampato','Riuscito','Da correggere'])}${field('bobina'+i,'Bobina, marca e colore')}</div>
- ${area('note'+i,i===2?'Leggibilità, dimensioni e modifiche':'File, gioco misurato e prova sul cavo')}`
+ ${area('note'+i,i===2?'Leggibilità, dimensioni e modifiche':i===3?'Dimensioni del vano, margini e spessori':'File, gioco misurato e prova sul cavo')}`
 }
 function journal(){
  const rows=state.diario.map((e,i)=>[esc(e.data),esc(e.nome)+'<br>'+esc(e.esito),esc(e.nota),act('remove-'+i,'Rimuovi')]).reverse();
@@ -720,7 +862,7 @@ function journal(){
 }
 function localDate(){const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function projectsPage(){return `${warning()}<p>Verifica il fermacavo sempre sullo stesso cavo. Annota se entra senza forzare, quanto si muove e quale misura cambieresti. Per C2 osserva la leggibilità.</p>
- ${projects.map((_,i)=>project(i)+go('m'+[3,5,8][i],'Apri istruzioni','plain','right')).join('')}
+ ${projects.map((_,i)=>project(i)+go('m'+[3,5,8,9][i],'Apri istruzioni','plain','right')).join('')}
  <h2>Diario delle stampe</h2><p class="small">Le note sono personali. Non inserire dati riservati. Il diario è incluso nel file dei progressi.</p>
  <div class="split">${field('giorno','Data della prova',localDate(),'date')}${select('progetto','Progetto',projects)}${select('esito','Esito',['Riuscito','Da correggere','Interrotto'])}</div>
  ${area('voce','Tempo effettivo, materiale, risultato e prossima modifica')}<div class="line">${act('add','Aggiungi al diario','main')}${act('csv','Esporta CSV')}</div><div id="journal">${journal()}</div>`}
@@ -810,6 +952,7 @@ function csv(){
 function refresh(){
  if($('sessionCount'))$('sessionCount').textContent=sessions.filter((_,i)=>val('sessione'+i)===true).length+' di 6 sessioni';
  if($('layers'))updateLayers();if($('feed'))updateFeed();if($('cross'))updateModel();if($('advice'))advise();if($('delta'))deltas();if($('cost'))compute();
+ if($('cadArt'))aggiornaCad();
  if($('phaseCount'))$('phaseCount').textContent=checks[state.fase].filter((_,i)=>val('fase'+state.fase+'-'+i)===true).length+' controlli su '+checks[state.fase].length;
 }
 function toggleMenu(show){
@@ -819,7 +962,7 @@ function toggleMenu(show){
 const mq=matchMedia('(max-width:960px)');
 mq.addEventListener('change',()=>toggleMenu(false));
 function position(){
- if(/^m\d$/.test(page)&&state.punto===page){state.posizione=Math.max(0,Math.round(scrollY));save()}
+ if(isChapter(page)&&state.punto===page){state.posizione=Math.max(0,Math.round(scrollY));save()}
 }
 window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(position,220)},{passive:true});
 window.addEventListener('pagehide',position);
@@ -835,14 +978,14 @@ function render(id,top=0){
  if($('posFilo'))bloccaFilo(true);
  toggleMenu(false);clearTimeout(scrollTimer);
  if(!routes.includes(id)||locked(id))id='inizio';
- page=id;const isMod=/^m\d$/.test(id),i=+id[1];
+ page=id;const isMod=isChapter(id),i=+id.slice(1);
  if(isMod){state.punto=id;state.posizione=top;save()}
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
  nav();storageStatus();
  const title=isMod?titles[i]:id==='macchina'?'Modalità stampante':tools.find(t=>t[0]===id)?.[2]||'Il mio percorso';
  document.title=title+' · Stampa 3D con la X2D';
  const pages={macchina:machine,progetti:projectsPage,calcolo:calc,glossario:glossary,dati:dataPage,materiali:()=>chooser()+'<div class="line">'+go('m6','Apri la tabella dei materiali','plain','right')+'</div>'};
- const label=isMod?'Modulo '+i+(i===8?' · Facoltativo':i===4?' · Prova pratica':' · Sessione S'+(sessions.findIndex(r=>r[3].includes(i))+1)):'Strumenti';
+ const label=isMod?'Modulo '+i+(i>=9?' · Laboratorio':i===8?' · Facoltativo':i===4?' · Prova pratica':' · Sessione S'+(sessions.findIndex(r=>r[3].includes(i))+1)):'Strumenti';
  $('page').innerHTML=id==='inizio'?home():`<article class="topic"><div class="crumb">${go('inizio','Il mio percorso','plain')}${icon('right')}${label}</div><h1 tabindex="-1">${title}</h1>${isMod?modulePage(i):pages[id]()}</article>`;
  refresh();if($('nozzle'))showNozzle(false);if($('search'))filterGloss();awake();
  document.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,top);
@@ -859,12 +1002,12 @@ document.addEventListener('input',e=>{
  if(k==='filtro')$('matTable').innerHTML=matTable();
  refresh();save()
  }else if(j!==undefined){
- const i=+page[1];state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';$('quizState').textContent=state.quiz[i].r.filter(x=>x>=0).length+' risposte su 5';save()
+ const i=+page.slice(1);state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';$('quizState').textContent=state.quiz[i].r.filter(x=>x>=0).length+' risposte su 5';save()
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='upload'){importState(e.target.files[0]);e.target.value=''}});
 function grade(retry){
- const i=+page[1],q=state.quiz[i];
+ const i=+page.slice(1),q=state.quiz[i];
  if(!q||q.r.includes(-1)){
  $('score').textContent='Rispondi a tutte le domande prima di correggere.';
  document.querySelector('[data-answer="'+(q?q.r.indexOf(-1):0)+'"]').focus();return
@@ -876,10 +1019,20 @@ function grade(retry){
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gruppo){
+  const k=b.dataset.gruppo;state.campi[k]=b.dataset.indice;
+  b.parentElement.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
+  refresh();save();return
+ }
  if(b.dataset.go){navigate(b.dataset.go);return}
  const a=b.dataset.act;if(!a)return;
  if(a?.startsWith('prevedi-')){state.campi.previsione=a.slice(-1);rispostaFilo();save();return}
  switch(a){
+ case 'vasca-stl':{const v=misureVasca();if(v)download('C3-vaschetta.stl',vascaSTL(v),'model/stl');break}
+ case 'vasca-esempio':{
+  for(const k of quoteCad){delete state.campi[k];const input=document.querySelector('[data-field="'+k+'"]');input.value=({vanoX:92,vanoY:62,vascaH:24,margineV:1,pareteV:2,fondoV:2})[k]}
+  aggiornaCad();save();break
+ }
  case 'filo-play':avviaFilo();break;
  case 'filo-zero':case 'filo-step':{
   const slider=$('posFilo'),n=datiFilo.n;

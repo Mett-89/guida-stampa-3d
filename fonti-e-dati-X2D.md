@@ -127,3 +127,10 @@ Tutti i video sono stati verificati il 28/12/2026 con l'endpoint oEmbed di YouTu
 |---|---|---|
 | Il piano gratuito di Onshape è solo per uso non commerciale e rende pubblici i documenti | dedotto (da ricontrollare nella fase 2) | [Prezzi Onshape](https://www.onshape.com/en/pricing) |
 | Plugin QGIS DEMto3D: la versione 4.x richiede QGIS 4, la 3.7 funziona con QGIS 3.30-3.99 | dedotto (da ricontrollare nella fase 2) | [DEMto3D 3.7](https://plugins.qgis.org/plugins/DEMto3D/version/3.7/) |
+
+## 8. Simulazioni ed esercizi
+
+Consultazione del 29/12/2026. Le quote sono esempi geometrici. Gli schemi mostrano i principi di funzionamento e non riproducono il G-code della stampante.
+
+- Modulo 1. [Prusa, layer e perimetri](https://help.prusa3d.com/it/article/layer-e-perimetri_1748) e [riempimento](https://help.prusa3d.com/it/article/riempimento_42). L’ultimo strato ridotto è una convenzione del simulatore per raggiungere la quota di 4 mm.
+- Modulo 9. FreeCAD, [quote nello schizzo](https://www.freecad.org/news/tutorial-on-view-parameters/) e [operazioni di estrusione e tasca](https://www.freecad.org/news/tutorial-multiple-operations-from-a-single-sketch/). Il configuratore della vaschetta applica le dimensioni in millimetri e genera la geometria direttamente nella pagina.
