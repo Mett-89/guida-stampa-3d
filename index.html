@@ -160,6 +160,14 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 .tag{margin-bottom:14px}.line{gap:8px}.field{font-size:15px}
 }
 @media(max-width:380px){.barinside{padding-inline:9px}.wrap{padding-inline:14px}#progress{font-size:12px}.splash .copy{padding-inline:18px}.splash h1{font-size:36px}}
+.sintomi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.sintomi button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:12px 8px;gap:6px;min-width:0}
+.sintomi .art{width:126px;max-width:100%;border-radius:8px;background:#eef5f1}
+.sintomi button[aria-pressed=true]{background:var(--mint);color:var(--rail);border:2px solid var(--teal);padding:11px 7px}
+#percorsoDifetto .laboratorio{margin-block:14px}
+#percorsoDifetto h3{margin-top:12px}
+#percorsoDifetto p.small{margin-top:12px}
+@media(max-width:600px){.sintomi{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sintomi button{font-size:14px}}
 .labNav{border-block:1px solid var(--edge);margin-top:16px}
 .labNav button{display:grid;grid-template-columns:52px 1fr 24px;text-align:left;width:100%;padding:14px 6px;border:0;border-radius:0}
 .labNav button+button{border-top:1px solid var(--edge)}
@@ -262,6 +270,16 @@ const laboratori=[
  ['Il cavo misura 5 mm e la gola stampata 5,3 mm. Quale gioco totale rimane?','0,3 mm','0,15 mm','0,6 mm','Il gioco totale è la differenza fra le misure effettive.'],
  ['Quale parametro cambi per confrontare i tre provini?','Solo il gioco laterale','Il materiale per ciascuna prova','Il profilo e il diametro del cavo','Con un solo cambiamento è più semplice interpretare la prova.'],
  ['Il provino entra forzando e segna la guaina. Come procedi?','Smetto di forzare e provo una gola più larga','Stringo il cavo con il calibro','Riduco ancora il gioco','Un fermacavo aperto deve guidare il filo senza danneggiare la guaina.']
+ ]},
+ {id:14,titolo:'Diagnosi dei difetti',sintesi:'Riconosci sei difetti da un disegno e prepara una prova di controllo.',tempo:'30 min',
+ obiettivo:'Impara a descrivere un difetto prima di cambiare il profilo. Confronta il pezzo con l’anteprima e decidi una sola prova alla volta.',
+ errore:'Un filo fra due pareti e una parete bucata sono problemi diversi. Se cambi temperatura, velocità e materiale insieme, diventa difficile capire che cosa ha risolto il problema.',corpo:diagnosi,
+ domande:[
+ ['Il pezzo si muove sul piatto mentre la testina lavora. Come intervieni?','Fermo la stampa in sicurezza e attendo l’arresto','Tengo fermo il pezzo con una spatola','Aumento il riempimento in corsa','Un pezzo libero può interferire con la testina. Non introdurre le mani o utensili.'],
+ ['La base aderiva, poi un angolo si è incurvato. Qual è la prima ipotesi?','Sollevamento per deformazione','Fili fra le pareti','Gola troppo larga','Il momento in cui compare il distacco aiuta a distinguere il fenomeno.'],
+ ['Una parete è già assente in anteprima. Da dove parti?','Geometria, spessore e profilo nello slicer','Smontaggio della testina','Essiccazione della bobina','La macchina non può depositare una traccia mancante nel file preparato.'],
+ ['I fili compaiono solo fra due parti separate. Cosa verifichi?','Profilo del materiale e stato della bobina','Altezza del cassetto','Numero di fori nel modello','Il filamento può colare durante gli spostamenti. Anche l’umidità può contribuire.'],
+ ['Quale annotazione aiuta a confrontare due tentativi?','Stesso file e profilo, una modifica e un risultato osservabile','Il secondo sembra migliore','Ho cambiato tutte le impostazioni','Per ricostruire la causa serve poter ripetere la prova.']
  ]}
 ];
 for(const lab of laboratori)titles[lab.id]=lab.titolo;
@@ -339,6 +357,84 @@ function confrontaGiochi(){
  $('sceltaGioco').innerHTML=primo?box('Prima scelta fra i campioni provati · '+primo.nome,'Gioco di progetto '+fmt(primo.j)+' mm per lato. Seleziona il provino '+primo.nome+' e usa «Usa in C1-bis» per riportarlo nel progetto.','tip'):tutti?box('Nessuna misura confermata','Verifica le letture e modifica il gioco centrale di un passo. Ripeti la serie senza cambiare anche il profilo.','warn'):'';
 }
 
+// I sintomi indirizzano il controllo. Le cause restano ipotesi da confrontare con il pezzo.
+const difetti=[
+ {titolo:'Tracce staccate',nome:'Primo strato discontinuo',domanda:'La traccia si solleva già mentre viene deposta?',url:'it/article/problematiche-primo-layer_1804',
+ disegno:'<path d="M17 63H49Q70 63 77 39T113 32M17 51H46Q59 51 65 34M17 39H39" stroke-width="7"/>',
+ si:['Adesione iniziale insufficiente','Con la macchina ferma e fredda, confronta la superficie reale con quella selezionata. Se corrispondono, prepara il piatto secondo le sue istruzioni e ripeti un piccolo provino.','Le linee devono restare unite e ferme sul piano.'],
+ no:['Distacco in una fase successiva','Cerca l’angolo dal quale comincia e osserva se la base si incurva. Confronta il disegno «Angolo sollevato».','Prendi nota dello strato in cui compare la prima fessura sotto al pezzo.']},
+ {titolo:'Angolo sollevato',nome:'Deformazione della base (warping)',domanda:'All’inizio la base aderiva per intero?',url:'article/warping_2011',
+ disegno:'<path d="M16 62H67Q99 62 114 40M16 52H66Q97 52 112 30M16 42H65Q95 42 110 20M16 32H64Q93 32 108 10" stroke-width="7"/>',
+ si:['Possibile ritiro durante il raffreddamento','Controlla il profilo e l’appoggio. A condizioni invariate prova in anteprima un bordo di adesione (brim), se indicato per il pezzo e il piatto. Non cambiare anche la temperatura.','A freddo appoggia il pezzo su un piano e confronta quanto si alzano gli angoli.'],
+ no:['Verifica prima l’adesione','Guarda l’anteprima del primo strato. Se la faccia tocca il piano solo in alcuni punti, prova un orientamento più stabile. Se tutta la base è prevista, verifica il piatto.','Cerca una base continua fin dalle prime tracce.']},
+ {titolo:'Fili tra le pareti',nome:'Fili sottili (stringing)',domanda:'L’anteprima mostra materiale da depositare proprio dove vedi i fili?',url:'it/article/fili-e-perdite-dallugello_1805',
+ disegno:'<path d="M18 65V16H37V65M91 65V16H110V65" fill="#db6735" stroke-width="3"/><path d="M37 20Q62 40 91 19M37 25Q65 26 91 41M37 36Q53 51 91 30M37 50Q65 60 91 43" stroke-width="1.7"/>',
+ si:['Potrebbero essere tracce previste','Distingui i percorsi di estrusione dagli spostamenti a vuoto. Controlla se stai guardando supporti, un ponte o parte della geometria.','Confronta lo stesso strato del modello e dell’anteprima.'],
+ no:['Possibile colatura negli spostamenti','Conferma la variante nel profilo. Se la bobina è stata esposta all’umidità, confronta un campione dello stesso materiale conservato correttamente. Segui la scheda del filamento.','Confronta il numero di fili che attraversano lo stesso vuoto.']},
+ {titolo:'Parete con vuoti',nome:'Tracce mancanti o sottoestrusione',domanda:'Anche nell’anteprima mancano tratti della parete?',url:'it/article/sotto-estrusione_2007',
+ disegno:'<path d="M19 62H111M19 52H77M93 52H111M19 42H37M61 42H111M19 32H53M75 32H111M19 22H111" stroke-width="7"/>',
+ si:['Possibile dettaglio troppo sottile','Misura lo spessore nel disegno. Su una copia aumenta solo la parete critica e ripeti il calcolo dei percorsi con lo stesso ugello.','Prima di stampare verifica che il contorno sia continuo nello slicer.'],
+ no:['Possibile alimentazione irregolare','A macchina ferma controlla eventuali messaggi e verifica che la bobina sia libera e il materiale corretto. Se il problema si ripete, segui la diagnosi del costruttore con una persona esperta.','Confronta un piccolo modello noto e annota se i vuoti ricorrono alla stessa quota.']},
+ {titolo:'Base allargata',nome:'Primo strato sporgente (piede d’elefante)',domanda:'La misura è corretta appena sopra la base?',url:'article/elephant-foot-compensation_114487',
+ disegno:'<path d="M28 52H101M28 42H101M28 32H101M28 22H101" stroke-width="8"/><path d="M14 62H115" stroke-width="9"/>',
+ si:['Scostamento localizzato sul fondo','Verifica se la fascia fa parte del modello o è un bordo di adesione. Se resta sul pezzo pulito, controlla il profilo del primo strato prima di modificare le quote nel CAD.','A pezzo freddo misura in basso e a metà altezza. Annota la differenza.'],
+ no:['Controlla le dimensioni globali','Se l’errore interessa tutta la parete, confronta unità e ingombro nel CAD e nello slicer. Evita compensazioni locali prima di aver chiarito la scala.','Confronta almeno due quote lungo assi diversi.']},
+ {titolo:'Ponte incurvato',nome:'Superficie sospesa che cede',domanda:'Il tratto orizzontale poggia a entrambe le estremità?',url:'it/article/materiale-di-supporto_1698',
+ disegno:'<path d="M17 65V19H111V65H91V34H37V65Z" fill="#db6735" stroke-width="3"/><path d="M37 34Q64 68 91 34M37 34Q64 57 91 34M37 34Q64 48 91 34" stroke-width="2.5"/>',
+ si:['Ponte tra due appoggi','Cerca in anteprima il primo strato che attraversa il vuoto. Prova a ruotare il modello per ridurre la luce libera. Per il fermacavo, rivolgi il canale verso l’alto.','Confronta la superficie inferiore e la quota libera sotto il ponte.'],
+ no:['Sporgenza senza secondo appoggio','Controlla quali parti iniziano nel vuoto. Prima valuta una diversa faccia di appoggio, poi confronta l’anteprima con supporti localizzati.','Verifica che i supporti siano raggiungibili per la rimozione e non chiudano un canale interno.']}
+];
+function diagnosi(){
+ return `${warning()}<p>Fai l’esercizio anche senza una stampante. Immagina un angolo che si alza dopo alcuni strati, poi una parete che presenta un buco fin dall’anteprima. Quale controllo faresti per primo in ciascun caso?</p>
+ ${box('Quando fermarsi','Se il pezzo si muove, il materiale si accumula sulla testina o compare un errore critico, interrompi la stampa in sicurezza secondo il manuale. Non toccare parti calde o in movimento. Per fumo o incendio dai subito l’allarme.','warn')}
+ ${details('Fumo o incendio · Emergenza',emergency())}
+ <h2>In pratica</h2><p>Seleziona il disegno più simile al difetto che osservi. I disegni sono schematici. Una stessa forma può avere più cause.</p>
+ <div class="sintomi">${difetti.map((v,i)=>`<button data-act="sintomo-${i}" aria-pressed="false">${svg('0 0 128 80',v.nome,`<path d="M7 71H121" stroke="#154d42" stroke-width="5"/><g stroke="#c34b21" stroke-linecap="round" fill="none">${v.disegno}</g>`)}<span>${v.titolo}</span></button>`).join('')}</div>
+ <div id="percorsoDifetto" aria-live="polite"></div>
+ <h2>Prepara una prova ripetibile</h2><p>Conserva il progetto di partenza. Fai una copia, annota il dettaglio che vuoi migliorare e cambia un solo parametro. Controlla l’anteprima prima di decidere se stampare un nuovo provino.</p>
+ ${area('notaDiagnosi','Osservazioni personali sul difetto e sul confronto')}
+ <div class="line">${act('diagnosi-nota','Porta la prova nel diario','main','book')}${act('diagnosi-reset','Ricomincia la diagnosi')}</div>
+ ${details('Come chiedere un secondo parere su una foto','<p>Inquadra un dettaglio del pezzo freddo, con un riferimento di scala. Aggiungi una vista laterale per mostrare il rapporto con la base. Controlla sfondo, metadati e autorizzazioni prima di condividere la foto.</p><p>Puoi chiedere «Descrivi solo i segni visibili. Separa le osservazioni dalle ipotesi e suggerisci un controllo in anteprima che permetta di distinguerle». La guida non carica immagini.</p>')}
+ <p class="small">Riferimenti tecnici generali di Prusa. Per le operazioni sulla X2D segui le istruzioni della macchina e del filamento. ${link('https://help.prusa3d.com/it/article/essiccare-il-filamento_332086','Umidità e filamento')}.</p>`
+}
+function esitoDiagnosi(){
+ const i=val('sintomo'),q=difetti[Number(i)],risp=val('verificaDifetto');
+ if(i===''||!q)return null;
+ const ramo=risp==='si'?q.si:risp==='no'?q.no:null;
+ return {i,q,risp,ramo}
+}
+function aggiornaDiagnosi(){
+ const t=$('percorsoDifetto'),d=esitoDiagnosi();
+ document.querySelectorAll('.sintomi button').forEach((el,i)=>el.setAttribute('aria-pressed',String(!!d&&i===+d.i)));
+ document.querySelector('[data-act=diagnosi-nota]').disabled=!d?.ramo;
+ if(!d){t.innerHTML='<p class="meta">Tocca un disegno per iniziare.</p>';return}
+ const {q,risp,ramo}=d;
+ const opzioni=[['si','Sì'],['no','No'],['incerto','Non lo so']];
+ t.innerHTML=`<div class="laboratorio"><b>${q.nome}</b><h3 tabindex="-1" id="domandaDifetto">${q.domanda}</h3>
+ <div class="selettori">${opzioni.map(([id,n])=>`<button data-act="verifica-${id}" aria-pressed="${risp===id}">${n}</button>`).join('')}</div>
+ ${ramo?`<div class="notaLab"><h3>${ramo[0]}</h3><p>${ramo[1]}</p><p><b>Cosa confrontare</b> · ${ramo[2]}</p></div>`:risp==='incerto'?'<p>Non cambiare ancora il profilo. Riapri l’anteprima del progetto, cerca lo strato interessato e confrontalo con una foto del pezzo fermo. Se resta un dubbio, confrontati con una persona esperta.</p>':''}
+ <p class="small">${link('https://help.prusa3d.com/'+q.url,'Approfondimento sul difetto')}</p></div>`
+}
+function azioneDiagnosi(a){
+ if(a==='diagnosi-nota'){
+  const d=esitoDiagnosi();if(!d?.ramo)return;
+  const prova=[d.q.nome,d.q.domanda+' '+(d.risp==='si'?'Sì':'No'),'Ipotesi da verificare · '+d.ramo[0],d.ramo[1],d.ramo[2],val('notaDiagnosi')].filter(Boolean).join('\n');
+  const bozza=[val('voce'),prova].filter(Boolean).join('\n\n');
+  if(bozza.length>3000){toast('Testo troppo lungo. Accorcia le osservazioni o salva prima la bozza nel diario.');return}
+  state.campi.voce=bozza;save();navigate('progetti');const voce=document.querySelector('[data-field=voce]');voce.scrollIntoView({block:'center'});
+  toast('Bozza pronta. Controlla il progetto e l’esito prima di registrare.');return
+ }
+ const eraRisposta=a.startsWith('verifica-');
+ if(eraRisposta)state.campi.verificaDifetto=a.slice(9);
+ else{
+  state.campi.sintomo=a==='diagnosi-reset'?'':a.slice(8);
+  state.campi.verificaDifetto=''
+ }
+ aggiornaDiagnosi();save();
+ const target=eraRisposta?document.querySelector('[data-act="'+a+'"]'):$('domandaDifetto')||document.querySelector('.sintomi button');
+ target.focus({preventScroll:true});
+ if(!eraRisposta||target.getBoundingClientRect().bottom>innerHeight-160)target.scrollIntoView({block:'center'})
+}
 function sceltaLab(chiave,opzioni){
  return '<div class="selettori">'+opzioni.map((t,i)=>`<button data-gruppo="${chiave}" data-indice="${i}" aria-pressed="${String(val(chiave,'0')===String(i))}">${t}</button>`).join('')+'</div>'
 }
@@ -549,7 +645,7 @@ function home(){
  <h2>Alla stampante</h2><p>Dall’11 gennaio 2027, prova il modulo 4 con una persona esperta. Confronta il fermacavo scaricato e quello su misura sullo stesso cavo.</p>
  <div class="line">${go('m4','Prima stampa guidata','main','printer')}${go('progetti','Progetti e diario','','folder')}</div>
  ${indiceLab()}
- ${details('In arrivo dopo la prima prova','<p>Altri progetti per la casa, altri strumenti di intelligenza artificiale, Blender, diagnosi dei difetti, manutenzione e plastico del terreno da un modello digitale delle quote.</p>')}
+ ${details('Prossimi capitoli','<p>11 · Altri progetti per la casa<br>12 · Altri strumenti di intelligenza artificiale<br>13 · Blender<br>15 · Manutenzione<br>16 · Plastico del terreno da un modello digitale delle quote</p>')}
  ${details('Usare la guida su più dispositivi',deviceHelp()+go('dati','Trasferisci progressi','plain','save'))}`
 }
 const warning=()=>'<div class="tag">'+icon('alert')+'Da provare sulla macchina</div>';
@@ -732,7 +828,7 @@ function firstPrint(){return `${warning()}<p>Prima dell’11 gennaio 2027 limita
  '<b>Osserva il pezzo.</b> Le tracce della base devono restare aderenti e affiancate. Davanti a un distacco interrompi dal comando previsto, attendi l’arresto e il raffreddamento, poi controlla piatto e orientamento.',
  '<b>Rimuovi e prova.</b> Attendi il raffreddamento prescritto. Rimuovi il pezzo secondo le istruzioni della superficie. Verifica i bordi e prova il cavo senza forzare. Completa lo spegnimento, annota l’esito e una sola modifica per la prova successiva.'
 ])}<div class="line">${go('macchina','Modalità stampante','main','printer')}${go('progetti','Registra l’esito','','folder')}</div>
-<h2>Che cosa vedi?</h2>${details('Angolo sollevato o pezzo che si sposta','<p>Il sollevamento degli angoli (warping) riduce l’adesione. Ferma la prova se il pezzo è instabile. A freddo verifica la pulizia secondo le istruzioni del piatto, la faccia di appoggio e il profilo selezionato.</p>')}
+<h2>Che cosa vedi?</h2><div class="line">${go('m14','Identifica il difetto con i disegni','main','right')}</div>${details('Angolo sollevato o pezzo che si sposta','<p>Il sollevamento degli angoli (warping) riduce l’adesione. Ferma la prova se il pezzo è instabile. A freddo verifica la pulizia secondo le istruzioni del piatto, la faccia di appoggio e il profilo selezionato.</p>')}
 ${details('Righe separate o plastica trascinata al primo strato','<p>Se il primo strato non aderisce, interrompi la stampa. Ricontrolla sul manuale il posizionamento del piatto e la calibrazione prevista. Non intervenire sull’ugello caldo.</p>')}
 ${details('Fili sottili fra le pareti','<p>I fili fra parti separate (stringing) possono dipendere dall’umidità o dal profilo. Verifica prima la bobina e il profilo. Se il materiale si accumula sulla testina, ferma la prova e segui il manuale.</p>')}
 ${shot('Primo strato continuo, eventuale angolo sollevato e fermacavo finito accanto al calibro.') }${emergency()}`}
@@ -1033,6 +1129,7 @@ function refresh(){
  if($('sessionCount'))$('sessionCount').textContent=sessions.filter((_,i)=>val('sessione'+i)===true).length+' di 6 sessioni';
  if($('layers'))updateLayers();if($('feed'))updateFeed();if($('cross'))updateModel();if($('advice'))advise();if($('delta'))deltas();if($('cost'))compute();
  if($('cadArt'))aggiornaCad();
+ if($('percorsoDifetto')&&!$('percorsoDifetto').childElementCount)aggiornaDiagnosi();
  if($('sezioneGioco'))confrontaGiochi();
  if($('phaseCount'))$('phaseCount').textContent=checks[state.fase].filter((_,i)=>val('fase'+state.fase+'-'+i)===true).length+' controlli su '+checks[state.fase].length;
 }
@@ -1118,6 +1215,7 @@ document.addEventListener('click',async e=>{
  }
  if(b.dataset.go){navigate(b.dataset.go);return}
  const a=b.dataset.act;if(!a)return;
+ if(/^(sintomo-|verifica-|diagnosi-)/.test(a)){azioneDiagnosi(a);return}
  if(a?.startsWith('prevedi-')){state.campi.previsione=a.slice(-1);rispostaFilo();save();return}
  switch(a){
  case 'gioco-stl':case 'gioco-usa':{
