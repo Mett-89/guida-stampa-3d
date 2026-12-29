@@ -252,6 +252,16 @@ const laboratori=[
  ['Blocco alto 24 mm e fondo da 2 mm. Quanto è profonda la tasca?','22 mm','20 mm','24 mm','La profondità è l’altezza esterna meno lo spessore del fondo.'],
  ['Dopo aver allargato solo il rettangolo esterno cosa controlli?','Lo spessore rimasto sulle pareti','La velocità della stampante','Il colore della bobina','Se il rettangolo interno non segue quello esterno, cambiano gli spessori.'],
  ['Quale file conservi per modificare i vincoli in FreeCAD?','Il progetto FCStd','Solo il file STL','Una foto della vaschetta','Il progetto conserva schizzi e operazioni modificabili.']
+ ]},
+ {id:10,titolo:'Misure e giochi',sintesi:'Confronta tre provini e trasferisci il gioco scelto al fermacavo.',tempo:'25 min',
+ obiettivo:'Stabilisci quanto spazio lasciare attorno a un cavo. Parti da tre letture del calibro, confronta i provini e usa il risultato nel progetto C1-bis.',
+ errore:'Una quota di progetto non garantisce la misura del pezzo finito. Evita di scalare tutto per correggere una sola gola. Cambieresti anche il fondo, le pareti e la lunghezza.',corpo:giochi,
+ domande:[
+ ['Leggi 4,9, 5,0 e 5,1 mm sullo stesso cavo. Quale valore usi qui?','5,1 mm, dopo aver verificato la lettura','La media in ogni caso','4,9 mm','Per far passare il tratto più largo si parte dalla massima misura attendibile.'],
+ ['Cavo di 5,1 mm e gioco di 0,3 mm per lato. Quanto è larga la gola?','5,7 mm','5,4 mm','4,5 mm','La gola comprende 0,3 mm a sinistra e 0,3 mm a destra.'],
+ ['Il cavo misura 5 mm e la gola stampata 5,3 mm. Quale gioco totale rimane?','0,3 mm','0,15 mm','0,6 mm','Il gioco totale è la differenza fra le misure effettive.'],
+ ['Quale parametro cambi per confrontare i tre provini?','Solo il gioco laterale','Il materiale per ciascuna prova','Il profilo e il diametro del cavo','Con un solo cambiamento è più semplice interpretare la prova.'],
+ ['Il provino entra forzando e segna la guaina. Come procedi?','Smetto di forzare e provo una gola più larga','Stringo il cavo con il calibro','Riduco ancora il gioco','Un fermacavo aperto deve guidare il filo senza danneggiare la guaina.']
  ]}
 ];
 for(const lab of laboratori)titles[lab.id]=lab.titolo;
@@ -259,6 +269,76 @@ function indiceLab(){
  return `<h2>Laboratori pratici</h2><p class="meta">${laboratori.filter(l=>passed(l.id)).length} di ${laboratori.length} completati · I risultati dei laboratori sono separati dagli otto moduli di base.</p>
  <div class="labNav">${laboratori.map(l=>go('m'+l.id,`<span class="indice">${String(l.id).padStart(2,'0')}</span><span><b>${l.titolo}</b><small>${l.tempo} · ${l.sintesi}</small></span>${icon(locked('m'+l.id)?'lock':passed(l.id)?'ok':'right')}`)).join('')}</div>`
 }
+function giochi(){
+ return `<h2>Misura, tolleranza e gioco</h2>
+ <p>Per un cavo da 5 mm disegni una gola larga 5,4 mm. Il <b>gioco totale</b> previsto è 0,4 mm. Se il cavo è centrato restano 0,2 mm per lato. La <b>tolleranza</b> indica invece di quanto può variare una quota rispetto al valore previsto.</p>
+ <p>Se la gola finita misura 5,25 mm, lo scostamento dal disegno è −0,15 mm e il gioco totale effettivo è 0,25 mm. Il pezzo può ancora funzionare. Per capirlo serve una prova sul cavo reale.</p>
+ <h2>In pratica</h2>
+ <p>Azzera il calibro con i becchi chiusi e puliti. Usa i becchi esterni, appoggiali perpendicolarmente al filo senza stringere la guaina. Misura il tratto da guidare in tre punti, ruotando il cavo. Ripeti le letture anomale.</p>
+ <section class="laboratorio" aria-label="Confronto fra i tre provini">
+ <div class="split quote">${[4.9,5,5.1].map((x,i)=>num('lettura'+i,'Lettura '+(i+1)+' (mm)',x,1,25)).join('')}${num('giocoBase','Gioco centrale per lato (mm)',0.2,0.15,2.9)}</div>
+ <p class="small">Valori di esempio in millimetri, con al massimo due decimali. Il gioco centrale si riferisce al provino B.</p>
+ <div id="misuraMax" class="notaLab"></div>
+ ${sceltaLab('provino',['Provino A','Provino B','Provino C'])}
+ <div id="sezioneGioco"></div>
+ <div id="testoGioco" class="disegno" aria-live="polite"></div>
+ <div class="line">${act('gioco-stl','Scarica il provino','main','save')}${act('gioco-usa','Usa in C1-bis','','arrow')}</div>
+ <p class="small">Ogni STL contiene un solo provino lungo 12 mm, con fondo e pareti di 2 mm. In C1-bis verranno copiate solo le quote del cavo e del gioco. Controlla che il resto del progetto sia coerente.</p>
+ </section>
+ <h2>Quale funziona meglio?</h2>${warning()}
+ <p>Dopo le verifiche di sicurezza, prova i tre campioni con la stessa bobina, lo stesso profilo e il canale rivolto verso l’alto. Tienili in ordine A, B, C. A pezzi freddi, misura la larghezza interna con i becchi piccoli del calibro. Se i becchi non entrano liberamente, registra soltanto l’esito funzionale.</p>
+ <p>Annota il risultato di ogni campione. Scegli la gola più stretta che accoglie il cavo senza forzare, lasciando lo spazio richiesto dall’uso.</p>
+ ${['A','B','C'].map((t,i)=>`<h3>Provino ${t} <span class="meta" id="nom${i}"></span></h3><div class="split">${num('reale'+i,'Gola misurata (mm)','',0.1,40)}${select('prova'+i,'Prova sul cavo',['Da provare','Forza o segna','Scorre bene','Troppo largo'])}</div><div class="small" id="eff${i}"></div>`).join('')}
+ <div id="sceltaGioco" aria-live="polite"></div>
+ ${area('noteGiochi','Bobina, orientamento e cosa riprovare')}
+ ${source('https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135','Prusa · tolleranze, orientamento e prove di accoppiamento')}`
+}
+function datiGiochi(){
+ const letture=[0,1,2].map(i=>readNum('lettura'+i)),base=readNum('giocoBase');
+ if(![...letture,base].every(dueDecimali))return null;
+ const d=Math.max(...letture),delta=d-Math.min(...letture),selezione=Number(val('provino','0'));
+ const campioni=[-0.1,0,0.1].map((x,i)=>{
+  const j=+(base+x).toFixed(2),g=+(d+2*j).toFixed(2);
+  return {d,j,g,w:g+4,h:d+2,s:2,l:12,nome:'ABC'[i]}
+ });
+ return {d,delta,campioni,scelto:campioni[selezione]||campioni[0]}
+}
+function confrontaGiochi(){
+ const dati=datiGiochi();
+ const dl=document.querySelector('[data-act=gioco-stl]'),usa=document.querySelector('[data-act=gioco-usa]');
+ dl.disabled=usa.disabled=!dati;
+ if(!dati){
+  $('misuraMax').innerHTML=box('Controlla le misure','Usa tre letture da 1 a 25 mm e un gioco centrale da 0,15 a 2,90 mm con al massimo due decimali.','warn');
+  for(const id of ['sezioneGioco','testoGioco','sceltaGioco','nom0','nom1','nom2','eff0','eff1','eff2'])$(id).textContent='';
+  return
+ }
+ const {d,delta,campioni,scelto}=dati;
+ $('misuraMax').innerHTML=`<b>Diametro di riferimento · ${fmt(d)} mm</b><br>Fra la lettura minima e la massima ci sono ${fmt(delta)} mm di differenza.`;
+ const {g,j,w,h,nome}=scelto,k=Math.min(300/w,151/h),x=225-k*g/2,baseY=227-2*k,y=baseY-d*k;
+ $('sezioneGioco').innerHTML=svg('0 0 450 250','Sezione del provino '+nome+' con cavo di diametro '+fmt(d)+' mm e gola di '+fmt(g)+' mm',`
+ <path d="M${x} 39V${y}M${450-x} 39V${y}" stroke="#3b665e" stroke-dasharray="4 4"/>
+ <path d="M${x} 37H${450-x}m0-5v10M${x} 32v10" stroke="#1b5549" stroke-width="1.5"/>
+ <path d="M${x-2*k} ${y}h${2*k}V${baseY}H${450-x}V${y}h${2*k}V${baseY+2*k}H${x-2*k}Z" fill="#c34620"/>
+ <circle cx="225" cy="${baseY-d*k/2}" r="${d*k/2}" fill="#296758"/>
+ <circle cx="225" cy="${baseY-d*k/2}" r="${d*k*.27}" fill="#a8d5c6"/>
+ <path d="M${x} ${baseY-d*k/2}h${j*k}M${450-x} ${baseY-d*k/2}h${-j*k}" stroke="#163b34" stroke-width="4"/>
+ <text x="225" y="23" text-anchor="middle" fill="#143e36" font-size="18" font-family="Segoe UI,Arial" font-weight="600">Gola ${fmt(g)} mm</text>`);
+ $('testoGioco').innerHTML=`<b>${nome} · ${fmt(j)} mm per lato</b><br>${fmt(d)} + 2 × ${fmt(j)} = ${fmt(g)} mm di apertura. Il gioco totale previsto è ${fmt(2*j)} mm.`;
+ dl.innerHTML=icon('save')+'Scarica il provino '+nome+' · STL';
+ let primo=null,tutti=true;
+ campioni.forEach((v,i)=>{
+  const eff=readNum('reale'+i),esito=val('prova'+i,'Da provare'),r=+(eff-d).toFixed(3);
+  $('nom'+i).textContent='· Gola di progetto '+fmt(v.g)+' mm';
+  if(val('versioneProva'+i)&&val('versioneProva'+i)!==[v.d,v.j].join('/')){
+   $('eff'+i).textContent='Esito riferito a un’altra geometria. Ripristina le quote precedenti o registra di nuovo la misura e l’esito.';tutti=false;return
+  }
+  $('eff'+i).textContent=Number.isFinite(eff)?`Scostamento dal disegno ${fmt(eff-v.g,3)} mm. ${r<0?'Il cavo supera la gola di '+fmt(-r,3)+' mm. Verifica le misure senza forzare.':'Gioco totale misurato '+fmt(r,3)+' mm.'}`:'';
+  if(esito==='Da provare')tutti=false;
+  if(esito==='Scorre bene'&&!(r<0)&&!primo)primo=v;
+ });
+ $('sceltaGioco').innerHTML=primo?box('Prima scelta fra i campioni provati · '+primo.nome,'Gioco di progetto '+fmt(primo.j)+' mm per lato. Seleziona il provino '+primo.nome+' e usa «Usa in C1-bis» per riportarlo nel progetto.','tip'):tutti?box('Nessuna misura confermata','Verifica le letture e modifica il gioco centrale di un passo. Ripeti la serie senza cambiare anche il profilo.','warn'):'';
+}
+
 function sceltaLab(chiave,opzioni){
  return '<div class="selettori">'+opzioni.map((t,i)=>`<button data-gruppo="${chiave}" data-indice="${i}" aria-pressed="${String(val(chiave,'0')===String(i))}">${t}</button>`).join('')+'</div>'
 }
@@ -953,6 +1033,7 @@ function refresh(){
  if($('sessionCount'))$('sessionCount').textContent=sessions.filter((_,i)=>val('sessione'+i)===true).length+' di 6 sessioni';
  if($('layers'))updateLayers();if($('feed'))updateFeed();if($('cross'))updateModel();if($('advice'))advise();if($('delta'))deltas();if($('cost'))compute();
  if($('cadArt'))aggiornaCad();
+ if($('sezioneGioco'))confrontaGiochi();
  if($('phaseCount'))$('phaseCount').textContent=checks[state.fase].filter((_,i)=>val('fase'+state.fase+'-'+i)===true).length+' controlli su '+checks[state.fase].length;
 }
 function toggleMenu(show){
@@ -999,6 +1080,17 @@ document.addEventListener('input',e=>{
  if(el.id==='search'){filterGloss();return}
  if(k){
  state.campi[k]=el.type==='checkbox'?el.checked:el.value;
+ if(/^(reale|prova)[012]$/.test(k)){
+  const i=k.slice(-1),v=datiGiochi()?.campioni[i];
+  if(v){
+   const id='versioneProva'+i,nuova=[v.d,v.j].join('/');
+   if(val(id)&&val(id)!==nuova){
+    const altro=k==='reale'+i?'prova'+i:'reale'+i,iniziale=altro.startsWith('prova')?'Da provare':'';
+    document.querySelector('[data-field="'+altro+'"]').value=iniziale;state.campi[altro]=iniziale
+   }
+   state.campi[id]=nuova
+  }
+ }
  if(k==='filtro')$('matTable').innerHTML=matTable();
  refresh();save()
  }else if(j!==undefined){
@@ -1028,6 +1120,15 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.act;if(!a)return;
  if(a?.startsWith('prevedi-')){state.campi.previsione=a.slice(-1);rispostaFilo();save();return}
  switch(a){
+ case 'gioco-stl':case 'gioco-usa':{
+  const v=datiGiochi()?.scelto;if(!v)break;
+  if(a==='gioco-stl')download('Provino-'+v.nome+'-gola-'+fmt(v.g)+'-mm.stl',modelSTL(v),'model/stl');
+  else if(confirm('Portare il diametro di '+fmt(v.d)+' mm e il gioco di '+fmt(v.j)+' mm per lato in C1-bis? Sostituirai questi due valori.')){
+   state.campi.diam=String(v.d);state.campi.gioco=String(v.j);save();navigate('m5');
+   $('cross').scrollIntoView({block:'center'});toast('Quote del provino '+v.nome+' riportate in C1-bis.')
+  }
+  break
+ }
  case 'vasca-stl':{const v=misureVasca();if(v)download('C3-vaschetta.stl',vascaSTL(v),'model/stl');break}
  case 'vasca-esempio':{
   for(const k of quoteCad){delete state.campi[k];const input=document.querySelector('[data-field="'+k+'"]');input.value=({vanoX:92,vanoY:62,vascaH:24,margineV:1,pareteV:2,fondoV:2})[k]}
