@@ -1,0 +1,32 @@
+# Guida alla stampa 3D con la Bambu Lab X2D
+
+Guida interattiva in italiano per chi parte da zero con la stampa 3D a filamento (FDM) su una Bambu Lab X2D. Il percorso porta dalla sicurezza e dal funzionamento della macchina alla preparazione dei file con Bambu Studio, alla scelta dei materiali e alla progettazione di oggetti semplici per la casa, anche con Claude 3D Builds.
+
+**Guida online:** https://mett-89.github.io/guida-stampa-3d/
+
+## Come si usa
+
+- Si apre dal browser, ed è pensata soprattutto per il **tablet**, in verticale e in orizzontale. Funziona anche su telefono e PC.
+- **I progressi si salvano da soli** nel browser del dispositivo: quiz, spunte, progetti, video visti, diario delle stampe. Per portarli su un altro dispositivo si usano i pulsanti «Esporta progressi» e «Importa progressi».
+- Su iPad conviene aggiungere la pagina alla schermata Home, dal menu Condividi di Safari. I progressi salvati da Safari e quelli salvati dall'icona sulla Home possono restare separati.
+- All'apertura la pagina non carica nulla da siti esterni. I video di YouTube si caricano solo quando si preme «Guarda il video», dal dominio `youtube-nocookie.com`.
+
+## Contenuti
+
+| Fase | Moduli |
+|---|---|
+| 1A, teoria e PC | 0 Sicurezza · 1 Come funziona la stampa FDM · 2 Conoscere la X2D · 3 Bambu Studio e MakerWorld · 5 Claude 3D Builds · 6 Materiali · 7 Parametri · 8 Tinkercad (facoltativo) |
+| 1B, alla stampante | 4 Prima stampa guidata · progetti C1 e C1-bis |
+| 2, in preparazione | CAD parametrico con FreeCAD, laboratorio casa, AI per creare oggetti, Blender, difetti e diagnosi, manutenzione, plastico di terreno da DTM |
+
+I moduli con operazioni sulla macchina portano l'etichetta «da provare sulla macchina» finché non sono stati verificati sulla stampante.
+
+## Fonti
+
+I dati tecnici della stampante, dei materiali e di Claude 3D Builds sono elencati con fonte e data in [fonti-e-dati-X2D.md](fonti-e-dati-X2D.md). I parametri indicati sono di partenza: valgono le istruzioni del produttore della stampante e del filamento.
+
+**Sicurezza:** la guida riporta buone pratiche generali. Dove la stampante si trova in un luogo di lavoro, valgono le regole e la procedura di quel luogo.
+
+## Licenza
+
+Testi e schemi della guida: [CC BY 4.0](LICENSE), autore Mett-89. I video incorporati e i siti citati appartengono ai rispettivi autori. Bambu Lab, Bambu Studio, MakerWorld, Claude, Tinkercad e gli altri nomi citati sono marchi dei rispettivi proprietari. Questa guida non è affiliata a nessuno di loro.

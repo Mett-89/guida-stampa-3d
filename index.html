@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d39">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Stampa 3D · Guida alla Bambu Lab X2D</title>
+<style>
+:root{--ink:#132f2c;--soft:#516863;--rail:#103d39;--teal:#08665c;--mint:#dceee7;--fog:#f0f5f2;--paper:#fcfcf8;--edge:#cfdbd6;--fire:#b63b1b;--peach:#ffede1;--aside:270px;--serif:Georgia,'Times New Roman',serif;color-scheme:light}
+*{box-sizing:border-box;scrollbar-color:#8aa29a transparent}
+html{scroll-padding-top:95px;accent-color:var(--teal);caret-color:var(--fire)}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow-wrap:anywhere}
+::selection{background:#ffcfb1;color:var(--ink)}
+:focus-visible{outline:3px solid #e87a31;outline-offset:3px}
+a{color:var(--teal);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,input,textarea,select{font:inherit;color:inherit;min-height:46px}
+button,summary,label:has(input[type=checkbox]),label:has(input[type=radio]){cursor:pointer;touch-action:manipulation}
+button,.btn{font-size:15px;line-height:1.35;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 16px;min-width:46px;min-height:46px;border:1px solid #aebfb9;border-radius:8px;background:transparent;text-decoration:none;color:var(--ink);transition:background .16s}
+button:hover,.btn:hover,summary:hover{background:var(--fog)}
+button:disabled{cursor:default;opacity:.65}
+button.main{background:var(--teal);color:white;border-color:transparent}
+button.main:hover,button[aria-pressed=true]{color:white;background:var(--rail)}
+button.hot{background:var(--fire);border-color:transparent;color:white;font-size:16px;padding:13px 20px}
+button.hot:hover{background:#922f13}
+.plain{border-color:transparent;padding:9px;color:var(--teal)}
+.ico{width:21px;height:21px;flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#rail{position:fixed;inset:0 auto 0 0;background:var(--rail);color:#eaf5f0;width:var(--aside);overflow:auto;z-index:5;padding:20px 14px;scrollbar-color:#44716a transparent;overscroll-behavior:contain}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 17px;border-bottom:1px solid #39615c;margin-bottom:16px;line-height:1.25}
+.brand strong{font-size:22px;letter-spacing:-.03em}.brand small{font-size:13px;color:#c3dfd5;display:block;margin-top:3px}
+.brand .ico{width:42px;height:42px;color:#ff986a;stroke-width:1.5}
+#rail button{border:0;width:100%;justify-content:flex-start;padding:8px 12px;text-align:left;color:inherit;font-weight:500;min-height:45px;gap:12px;font-size:15px}
+#rail .brand button{margin-left:auto;width:auto}
+#rail button:hover{background:#21504c}
+#rail button[aria-current]{background:#295853;font-weight:650;color:white}
+#rail button[aria-current] .ico,#rail button[aria-current] .num{color:#ffa379}
+#rail .num{width:22px;text-align:center;font-size:14px;color:#b1cec5;font-variant-numeric:tabular-nums}
+#rail .end{width:16px;height:16px;margin-left:auto;color:#b9d1c9}
+#rail .pass{color:#90edc6}
+.navlabel{padding:10px 11px 6px;margin-top:11px;color:#a8c9c0;font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+#sheet{margin-left:var(--aside)}
+#bar{background:var(--paper);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--edge)}
+.barinside,.wrap{max-width:1110px;margin:auto;padding-inline:clamp(28px,4vw,70px)}
+.barinside{display:flex;align-items:center;gap:20px;min-height:78px;font-size:14px}
+#progress{width:clamp(170px,23vw,300px);font-size:14px}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.track{height:6px;border-radius:5px;background:#dce7e2;overflow:hidden;margin-top:6px}
+#fill{height:100%;background:var(--teal);transition:width .5s}
+#saved{margin-left:auto;font-size:13px;color:var(--soft);line-height:1.3}
+#saved .ico{color:var(--teal);margin-right:5px}
+#saved.bad,.bad{color:#9e3216}
+.phone,.drawer{display:none}
+.wrap{padding-block:36px 62px}
+#page{min-height:60vh}
+h1,h2,h3,p,ol,ul,figure,dl{margin:0}
+h1,h2,h3{line-height:1.13;text-wrap:balance}
+h1,h2{font-family:var(--serif);font-weight:normal;letter-spacing:-.034em}
+h1{font-size:clamp(40px,4vw,58px);margin-bottom:20px}
+h1:focus{outline:none}
+h2{font-size:clamp(29px,3vw,37px);margin:38px 0 14px}
+h3{font-size:20px;margin:26px 0 8px;letter-spacing:-.015em}
+p,li,dd{max-width:71ch}
+p+p,li+li{margin-top:10px}
+ol,ul{padding-left:1.4em}
+li::marker{font-weight:bold;color:var(--teal)}
+small,.small,figcaption,.meta{font-size:14px;line-height:1.48;color:var(--soft)}
+.meta,.num,.money,output{font-variant-numeric:tabular-nums}
+.lede{font-size:20px;line-height:1.5;color:#3b554f;max-width:61ch;margin-bottom:22px}
+.splash{background:#e2eee7;display:grid;grid-template-columns:1.07fr 1fr;align-items:center;overflow:hidden;border-radius:16px;position:relative}
+.splash h1{font-size:clamp(42px,4.2vw,64px);line-height:1.02;letter-spacing:-.04em;margin-bottom:16px}
+.splash p{font-size:17px;line-height:1.48;margin-bottom:24px;color:#324f47;max-width:35ch}
+.splash .copy{padding:clamp(26px,3vw,48px) 0 clamp(26px,3vw,48px) clamp(26px,3vw,48px);position:relative;z-index:1}
+.splash svg.art{width:100%;display:block}
+.splash .trail{display:block;color:var(--soft);margin-top:12px;font-size:14px}
+.splash .plain{margin-top:4px}
+.agenda{border-top:1px solid var(--edge);margin-top:18px}
+.session{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--edge);padding:10px 0}
+.session button{flex:1;display:grid;grid-template-columns:48px 1fr auto auto;text-align:left;gap:16px;border:0;padding:9px 10px 9px 0;align-items:center}
+.session .code{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;font-weight:650;background:var(--fog);font-size:16px;color:var(--teal)}
+.session.next .code{background:var(--teal);color:#fff}
+.session strong{display:block;font-size:18px;line-height:1.28;margin-bottom:4px;font-weight:650}
+.session small,.session .time{font-weight:400}
+.time{color:var(--soft);white-space:nowrap;font-size:14px}
+.session .check{padding:0;justify-content:center;width:46px;flex-shrink:0}
+.session .check:has(:checked){background:var(--mint)}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+.tag,.warn,.note,.tip{font-size:16px;border-radius:10px;padding:16px 20px;margin:18px 0;background:var(--fog)}
+.tag{font-size:14px;display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;font-weight:650;padding:7px 12px}
+.tag,.warn{background:var(--peach);color:#862c15}
+.tip{background:var(--mint);color:#164c42}
+.warn strong,.tip strong,.note strong{display:block;margin-bottom:4px}
+.topic{max-width:820px;margin:auto}
+.crumb{display:flex;align-items:center;flex-wrap:wrap;color:var(--soft);font-size:14px;gap:7px;margin:-12px 0 16px}
+.crumb button{padding-left:0}
+.crumb .ico{width:16px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-block:16px}
+.split>*{min-width:0}
+.field{display:flex;flex-direction:column;gap:6px;color:#2f4d45;font-size:15px;font-weight:600}
+input,select,textarea{width:100%;max-width:100%;min-width:0;background:#fff;border:1px solid #9aafa7;padding:9px 11px;border-radius:7px;font-size:17px;font-weight:400;line-height:1.4}
+input[type=range]{padding:0;cursor:pointer}
+textarea{resize:vertical;min-height:95px}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;flex:none;margin:0;cursor:pointer}
+.check{display:flex;align-items:center;gap:13px;min-height:48px;padding:10px;border-radius:7px;line-height:1.4}
+.check:hover{background:#e6eee9}.check:has(:focus-visible){outline:2px solid var(--fire)}
+.todo{margin:14px 0 22px}.todo .check{border-bottom:1px solid var(--edge);border-radius:0;padding:13px 8px}
+.todo .check:has(:checked){color:var(--teal);background:var(--fog)}
+details{border-block-end:1px solid var(--edge);padding:6px 0}
+summary{padding:12px 4px;min-height:48px;font-weight:650;color:var(--teal)}
+details[open]>*:last-child{margin-bottom:16px}
+.artbox{margin:24px 0;background:#e6f0ea;border-radius:12px;padding:18px;text-align:center}
+.artbox>svg,.artbox>div>svg{display:block;width:100%;max-width:580px;margin:auto}
+.artbox figcaption{margin-top:10px;color:#38564f}
+.artbox label{font-weight:600}
+.shot{display:flex;gap:12px;align-items:center;border:1px dashed #91a8a0;border-radius:9px;padding:16px;margin:16px 0;color:var(--soft);font-size:15px}
+.quiz{border-top:1px solid var(--edge);margin-top:34px}
+fieldset{padding:0;border:0;margin:20px 0;min-width:0}
+legend{font-weight:650;padding:0 0 6px;max-width:100%}
+.quiz .check,.answers .check{border:1px solid #bdccc6;margin-top:6px;padding:12px 14px}
+.quiz .check:has(:checked),.answers .check:has(:checked){border-color:var(--teal);background:var(--mint)}
+.result{padding:16px 0}.result:empty{padding:0}
+.result p{margin:12px 0}
+.videos{border-top:1px solid var(--edge);margin-top:18px}
+iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:var(--ink)}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:16px;margin-block:15px}
+td,th{border-bottom:1px solid var(--edge);padding:12px 9px;vertical-align:top}
+th{background:var(--fog);color:#224c44}
+td:first-child{font-weight:600}
+dl div{padding:15px 0;border-bottom:1px solid var(--edge)}
+dt{font-weight:700;color:var(--teal)}dd{margin:3px 0 0}
+footer{padding-top:18px;margin-top:44px;border-top:1px solid var(--edge);color:var(--soft);font-size:14px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+#shade{position:fixed;inset:0;background:#092d2988;z-index:4}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--rail);color:white;padding:13px 18px;z-index:9;border-radius:10px;width:max-content;max-width:90vw}
+#toast:empty{display:none}
+#alert:empty{display:none}#alert{margin-top:0}
+#machine .check{font-size:21px;min-height:72px}#machine input{width:30px;height:30px}
+#machine .warn{font-size:18px}
+.visually{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:961px) and (max-width:1110px){:root{--aside:240px}.barinside,.wrap{padding-inline:26px}.barinside{gap:12px}#saved{max-width:130px}#rail button{gap:9px;font-size:14px}}
+@media(max-width:960px){
+#sheet{margin-left:0}#rail:not(.open){display:none}.drawer{display:inline-flex}.barinside{min-height:72px;gap:12px}#progress{flex:1;max-width:250px}#saved{max-width:190px}
+}
+@media(max-width:730px){
+.wrap,.barinside{padding-inline:20px}.wrap{padding-top:22px}.wide{display:none}.phone{display:inline}.barinside{gap:8px;min-height:68px}
+#saved{margin-left:2px}#saved .ico{margin:0}
+#bar button{padding:9px}#progress{margin-right:auto;max-width:300px;font-size:13px}
+.splash{grid-template-columns:1fr}.splash .copy{padding:25px 24px 6px}.splash h1{font-size:41px}.splash p{margin-bottom:16px;font-size:16px}.splash svg.art{max-height:210px}
+.session{gap:0}.session button{grid-template-columns:38px 1fr;gap:6px 10px;padding-right:2px}.session .code{width:38px;height:38px;font-size:14px;align-self:start;grid-row:span 2}.session strong{font-size:17px}
+.session .time{grid-column:2}.session button>.ico{display:none}
+h1{font-size:38px}.lede{font-size:18px}h2{margin-top:29px}
+.split{grid-template-columns:1fr}
+.artbox{padding:12px 9px}.artbox .line{justify-content:center}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+table,tbody,tr,td{display:block}tr{padding:12px 0;border-bottom:1px solid var(--edge)}td{border:0;padding:5px 0}td:first-child{font-size:18px}
+td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft);font-weight:600}
+.tag{margin-bottom:14px}.line{gap:8px}.field{font-size:15px}
+}
+@media(max-width:380px){.barinside{padding-inline:9px}.wrap{padding-inline:14px}#progress{font-size:12px}.splash .copy{padding-inline:18px}.splash h1{font-size:36px}}
+@media(prefers-reduced-motion:no-preference){.thread{stroke-dasharray:240;animation:draw 1.4s cubic-bezier(.16,1,.3,1)}@keyframes draw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}}
+@media print{
+@page{size:A4;margin:16mm}
+body{background:white;color:#111;font-size:11pt}#sheet{margin:0}.wrap{padding:0}#rail,#bar,#shade,.crumb,.noprint,button,.btn,#toast,iframe,footer,.shot,.splash svg,.session>.check{display:none!important}
+.session button{display:block;text-align:left}.splash,.splash .copy{padding:0;display:block}.session small,.session strong{display:block}
+h1,.splash h1{font-size:25pt}h2{font-size:19pt}h3{font-size:14pt}
+h1,h2,h3,summary,legend{break-after:avoid}figure,tr,.check,fieldset,.warn,.tip{break-inside:avoid}
+figure svg{max-height:56mm}a{color:#123c33}a[href^=http]::after{content:" (" attr(href) ")";font-size:9pt;word-break:break-all}
+details>summary{list-style:none}textarea{height:auto;overflow:visible}#machine .check{font-size:12pt;min-height:36px}
+}
+</style>
+</head>
+<body>
+<div id="shade" hidden></div>
+<aside id="rail" aria-label="Indice"></aside>
+<div id="sheet">
+<header id="bar"><div class="barinside">
+<button id="menu" class="drawer" data-act="menu" aria-label="Apri indice" aria-controls="rail" aria-expanded="false"></button>
+<div id="progress"><div class="spread"><b class="wide">Il mio percorso</b><b class="phone">Stampa 3D</b><span id="tally"></span></div><div class="track"><div id="fill"></div></div></div>
+<button id="saved" class="plain" data-go="dati"></button>
+<button id="mode" data-go="macchina"></button>
+</div></header>
+<div class="wrap"><div id="alert" class="warn" role="status"></div>
+<main id="page"><noscript>Attiva JavaScript nel browser per usare la guida e salvare le risposte.</noscript></main>
+<footer class="spread"><span>Stampa 3D con la X2D · Mett-89 · <a href="LICENSE">CC BY 4.0</a></span><span><a href="fonti-e-dati-X2D.md">Fonti tecniche</a> · <button data-act="print" class="plain">Stampa la pagina</button></span></footer>
+</div></div>
+<div role="status" id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('it-IT',{maximumFractionDigits:d});
+const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const date=t=>new Date(t).toLocaleDateString('it-IT');
+const paths={
+ logo:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+ menu:'M3 5h18M3 12h18M3 19h18',x:'M5 5l14 14M19 5L5 19',arrow:'M3 12h17m-7-7 7 7-7 7',right:'M9 5l7 7-7 7',
+ check:'M5 12l5 5L20 6',ok:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9M8 12l3 3 5-6',
+ lock:'M6 10h12v10H6zm2 0V7a4 4 0 0 1 8 0v3M12 14v2',
+ home:'M3 3h7v8H3zm11 0h7v5h-7zM3 15h7v6H3zm11-3h7v9h-7z',
+ printer:'M3 21V3h18v18zM7 3v5h10V3M10 8v2l2 2 2-2V8M7 17h10M4 20h16',
+ calc:'M5 2h14v20H5zM8 6h8M9 11h.5m5 0h.5M9 15h.5m5 0h.5M9 18h.5m5 0h.5',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ folder:'M2 5h8l2 3h10v12H2zM2 11h20',save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ play:'M6 3l14 9-14 9z',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ copy:'M9 9h11v12H9zM5 15H3V3h11v2',alert:'M12 3L2 21h20zM12 9v5m0 3v.2',
+ drop:'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12z'
+};
+function icon(k,cl=''){return '<svg class="ico '+cl+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
+function link(url,label){return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>'}
+const titles=['Sicurezza','Come funziona la FDM','Conoscere la X2D','Bambu Studio e MakerWorld','Prima stampa guidata','Claude 3D Builds','Materiali','Parametri di stampa','Tinkercad'];
+const sessions=[
+ ['Sicurezza e stampa a filamento','Riconosci i rischi e scopri come si forma uno strato.',45,[0,1]],
+ ['Conoscere la X2D','Distingui i due ugelli e segui il percorso del filo.',45,[2]],
+ ['Preparare il primo fermacavo','Salva il progetto C1 in Bambu Studio, in formato 3MF.',60,[3]],
+ ['Scegliere il materiale','Confronta PLA, PETG e TPU per tre oggetti di casa.',45,[6]],
+ ['Disegnare un fermacavo su misura','Prepara la variante C1-bis con Claude 3D Builds o con il modello locale.',45,[5]],
+ ['Confrontare le anteprime','Registra peso e durata di tre varianti prima di stampare.','30–45',[7]]
+];
+const order=[0,1,2,3,6,5,7,8,4];
+const tools=[['progetti','folder','Progetti e diario'],['materiali','drop','Quale materiale?'],['calcolo','calc','Costo e durata'],['glossario','book','Glossario'],['dati','save','I miei progressi']];
+const routes=['inizio','macchina',...tools.map(t=>t[0]),...order.map(i=>'m'+i)];
+function go(id,txt,cl='',ico=''){return '<button class="'+cl+'" data-go="'+id+'">'+(ico?icon(ico):'')+txt+'</button>'}
+function act(id,txt,cl='',ico=''){return '<button class="'+cl+'" data-act="'+id+'">'+(ico?icon(ico):'')+txt+'</button>'}
+const key='gs3d:percorso:1';
+const initial=()=>({versione:1,creato:Date.now(),esportato:0,punto:'m0',posizione:0,campi:{},quiz:{},diario:[],fase:0});
+let state=initial(),page='inizio',available=true,savedAt=0,toastTimer,scrollTimer,wake=null;
+function valid(o){
+ if(!o||o.versione!==1||!Number.isFinite(o.creato)||!Number.isFinite(o.esportato)||!routes.includes(o.punto)||!Number.isFinite(o.posizione)||o.posizione<0||![0,1,2].includes(o.fase))return false;
+ const obj=v=>v&&Object.getPrototypeOf(v)===Object.prototype;
+ if(!obj(o.campi)||!obj(o.quiz)||!Array.isArray(o.diario))return false;
+ if(!Object.entries(o.campi).every(([k,v])=>/^[a-zA-Z][\w-]{0,60}$/.test(k)&&(typeof v==='boolean'||(typeof v==='string'&&v.length<=8000))))return false;
+ if(!o.diario.every(e=>obj(e)&&['data','nome','nota','esito'].every(k=>typeof e[k]==='string'&&e[k].length<=8000)))return false;
+ return Object.entries(o.quiz).every(([k,q])=>/^[0-8]$/.test(k)&&obj(q)&&[true,false].includes(q.valutato)&&Array.isArray(q.r)&&q.r.length===5&&q.r.every(x=>[-1,0,1,2].includes(x))&&(!q.valutato||!q.r.includes(-1))&&Number.isInteger(q.migliore)&&q.migliore>=0&&q.migliore<=5);
+}
+function toast(msg){$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3800)}
+function storageStatus(){
+ const txt=available?'Progressi salvati':'Salvataggio non disponibile';
+ $('saved').innerHTML=icon(available?'ok':'alert')+'<span class="wide">'+txt+(savedAt&&Date.now()-savedAt<60000?' · ora':'')+'</span>';
+ $('saved').setAttribute('aria-label',txt+'. Apri i miei progressi');$('saved').classList.toggle('bad',!available);
+ $('alert').innerHTML=!available?'I progressi restano solo in questa scheda. '+go('dati','Esporta una copia','plain'):
+ Date.now()-Math.max(state.creato,state.esportato)>604800000?'È passata una settimana. '+act('export','Esporta progressi','plain'):'';
+}
+function save(){
+ if(available){try{localStorage.setItem(key,JSON.stringify(state));savedAt=Date.now()}catch{available=false}}
+ storageStatus()
+}
+const val=(k,d='')=>state.campi[k]??d;
+function check(k,t,cl='',label=''){return '<label class="check '+cl+'"><input type="checkbox" data-field="'+k+'" '+(val(k)===true?'checked':'')+(label?' aria-label="'+esc(label)+'"':'')+'>'+t+'</label>'}
+function field(k,t,d='',type='text',extra=''){return '<label class="field">'+t+'<input type="'+type+'" data-field="'+k+'" value="'+esc(val(k,d))+'" maxlength="200" '+extra+'></label>'}
+function num(k,t,d,min=0,max=100000){return field(k,t,d,'number','min="'+min+'" max="'+max+'" step="any" inputmode="decimal"')}
+function area(k,t){return '<label class="field">'+t+'<textarea data-field="'+k+'" maxlength="3000">'+esc(val(k))+'</textarea></label>'}
+function select(k,t,opts){return '<label class="field">'+t+'<select data-field="'+k+'">'+opts.map((x,i)=>'<option '+(val(k,opts[0])===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
+function readNum(k){const e=document.querySelector('[data-field="'+k+'"]');return e&&e.validity.valid?e.valueAsNumber:NaN}
+function list(items){return '<ol>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ol>'}
+function todo(k,items){return '<div class="todo">'+items.map((s,i)=>check(k+i,s)).join('')+'</div>'}
+function box(title,txt,cl='note'){return '<div class="'+cl+'"><strong>'+title+'</strong>'+txt+'</div>'}
+function details(t,s){return '<details><summary>'+t+'</summary>'+s+'</details>'}
+function shot(t){return '<div class="shot">'+icon('camera')+'<span><b>Foto da scattare</b> · '+t+'</span></div>'}
+function table(cols,rows){return '<table><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td'+(i?' data-th="'+cols[i]+'"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+
+function passed(i){return (state.quiz[i]?.migliore||0)>=4}
+function locked(id){return !passed(0)&&(/^m[1-8]$/.test(id)||['progetti','materiali','macchina'].includes(id))}
+function progress(){
+ const done=order.filter(i=>i<8&&passed(i)).length;
+ $('tally').textContent=done+' / 8';$('fill').style.width=(done*12.5)+'%';
+ $('progress').setAttribute('title',done+' moduli superati su 8. Tinkercad è facoltativo.');
+ $('mode').innerHTML=page==='macchina'?icon('x')+'<span class="wide">Esci dalla modalità stampante</span>':icon('printer')+'<span class="wide">Modalità stampante</span>';
+ $('mode').dataset.go=page==='macchina'?'inizio':'macchina';$('mode').setAttribute('aria-label',page==='macchina'?'Esci dalla modalità stampante':'Modalità stampante');
+}
+function nav(){
+ const item=(id,label,prefix,status='')=>`<button data-go="${id}" ${id===page?'aria-current="page"':''}>${prefix}${label}${locked(id)?icon('lock','end')+'<span class="visually">Bloccato</span>':status}</button>`;
+ $('rail').innerHTML=`<div class="brand">${icon('logo')}<div><strong>Stampa 3D</strong><small>Bambu Lab X2D</small></div><button class="drawer" data-act="close" aria-label="Chiudi indice">${icon('x')}</button></div>
+ <nav>${item('inizio','Il mio percorso',icon('home'))}<div class="navlabel">Moduli</div>
+ ${titles.map((t,i)=>item('m'+i,i===3?'Bambu Studio':t,'<span class="num">0'+i+'</span>',passed(i)?icon('ok','end pass')+'<span class="visually">Superato</span>':'')).join('')}
+ <div class="navlabel">Strumenti</div>${tools.map(([id,k,t])=>item(id,t,icon(k))).join('')}</nav>`;
+ progress()
+}
+function svg(v,title,inside){return `<svg class="art" role="img" aria-label="${esc(title)}" viewBox="${v}" xmlns="http://www.w3.org/2000/svg">${inside}</svg>`}
+// Assonometria del canale a U. Il profilo viene ripetuto a ogni quota.
+function cover(){
+ return svg('0 0 412 350','Un ugello deposita il filamento arancione sulle due pareti di un fermacavo a U.',`
+ <defs><pattern id="grid" width="32" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L32 16M0 16L32 0" fill="none" stroke="#7ea798" stroke-width=".6"/></pattern>
+ <pattern id="lines" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.8h5" stroke="#ac391b" stroke-width="1"/></pattern></defs>
+ <path d="M10 241l224-112 174 87-224 112z" fill="#c6e0d5" stroke="#6b9989"/>
+ <path d="M10 241l224-112 174 87-224 112z" fill="url(#grid)"/>
+ <path d="M10 241v7l174 87v-7z" fill="#648e80"/><path d="M184 328v7l224-112v-7z" fill="#376b60"/>
+ <path d="M50 231l173-86 143 71-173 86z" fill="#22584b" opacity=".14"/>
+ <g stroke="#963417" stroke-width="1.25" stroke-linejoin="round">
+ <path d="M74 230l152-76 115 57-152 76z" fill="#fe935f"/>
+ <path d="M74 230v-77l152-76v77z" fill="#d84d24"/>
+ <path d="M74 153l26 13 152-76-26-13z" fill="#ffa36f"/>
+ <path d="M100 166v64l152-76V90z" fill="#cc4c23"/><path d="M100 166v64l152-76V90z" fill="url(#lines)"/>
+ <path d="M100 218l152-76 63 31-152 76z" fill="#ff854e"/>
+ <path d="M163 249v-52l152-76v52z" fill="#e75a27"/>
+ <path d="M163 197l26 13 152-76-26-13z" fill="#ffab74"/>
+ <path d="M189 210v77l152-76v-77z" fill="#dc4a1b"/><path d="M189 210v77l152-76v-77z" fill="url(#lines)"/>
+ <path d="M74 153l26 13v52l63 31v-52l26 13v77L74 230z" fill="#fa713a"/>
+ <path d="M74 153l26 13v52l63 31v-52l26 13v77L74 230z" fill="url(#lines)"/>
+ </g>
+ <path class="thread" d="M178 203l135-68q6-3 5-9" fill="none" stroke="#fff0b5" stroke-width="4" stroke-linecap="round"/>
+ <g transform="translate(318 126)" stroke="#173f39" stroke-width="1.6" stroke-linejoin="round">
+ <path d="M0 -70v-19q0-24-26-24h-67" stroke="#d64e1f" stroke-width="7" fill="none"/>
+ <path d="M-19-39v22L-4-3h8l15-14v-22" fill="#e8b362"/><path d="M-19-17h38L4-3h-8z" fill="#ae682a"/>
+ <path d="M-30-76h60v41h-60z" fill="#598779"/><path d="M10-76h20v41H10z" fill="#254f48"/>
+ <path d="M-34-44h68v10h-68z" fill="#102f2e"/>
+ ${[0,1,2,3].map(i=>`<rect x="-38" y="${-84+i*10}" width="76" height="6" rx="2" fill="#c7e4d7"/><path d="M12 ${-83+i*10}h23v4H12z" fill="#608b7f" stroke="none"/>`).join('')}
+ </g>
+ <g fill="none" stroke="#36675b" stroke-dasharray="4 4"><path d="M74 153v-43l152-76v43M341 134l23 12v77M100 166v-39l63 31v39"/></g>
+ <g font-family="Segoe UI, Arial" font-size="15" font-weight="600" fill="#214d44"><text x="34" y="67">Filamento</text><text x="325" y="283">Strati</text></g>
+ <path d="M114 62h45l65-49M310 279h-26l-18-49" fill="none" stroke="#214d44" stroke-width="1.3"/><circle cx="266" cy="230" r="3" fill="#214d44"/><circle cx="224" cy="13" r="3" fill="#214d44"/>`)
+}
+function home(){
+ const next=order.find(i=>i!==8&&!passed(i)),first=next??4;
+ const start=state.punto==='m0'&&!state.posizione&&!state.quiz[0]&&!passed(0);
+ const resume=state.punto==='m0'&&passed(0)?'m'+first:state.punto;
+ return `<section class="splash"><div class="copy"><h1 tabindex="-1">Dal filo al primo fermacavo</h1>
+ <p>Impara a usare la Bambu Lab X2D. In sei sessioni prepari due modelli da confrontare alla prima stampa.</p>
+ ${start?go('m0','Inizia dalla sicurezza '+icon('arrow'),'hot'):act('resume','Riprendi da dove eri '+icon('arrow'),'hot')}
+ <span class="trail">${start?'4 h 30 – 4 h 45 · Teoria e PC':('Riparti da '+(titles[+resume.slice(1)]||'Sicurezza'))}</span></div>${cover()}</section>
+ <div class="spread"><h2>Il mio percorso</h2><span class="meta" style="align-self:end;margin-bottom:16px" id="sessionCount"></span></div>
+ <p class="meta">29 dicembre 2026 – 10 gennaio 2027 · Spunta una sessione quando hai finito l’esercizio. La barra in alto conta i quiz superati.</p>
+ <div class="agenda">${sessions.map(([t,d,time,ids],i)=>`<div class="session ${ids.includes(next)?'next':''}"><button data-go="m${ids.find(n=>!passed(n))??ids[0]}"><span class="code">S${i+1}</span><span><strong>${t}</strong><small>${d}</small></span><span class="time">${time} min</span>${icon(locked('m'+ids[0])?'lock':'right')}</button>${check('sessione'+i,'','','Sessione '+(i+1)+' completata')}</div>`).join('')}</div>
+ <div class="line">${go('m8','Facoltativo · Etichetta con Tinkercad','plain','right')}</div>
+ <h2>Alla stampante</h2><p>Dall’11 gennaio 2027, prova il modulo 4 con una persona esperta. Confronta il fermacavo scaricato e quello su misura sullo stesso cavo.</p>
+ <div class="line">${go('m4','Prima stampa guidata','main','printer')}${go('progetti','Progetti e diario','','folder')}</div>
+ ${details('In arrivo dopo la prima prova','<p>FreeCAD, progettazione per la casa e laboratorio di oggetti, altri strumenti di intelligenza artificiale, Blender, diagnosi dei difetti, manutenzione e plastico del terreno da un modello digitale delle quote.</p>')}
+ ${details('Usare la guida su più dispositivi',deviceHelp()+go('dati','Trasferisci progressi','plain','save'))}`
+}
+const warning=()=>'<div class="tag">'+icon('alert')+'Da provare sulla macchina</div>';
+const source=(url,name)=>'<p class="small">Fonte · '+link(url,name)+'</p>';
+const official='https://blog.bambulab.com/xcellence-made-simple-bambu-lab-presents-the-x2d/';
+const extrusion='https://blog.bambulab.com/two-extruders-one-purpose-what-is-x2d-direct-drive-extrusion-and-auxiliary-extrusion/';
+const tpu='https://wiki.bambulab.com/en/x2d/manual/tpu-printing-guide';
+const filament='https://cdn1.bambulab.com/filament/filament-guide/wksdyyzd8n9/filament-guide-en.pdf';
+const ai='https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds';
+const emergency=()=>box('Fumo, odore di bruciato o incendio','Allontanati e avvisa chi è vicino. Dai l’allarme secondo il piano di emergenza e chiama il 112 da un luogo sicuro. Indica dove sei e cosa succede. Togli corrente solo se puoi farlo senza esporti e senza ritardare l’uscita. Non rientrare per recuperare il pezzo.','warn');
+const goal=[
+ 'Decidi se puoi avviare una stampa e impara quando fermarti. Il primo esercizio si fa a macchina spenta.',
+ 'Segui il percorso del filo, dalla bobina alla parete di un oggetto. Poi modifica lo spessore di uno strato.',
+ 'Riconosci l’ugello che userai per il fermacavo e verifica quanto spazio hai sul piatto.',
+ 'Prepara C1, un fermacavo da scrivania in PLA. Per questa sessione bastano il PC, un cavo e un righello.',
+ 'Verifica il file di C1 e segui la deposizione dei primi strati. Fai questa prova accanto alla macchina con una persona esperta.',
+ 'Disegna C1-bis in base al tuo cavo. Il canale resta aperto verso l’alto, così puoi appoggiare e togliere il filo.',
+ 'Scegli una bobina partendo dall’uso dell’oggetto. Un fermacavo da scrivania, un portasapone e un piedino morbido hanno esigenze diverse.',
+ 'Usa il file di C1 per confrontare tre anteprime. Cambia una sola impostazione per prova e misura la differenza.',
+ 'Crea C2, un’etichetta con testo in rilievo per un cassetto. Puoi realizzarla in un solo colore.'
+];
+const mistakes=[
+ 'Non basarti sull’odore per giudicare la qualità dell’aria. Un filtro integrato non garantisce da solo un ricambio d’aria adeguato.',
+ 'Il diametro dell’ugello e l’altezza dello strato sono due misure diverse. Un ugello da 0,4 mm può lavorare, con un profilo adatto, a strati da 0,2 mm.',
+ 'Il secondo ugello cambia lo spazio utile. Non assegnare in automatico il materiale flessibile all’ausiliario.',
+ 'Un progetto scaricato può cambiare macchina e profilo. Se il fermacavo è enorme o minuscolo, verifica prima le unità. Scalare tutto modifica anche lo spessore delle pareti.',
+ 'Non raddrizzare il pezzo con le dita mentre la testina si muove. Un pezzo staccato richiede un arresto e una nuova preparazione.',
+ 'Una fotografia senza scala non dà una misura attendibile. Non confondere il gioco per lato con il gioco totale e non inviare la prima versione direttamente alla macchina.',
+ 'La sigla PLA+ non definisce da sola le proprietà. Prima di correggere la temperatura verifica variante, umidità, piatto e profilo.',
+ 'Se modifichi tre parametri insieme non saprai quale ha inciso sul risultato. Confronta anche supporti e scarti inclusi nel totale.',
+ 'Un testo sospeso non si unisce alla base. Controlla in vista laterale la sovrapposizione e poi scorri gli strati in anteprima.'
+];
+function safety(){return `<h2>Hai le condizioni per partire?</h2>
+<p>Una stampante a filamento fonde plastica, muove la testina e riscalda il piatto. Può emettere particelle ultrafini e vapori. Prima di usarla, consulta il manuale e la scheda di sicurezza della bobina. In un luogo di lavoro valgono le regole locali e l’addestramento previsto.</p>
+<h3>Tre motivi per rimandare</h3>${list([
+ '<b>Ventilazione assente o incerta.</b> Verifica il ricambio d’aria e l’aspirazione prevista per il locale. Se un sistema richiesto è fermo, attendi il ripristino.',
+ '<b>Postazione non pronta.</b> Cerca danni a cavi e connettori, oggetti sul piano, carta o materiali infiammabili vicino alla macchina. Segnala i guasti senza improvvisare riparazioni.',
+ '<b>Tempo insufficiente.</b> Organizza il presidio fino al termine, compreso il raffreddamento. Se devi andare via, riprogramma la prova.'
+])}<h3>Mentre la macchina lavora</h3><p>Tieni mani, capelli, indumenti e utensili lontani dalle parti mobili e calde. Rispetta le protezioni previste dal costruttore. Un errore critico o un rumore insolito richiedono l’arresto in sicurezza secondo il manuale. Avvisa chi gestisce la macchina e aspetta la verifica prima di riavviare.</p>
+${emergency()}<p>Terminata la stampa, attendi l’arresto e il raffreddamento indicato dal produttore. Rimuovi il pezzo secondo le istruzioni del piatto.</p>
+<h2>In pratica</h2><p>Immagina che il lavoro duri due ore e che tu debba uscire fra un’ora. Scegli come comportarti.</p>
+<div class="line">${act('case-no','Avvio e controllo dal telefono')}${act('case-yes','Rimando la stampa')}</div><div id="case" aria-live="polite"></div>
+${box('Prima di continuare','Per aprire gli altri moduli servono almeno quattro risposte corrette su cinque. Il quiz è un esercizio teorico e non autorizza a usare la macchina.','tip')}
+<p class="small">Riferimenti · ${link('https://www.cdc.gov/niosh/docs/2024-103/','NIOSH, sicurezza nella stampa 3D')} · ${link('https://www.vigilfuoco.it/emergenza-112','Vigili del Fuoco, numero di emergenza')} · ${link('https://www.vigilfuoco.it/servizi-ai-cittadini/sicurezza-nel-quotidiano/allarme-fuoco','Allarme fuoco')}</p>`}
+function fdm(){return `<p>Nella stampa FDM, o modellazione a deposizione fusa, l’estrusore spinge un filo di plastica in una zona calda. Il materiale ammorbidito esce dall’ugello e forma sul piatto una traccia sottile. Traccia dopo traccia si completa uno strato.</p>
+<h2>Dal modello agli strati</h2><p>Pensa alle curve di livello su una carta. Se tagli un oggetto a quote regolari, per ogni quota ottieni il contorno di una sezione. Il programma di preparazione, chiamato <b>slicer</b>, calcola i percorsi per disegnare i contorni e riempire l’interno. Le istruzioni per la macchina si chiamano G-code.</p>
+<figure class="artbox"><div id="layers"></div><label>Altezza dello strato · <output id="height"></output><input type="range" min="1" max="4" step="1" data-field="strato" value="${esc(val('strato','2'))}"></label>
+<figcaption>Esempio geometrico di un pezzo alto 4 mm. Il calcolo usa strati uniformi e non tiene conto del profilo reale.</figcaption></figure>
+<h2>In pratica</h2><p>Passa da 0,2 a 0,1 mm. Raddoppia il numero di sezioni, mentre l’altezza del pezzo resta uguale. Il tempo effettivo dipende anche da velocità, percorsi e spostamenti.</p>
+${todo('fdm',['Individuo nel disegno la prima traccia a contatto con il piatto.','So spiegare perché una superficie inclinata mostra piccoli gradini.'])}`}
+function updateLayers(){
+ const v=readNum('strato'),n=Math.ceil(40/v);
+ $('height').textContent=fmt(v/10)+' mm';
+ $('layers').innerHTML=svg('0 0 490 196','Sezione a gradini di '+n+' strati su una base orizzontale',`<path d="M26 166h275" stroke="#28594e" stroke-width="6"/>${Array.from({length:n},(_,i)=>`<rect x="${45+i*77/n}" y="${162-(i+1)*132/n}" width="${238-i*154/n}" height="${132/n-.7}" rx="1" fill="${i===0?'#006453':'#ce481e'}"/>`).join('')}<path d="M306 30v132m-6 0h12m-12-132h12" stroke="#103d39"/><g fill="#103d39" font-family="Segoe UI,Arial" text-anchor="middle"><text x="396" y="92" font-size="37" font-weight="600">${n}</text><text x="396" y="119" font-size="21">strati</text><text x="396" y="149" font-size="16">4 mm totali</text></g>`)
+}
+function x2d(){return `<p>Nella X2D la testina porta due ugelli. Il principale riceve il filo da un estrusore vicino all’ugello. Per l’ausiliario il filo percorre un tubo più lungo. Puoi così riservare un materiale al modello e uno alle superfici di contatto dei supporti.</p>
+<figure class="artbox">${svg('0 0 500 212','Vista frontale schematica. A sinistra l’ugello principale, a destra l’ausiliario, in basso il piatto.',`<g fill="none" stroke-width="5"><path d="M195 55Q195 15 105 15" stroke="#c5431e"/><path d="M305 55Q305 15 410 15" stroke="#137368"/></g><rect x="145" y="50" width="210" height="75" rx="8" fill="#1c4d45"/><circle cx="198" cy="88" r="24" fill="#729f90"/><circle cx="198" cy="88" r="10" fill="#153d37"/><path d="M280 71h50m-50 13h50m-50 13h50" stroke="#729f90" stroke-width="6"/><path d="M177 125h36v20l-18 17-18-17z" fill="#c5431e"/><path d="M287 125h36v20l-18 17-18-17z" fill="#137368"/><path d="M80 185h340" stroke="#22574f" stroke-width="9"/><g font-family="Segoe UI,Arial" font-size="20" font-weight="600" fill="#163a34"><text x="16" y="128">Principale</text><text x="368" y="128">Ausiliario</text></g><path d="M35 142h130m168 0h133" stroke="#305d51"/>`)}
+<figcaption>Testina vista di fronte. Scegli un ugello per leggerne i limiti.</figcaption>
+<div class="line" style="justify-content:center">${act('left','Sinistro')}${act('right','Destro')}</div><div id="nozzle" aria-live="polite"></div></figure>
+<p>Lo spazio raggiungibile da entrambi gli ugelli misura <b>235,5 × 256 × 256 mm</b>. Per un modello a due materiali controlla l’ingombro nell’anteprima. Con il TPU, il filamento flessibile, in questo percorso usa <b>solo il principale</b>. Per il PETG preferisci il principale, dato che le indicazioni sull’ausiliario variano fra le fonti.</p>
+<h2>In pratica</h2>${warning()}
+<p>Segui il filo dalla bobina alla testina e individua il piatto, la camera e lo schermo. L’AMS è il sistema automatico di alimentazione delle bobine.</p>
+<div class="line">${select('ams','Come alimenti il filamento?',['Da verificare','Bobina esterna','AMS 2 Pro'])}</div><div id="feed"></div>
+<p>Prima di caricare leggi l’etichetta della bobina. Segna il tipo, la marca e il colore nella scheda di C1. Se non hai ancora visto la macchina, lascia la scelta su «Da verificare».</p>
+<p>Sullo schermo verifica il materiale caricato e l’assenza di allarmi. Per la calibrazione segui la procedura del manuale e i messaggi della macchina. Lascia libero il volume di movimento.</p>
+${shot('Vista frontale della testina a riposo e percorso dalla bobina, senza persone o schermi leggibili.')}
+<h3>Come arriva il file</h3><p>Il PC prepara il lavoro in Bambu Studio. Scegli un canale autorizzato per inviarlo. La rete locale (LAN) e il servizio online del produttore (cloud) comportano flussi di dati diversi. Verifica nella configurazione quali funzioni restano disponibili in modalità solo LAN. Usa supporti fisici solo se previsti dal manuale. Non inviare modelli riservati al cloud. L’app Bambu Handy non sostituisce il presidio.</p>
+<p class="small">Bambu Lab · ${link(official,'Volumi di stampa')} · ${link(extrusion,'Estrusori')} · ${link(tpu,'Guida TPU')}</p>`}
+function showNozzle(right){
+ $('nozzle').innerHTML=right?'<b>Ausiliario · 235,5 × 256 × 256 mm</b><br>Ad esempio per i supporti. Per il TPU scegli il sinistro.':'<b>Principale · 256 × 256 × 260 mm</b><br>Estrusione diretta. Usa questo per il primo fermacavo.';
+ ['left','right'].forEach((a,i)=>document.querySelector('[data-act="'+a+'"]').setAttribute('aria-pressed',String(!!i===right)))
+}
+function updateFeed(){$('feed').innerHTML=box('Percorso del filo',val('ams')==='AMS 2 Pro'?'Controlla come l’AMS è collegato alla X2D e quale ugello alimenta. Verifica che il vano scelto contenga il PLA previsto e che sia associato al principale nell’anteprima. Se l’associazione non corrisponde, fermati e controlla lo schema di collegamento del produttore. Non far passare il TPU generico nell’AMS. Anche per la variante «TPU for AMS» verifica il sistema specifico e seleziona il principale.':val('ams')==='Bobina esterna'?'Segui lo schema del produttore fino all’ingresso del principale. Carica dal comando della macchina e verifica che la bobina ruoti senza impedimenti.':'Per ora lavora in anteprima. Con la bobina esterna segui il percorso verso il principale. Con AMS 2 Pro identifica il vano e abbina la bobina al materiale nello slicer. Seleziona una delle due opzioni qui sopra per approfondire.')}
+
+function studio(){return `<h2>In pratica</h2>${list([
+ '<b>Installa Bambu Studio.</b> Apri la '+link('https://bambulab.com/en/download/studio','pagina ufficiale')+' dal PC, scegli il tuo sistema e avvia il programma. Nella selezione delle stampanti cerca X2D. Se non compare, verifica la versione e gli aggiornamenti dei profili. Non sostituirla con una X1.',
+ '<b>Scegli il pezzo.</b> Su '+link('https://makerworld.com/','MakerWorld')+' cerca «cable guide» o «fermacavo». Preferisci un oggetto singolo con base piana e canale aperto, senza viti o molle. Leggi la licenza prima di modificarlo e annota autore e pagina.',
+ '<b>Controlla la scala.</b> Misura il diametro esterno del cavo senza comprimerlo. Scarica il modello in 3MF o STL. Aprilo in Bambu Studio e confronta le misure con quelle riportate dall’autore. Se importi un progetto 3MF, ricontrolla tutte le impostazioni ereditate.',
+ '<b>Orienta il canale.</b> In Prepara (Prepare), appoggia la faccia piana sul piatto, con l’apertura rivolta verso l’alto. Scegli X2D, il diametro reale dell’ugello principale, il piatto installato e il profilo della bobina PLA. Finché non li conosci, usa il progetto solo per esercitarti.',
+ '<b>Calcola i percorsi.</b> Avvia la preparazione del piatto (Slice plate). In Anteprima (Preview) scorri il cursore verticale dal primo all’ultimo strato. Verifica che la base sia continua, che le pareti partano dalla base e che il passaggio resti libero.',
+ '<b>Salva una copia.</b> Leggi grammi totali e durata stimata. Salva il progetto come C1-fermacavo.3mf, riaprilo e verifica il profilo. L’invio alla macchina appartiene al modulo 4.'
+])}
+${box('Quanto devo scalare?','Se la gola misura 5 mm e vuoi portarla a 5,5 mm, calcola 5,5 ÷ 5 × 100 = 110%. Con una scala uniforme anche la base e le pareti crescono del 10%. Controlla che l’ingombro resti accettabile.','tip')}
+${field('modello','Titolo, autore e licenza del modello scelto')}<br>${field('pagina','Pagina del modello su MakerWorld','','url')}
+${todo('studio',['Il canale accoglie il cavo e la base poggia per intero sul piatto.','Ho controllato il primo strato e la chiusura delle pareti.','Ho salvato e riaperto il progetto C1 in formato 3MF.'])}
+${project(0)}${go('calcolo','Calcola il costo','','calc')}`}
+function firstPrint(){return `${warning()}<p>Prima dell’11 gennaio 2027 limitati alla lettura. Usa il manuale della tua configurazione e verifica le regole del luogo in cui ti trovi. Se manca un controllo, rimanda l’avvio.</p>
+<h2>In pratica</h2>${list([
+ '<b>Riapri C1.</b> Confronta il file con la macchina davanti a te. Se cambiano bobina, ugello o piatto, aggiorna il profilo e rifai l’anteprima.',
+ '<b>Prepara la postazione.</b> Segui i controlli in modalità stampante. Carica il PLA sul principale con la procedura del costruttore. Conferma che il filo sia disponibile e che la macchina sia pronta.',
+ '<b>Invia il piatto.</b> Dopo i controlli seleziona la macchina corretta, verifica l’assegnazione della bobina, leggi gli avvisi e conferma solo in presenza. Segui le indicazioni di calibrazione e osserva i primi strati senza aprire le protezioni.',
+ '<b>Osserva il pezzo.</b> Le tracce della base devono restare aderenti e affiancate. Davanti a un distacco interrompi dal comando previsto, attendi l’arresto e il raffreddamento, poi controlla piatto e orientamento.',
+ '<b>Rimuovi e prova.</b> Attendi il raffreddamento prescritto. Rimuovi il pezzo secondo le istruzioni della superficie. Verifica i bordi e prova il cavo senza forzare. Completa lo spegnimento, annota l’esito e una sola modifica per la prova successiva.'
+])}<div class="line">${go('macchina','Modalità stampante','main','printer')}${go('progetti','Registra l’esito','','folder')}</div>
+<h2>Che cosa vedi?</h2>${details('Angolo sollevato o pezzo che si sposta','<p>Il sollevamento degli angoli (warping) riduce l’adesione. Ferma la prova se il pezzo è instabile. A freddo verifica la pulizia secondo le istruzioni del piatto, la faccia di appoggio e il profilo selezionato.</p>')}
+${details('Righe separate o plastica trascinata al primo strato','<p>Se il primo strato non aderisce, interrompi la stampa. Ricontrolla sul manuale il posizionamento del piatto e la calibrazione prevista. Non intervenire sull’ugello caldo.</p>')}
+${details('Fili sottili fra le pareti','<p>I fili fra parti separate (stringing) possono dipendere dall’umidità o dal profilo. Verifica prima la bobina e il profilo. Se il materiale si accumula sulla testina, ferma la prova e segui il manuale.</p>')}
+${shot('Primo strato continuo, eventuale angolo sollevato e fermacavo finito accanto al calibro.') }${emergency()}`}
+function builds(){return `${box('Funzione in beta · 29/12/2026','Controlla la '+link(ai,'guida ufficiale di Claude')+' e la disponibilità sul tuo account. Se non hai accesso, usa qui sotto il modello locale. La prova di stampa è ancora da fare.','tip')}
+<p>3D Builds crea un modello modificabile in una finestra di Claude. Puoi correggere le misure, ispezionare una sezione ed esportare il pezzo. Lo storico delle versioni resta nel progetto.</p>
+<h3>Come aprirlo</h3><p>La guida di Claude indica i piani Pro, Max e Ultra. Da computer controlla Impostazioni (Settings) → Capabilities → Create and edit files. Apri ${link('https://claude.ai/new/3d-builds','3D Builds')} o chiedi di usarlo in chat. Per iPad o Safari controlla il requisito di versione 26.2 o successiva.</p>
+<h2>In pratica</h2><p>Misura il cavo in più punti e usa il diametro maggiore. Il profilo a U guida il filo sulla scrivania senza bloccarlo a scatto. Le misure iniziali sono un esempio. Il gioco è lo spazio fra il cavo e <b>ciascuna</b> parete.</p>
+<div class="split">${num('diam','Diametro del cavo (mm)',5,1,25)}${num('gioco','Gioco per lato (mm)','0.2',0.05,3)}${num('lung','Lunghezza (mm)',30,8,120)}${num('spess','Parete e fondo (mm)',2,1.2,8)}${field('ambiente','Ambiente di utilizzo','Scrivania, interno asciutto')}${select('plastica','Materiale richiesto',['PLA','PETG','TPU'])}</div>
+<figure class="artbox"><div id="cross"></div><figcaption id="dims"></figcaption></figure>
+<label class="field">Richiesta da copiare in Claude<textarea id="brief" readonly rows="8"></textarea></label>
+<div class="line">${act('copy','Copia richiesta','main','copy')}${act('stl','Scarica il provino STL','','save')}</div>
+<p class="small">Il file STL viene costruito in questo browser dalle sole misure. Importalo in millimetri, con la base sul piatto. È un provino da verificare nello slicer. Non contiene profili, istruzioni macchina o dati personali.</p>
+<h3>Dal disegno al confronto</h3>${list([
+ 'Per partire da una foto metti un righello sullo stesso piano del pezzo. Su uno schizzo scrivi diametro, lunghezza e spessori. Usa solo dati e immagini condivisibili nel cloud e rispetta le licenze.',
+ 'In Parts verifica le quote. Con Measure misura la gola e con Section controlla la sezione. Chiedi una modifica alla volta e conserva la versione iniziale.',
+ 'Try it e le simulazioni stimano il comportamento. Non dimostrano la resistenza di giunti, strati o parti sotto carico. Evita impieghi portanti o di sicurezza.',
+ 'In Share → Export scegli 3MF per Bambu Studio o STEP per continuare in FreeCAD. Lo STEP non conserva la cronologia e può contenere geometrie rimosse. Una mesh non è esportabile in STEP. L’STL descrive la forma.',
+ 'Riapri il file nello slicer. Ripeti i controlli di C1 e salva C1-bis.3mf. Dopo la prova reale confronta il gioco e correggi una quota per volta.'
+])}${project(1)}`}
+function geometry(){
+ const [d,j,l,s]=['diam','gioco','lung','spess'].map(readNum),g=d+2*j,w=g+2*s,h=s+d;
+ return Number.isFinite(w+h+l)&&[d,j,l,s].every(n=>Math.abs(n*100-Math.round(n*100))<1e-7)?{d,j,l,s,g,w,h}:null
+}
+function updateModel(){
+ const m=geometry();
+ for(const id of ['copy','stl'])document.querySelector('[data-act="'+id+'"]').disabled=!m;
+ if(!m){$('cross').innerHTML='Usa al massimo due decimali. Quote in mm, diametro 1–25, gioco 0,05–3, lunghezza 8–120 e parete 1,2–8 mm.';$('brief').value='';$('dims').textContent='';return}
+ const {w,g,h,s,d,l,j}=m,k=Math.min(260/w,140/h);
+ $('cross').innerHTML=svg('0 0 400 205','Sezione del provino con il cavo centrato fra le pareti',`<g transform="translate(${(400-w*k)/2} ${165-h*k}) scale(${k})"><path d="M0 0H${s}V${d}H${w-s}V0H${w}V${h}H0Z" fill="#c34620"/><circle cx="${w/2}" cy="${d/2}" r="${d/2}" fill="#24695f"/><circle cx="${w/2}" cy="${d/2}" r="${d*.3}" fill="#b9daca"/></g><path d="M50 166h300M${200-w*k/2} 174v10m0-5h${w*k}m0-5v10" stroke="#164d43" fill="none"/><text x="200" y="200" font-size="16" text-anchor="middle" fill="#164d43">${fmt(w,4)} mm</text>`);
+ $('dims').textContent='Gola '+fmt(g,4)+' mm · Ingombro '+[w,l,h].map(n=>fmt(n,4)).join(' × ')+' mm';
+ $('brief').value=`Usa 3D Builds per creare un fermacavo a U aperto in alto, da appoggiare senza fissaggi. Ambiente di utilizzo: ${val('ambiente','Scrivania, interno asciutto')}. Deve solo guidare un cavo da ${fmt(d,4)} mm, senza schiacciarlo. Prevedi ${fmt(j,4)} mm di gioco per lato, quindi gola larga ${fmt(g,4)} mm e profonda ${fmt(d,4)} mm. Lunghezza ${fmt(l,4)} mm, pareti e fondo ${fmt(s,4)} mm. Un solo solido, base piana sul piatto, senza supporti. Materiale ${val('plastica','PLA')}, Bambu Lab X2D, ugello principale, volume 256 × 256 × 260 mm. Per il TPU usa solo il principale. Verifica con me il diametro dell’ugello e le tolleranze prima di modificare le quote. Mostra una sezione quotata, segnala i punti critici e prepara il 3MF da verificare nello slicer.`
+}
+// Estrusione della sezione concava. I triangoli condividono esattamente i vertici delle due basi.
+function modelSTL({w,h,d,s,l}){
+ const p=[[0,0],[w,0],[w,h],[w-s,h],[w-s,s],[s,s],[s,h],[0,h]];
+ const vertex=(i,y)=>[p[i][0],y,p[i][1]];
+ let out='solid fermacavo\n';
+ function face(a,b,c){
+  const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);
+  const cross=u.map((_,i)=>u[(i+1)%3]*v[(i+2)%3]-u[(i+2)%3]*v[(i+1)%3]),len=Math.hypot(...cross);
+  out+='facet normal '+cross.map(x=>Math.round(x/len)).join(' ')+'\nouter loop\n'+[a,b,c].map(pt=>'vertex '+pt.map(x=>+x.toFixed(5)).join(' ')+'\n').join('')+'endloop\nendfacet\n'
+ }
+ for(const [a,b,c] of [[0,1,4],[0,4,5],[1,2,3],[1,3,4],[0,5,6],[0,6,7]]){
+  face(vertex(a,0),vertex(b,0),vertex(c,0));face(vertex(a,l),vertex(c,l),vertex(b,l))
+ }
+ p.forEach((_,i)=>{const j=(i+1)%8;face(vertex(i,0),vertex(i,l),vertex(j,l));face(vertex(i,0),vertex(j,l),vertex(j,0))});
+ return out+'endsolid fermacavo\n'
+}
+const questions=['L’oggetto starà all’aperto o al sole diretto?','È vicino a fonti di calore o in un’auto al sole?','Deve flettersi e tornare in forma?','Si bagnerà spesso?','Deve reggere un carico o proteggere persone?','Conta soprattutto la finitura decorativa?'];
+function chooser(){return `<p>Rispondi per un solo oggetto. Prova con un fermacavo, un portasapone e un piedino antiscivolo.</p><div class="answers">${questions.map((t,i)=>`<fieldset><legend>${i+1}. ${t}</legend><div class="split" style="margin:0">${['Sì','No'].map((l,n)=>`<label class="check"><input type="radio" name="mat${i}" value="${n}" data-field="mat${i}" ${val('mat'+i)===String(n)?'checked':''}>${l}</label>`).join('')}</div></fieldset>`).join('')}</div><div id="advice" aria-live="polite"></div>${act('again','Valuta un altro oggetto')}`}
+function advise(){
+ const values=questions.map((_,i)=>val('mat'+i)),n=values.filter(x=>['0','1'].includes(x)).length;
+ const [sun,heat,flex,water,load,look]=values.map(x=>x==='0');
+ const r=n<6?['Risposte date · '+n+' su 6','Completa le sei scelte per leggere il suggerimento.']:load?['Serve una verifica del progetto','Per carichi o funzioni di sicurezza occorrono dati di resistenza, verifiche e prove. Per l’esercizio scegli un oggetto senza funzione portante.']:heat||sun?['Cambia posizione o approfondisci','Calore e raggi UV possono alterare il pezzo. Spostalo in un ambiente riparato e ripeti la valutazione, oppure verifica le specifiche per le reali condizioni d’uso.']:flex?['TPU','La deformazione è la caratteristica principale. Scegli il grado in base alla durezza desiderata e usa solo l’ugello principale.'+(water?' Verifica anche la resistenza all’acqua del grado scelto.':'')]:water?['PETG','Per un oggetto rigido esposto a spruzzi è un buon punto di partenza. Prevedi scarico e asciugatura. La tenuta stagna richiede una prova.']:['PLA',look?'Per la finitura prova una variante opaca. Confronta la superficie di due orientamenti.':'Per l’interno asciutto e un oggetto rigido, comincia dal PLA base.'];
+ $('advice').innerHTML=box(...r,n===6&&(load||heat||sun)?'warn':'tip')
+}
+const materials=[
+ ['PLA','Base, opaco, seta, PLA+','Oggetti rigidi da interno. Teme calore e sole.','Principale. Con l’ausiliario verifica la variante.'],
+ ['PETG HF','Variante per flusso elevato','Portasapone, oggetti soggetti a spruzzi. Può fare fili.','Preferisci il principale. Verifica il profilo HF.'],
+ ['TPU','Gradi Shore, ad esempio 95A','Piedini e protezioni flessibili. Sensibile all’umidità prima della stampa.','Solo principale. Bobina esterna per il TPU generico.'],
+ ['ABS e ASA','Polimeri tecnici','Calore e urti. ASA per esterno. Emissioni e ritiro richiedono controlli specifici.','Camera e ventilazione da verificare. Fuori dagli esercizi.'],
+ ['PA e PC','Nylon e policarbonato','Parti tecniche soggette a usura o calore. Il nylon assorbe umidità.','Controlla temperature, camera e compatibilità del grado.'],
+ ['Compositi','Fibre di carbonio o vetro, legno o metallo','Rigidità o aspetto. Possibili abrasione e intasamenti.','Controlla materiale e diametro dell’ugello. Per fibre abrasive serve un ugello resistente all’usura.'],
+ ['Supporti','PVA, BVOH o a distacco','Sostengono zone sospese. I solubili temono l’umidità.','Verifica abbinamento col modello e sistema di alimentazione.']
+];
+function matTable(){const f=val('filtro','Tutti');return table(['Famiglia','Varianti','Quando si usa','Controllo X2D'],materials.filter((r,i)=>f==='Tutti'||(f==='Per gli esercizi'?i<3:i>=3)))}
+function materialLesson(){return `<h2>In pratica</h2><h3>Quale materiale?</h3>${chooser()}
+<h2>Confronta le famiglie</h2>${select('filtro','Mostra materiali',['Tutti','Per gli esercizi','Per approfondire'])}<div id="matTable">${matTable()}</div>
+<p>Per i materiali avanzati verifica sul manuale la compatibilità della variante, la filtrazione, la ventilazione e le regole del luogo di lavoro. Un nome nella tabella non è un’autorizzazione all’uso.</p>
+<h2>Come leggere un profilo</h2><p>Intervalli indicativi Bambu Lab per le varianti elencate e il <b>piatto PEI liscio</b>. Con un piatto diverso cambiano anche le condizioni di adesione. Usa sempre il profilo esatto della bobina e della superficie.</p>
+${table(['Filamento','Ugello','PEI liscio','Dato di confronto'],[['PLA','190–230 °C','55–65 °C','Può deformarsi già a 50–60 °C.'],['PETG HF','230–260 °C','60–80 °C','Maggiore resistenza al calore rispetto al PLA della tabella.'],['TPU 95A HF','220–240 °C','30–45 °C','95A indica durezza Shore, non temperatura.']])}
+${source(filament,'Bambu Filament Guide · tabella comparativa (PDF)')}
+<h3>Prima di caricare</h3>${list([
+ 'Abbina bobina e scheda tecnica. PLA seta e opaco possono richiedere profili diversi. Con PETG e TPU controlla le istruzioni per il distacco dal piatto e l’eventuale strato separatore.',
+ 'Cerca sulla scheda di sicurezza i pericoli, le precauzioni di manipolazione, la ventilazione e le condizioni di conservazione. Leggi i dati della variante reale anche per esposizione a sole, acqua o calore.',
+ 'Richiudi le bobine in contenitori asciutti con essiccante. Per PETG e TPU controlla se serve essiccazione prima dell’uso. Applica tempo e temperatura indicati dal produttore con un dispositivo compatibile. L’essiccante mantiene asciutto il materiale già trattato.',
+ 'Per il TPU usa solo il principale. La variante per AMS va distinta dal TPU generico. Verifica la durezza e il diametro richiesto nella '+link(tpu,'guida specifica della X2D')+'.'
+])}
+${box('Limiti del primo progetto','Evita oggetti destinati al contatto con alimenti. La sola composizione del filamento non basta a dimostrare l’idoneità del pezzo finito. I caricati abrasivi consumano gli ugelli.','warn')}
+${source('https://blog.bambulab.com/introducing-bambu-lab-pla-pure-a-filament-made-for-printing-where-you-live/','Bambu Lab · limiti della dichiarazione sul materiale')}
+<div class="line">${go('calcolo','Calcola il costo al kg e al pezzo','','calc')}</div>`}
+
+function params(){return `<h2>In pratica</h2><p>Apri C1 in Bambu Studio. Parti dal profilo del filamento. Conferma l’ugello principale e l’orientamento con la gola aperta verso l’alto. A ogni modifica ricalcola il piatto.</p>
+${list([
+ '<b>Prova A · riferimento.</b> Registra le impostazioni del profilo e il totale dell’anteprima. Le pareti sono i contorni esterni. Il riempimento interno (infill) è la struttura fra i contorni.',
+ '<b>Prova B · strati.</b> Scegli un’altezza di strato inferiore fra quelle compatibili. Mantieni le altre impostazioni di A. Osserva i gradini sulle superfici inclinate.',
+ '<b>Prova C · pareti.</b> Riparti da A, aumenta di una unità i perimetri e controlla se nelle pareti sottili resta spazio per il riempimento.',
+ '<b>Variante C1-bis.</b> Con le impostazioni di A, confronta il modello su misura. Verifica che il canale sia aperto lungo tutta la lunghezza.'
+])}
+<h3>Registra le stime dello slicer</h3><p class="small">Inserisci minuti totali. Ad esempio, un’ora e dieci minuti corrispondono a 70 minuti.</p>
+${['A · C1 di riferimento','B · Strati più sottili','C · Una parete in più','C1-bis · Stesso profilo di A'].map((t,i)=>`<h3>${t}</h3><div class="split">${num('g'+i,'Materiale (g)','',0.001)}${num('t'+i,'Durata (min)','',0.01)}</div>${field('var'+i,'Strato, pareti, riempimento e osservazioni')}`).join('')}
+<div id="delta" aria-live="polite"></div><h3>Supporti e orientamento</h3><p>Ruota temporaneamente il modello con l’apertura in basso. Nell’anteprima cerca il primo strato che deve scavalcare il vuoto. I supporti aggiungono materiale sotto le parti sospese. Le superfici di contatto possono richiedere rifinitura. Ripristina la posizione iniziale prima di salvare.</p>
+<p>Per valutare il riempimento fai un’altra anteprima modificando solo la percentuale. Se il peso cambia poco, guarda quanto volume interno rimane fra le pareti. Con due ugelli verifica lo spazio comune di 235,5 × 256 × 256 mm. Con TPU usa solo il principale.</p>
+<div class="line">${go('calcolo','Calcola costo e ora di fine','','calc')}</div>`}
+function deltas(){
+ const raw=[0,1,2,3].map(i=>[readNum('g'+i),readNum('t'+i)]);
+ const diff=(v,b)=>Number.isFinite(v+b)?(v>b?'+':'')+fmt(v-b):'Da compilare';
+ $('delta').innerHTML=table(['Confronto','Differenza in g','Differenza in minuti'],['B − A','C − A','C1-bis − A'].map((s,i)=>[s,...raw[i+1].map((n,j)=>diff(n,raw[0][j]))]))
+}
+function tinkercad(){return `<h2>In pratica</h2><p>Apri ${link('https://www.tinkercad.com/learn/designs','Tinkercad')} e crea un nuovo progetto 3D. Per questa prova scegli una parola breve, per esempio «CAVI».</p>
+${list(['Trascina un parallelepipedo sul piano di lavoro. Imposta come esempio 60 × 20 × 2 mm.','Porta il piano di lavoro sulla faccia superiore. Aggiungi un testo solido, riduci le dimensioni fino a lasciare un margine su tutti i bordi e imposta 1 mm di rilievo.','Centra il testo sulla base usando l’allineamento. Verifica il contatto in vista laterale, poi raggruppa i solidi.','Esporta la selezione in STL. In Bambu Studio controlla l’ingombro complessivo di 60 × 20 × 3 mm e guarda dove iniziano le lettere.','Usa un solo colore per il provino. Con un AMS configurato, come esercizio facoltativo, prova in anteprima un cambio colore al primo strato delle lettere e controlla le assegnazioni.'])}
+${todo('c2',['Nell’anteprima vedo il fondo pieno e il testo unito.','Ho salvato C2-etichetta.3mf.'])}${project(2)}`}
+const lessons=[safety,fdm,x2d,studio,firstPrint,builds,materialLesson,params,tinkercad];
+const videos=[
+ [],
+ [['842yRh8V9NU','Come funziona la stampa 3D con modellazione a deposizione fusa (FDM)?','Xometry EMEA & APAC','2:59','IT','Segui la deposizione del filo.'],['zRUgyfW6Cps','Come funziona una stampante 3D?','paolo aliverti','5:30','IT','Osserva come il movimento genera la forma.']],
+ [['SfPtMt8kWQE','X2D · Apertura della confezione e prima configurazione','The Boundless Brothers','20:45','EN','Riconosci piatto, camera e testina.'],['A8K2p5Z9QHU','X2D Combo con AMS 2 Pro · Configurazione','Hackology (Dr-Hack)','19:07','EN','Individua il percorso dalla bobina.']],
+ [['qlpNwquNq3s','Bambu Studio per principianti · Configurazione e prime impostazioni','Il Progettista Meccanico','14:06','IT','Segui la scelta della stampante.'],['YLdZAnDavzI','I fondamentali di Bambu Studio','Carlo Blumer','41:10','IT','Cerca il passaggio da modello ad anteprima.']],
+ [['hoJL1epcXxU','X2D Combo · Dalla confezione alla prima stampa','Austin’s Lab','15:52','EN','Osserva i controlli prima della stampa.']],
+ [['IVl_aaBqCnU','Introduzione a Claude 3D Builds','Bart Slodyczka','13:12','EN','Guarda come si modifica il modello.'],['qBvY80lDtFI','Claude 3D Builds · Descrivere un pezzo e preparare il file','WAiBOT','9:41','EN','Confronta la richiesta con il risultato.']],
+ [['O6SAs98M1TY','PLA e PETG · Quale filamento scegliere?','3Dcraft.it','3:15','IT','Confronta le applicazioni dei due filamenti.'],['Ok6lh4-c4gs','PLA, PETG e TPU per principianti','The Model Agency','7:00','EN','Confronta rigidità e flessibilità.']],
+ [['hYdEYcgraD8','Le basi della stampa 3D · Supporti di stampa','Help3D','5:27','IT','Guarda dove è necessario sostenere una sporgenza.']],
+ [['eA7CcwlLkDo','Come usare Tinkercad da zero','LemonPower21','6:01','IT','Individua il piano di lavoro.'],['uUaMfz7zumo','Cos’è Tinkercad?','paolo aliverti','6:53','IT','Osserva come si uniscono i solidi.']]
+];
+function videoBlock(i){return videos[i].length?`<h2>Video di approfondimento</h2><p class="small">Visione dall’inizio (0:00). I passaggi specifici non sono cronometrati. Il lettore si collega a YouTube solo al tocco.${videos[i].some(v=>v[4]==='EN')?' Per i video in inglese prova Impostazioni → Sottotitoli → Traduzione automatica → Italiano, se disponibile.':''}</p>`+videos[i].map(([id,t,c,d,l,w])=>`<div class="videos"><h3>${t}</h3><p class="small">${c} · ${d} · ${l==='IT'?'Italiano':'Inglese'}</p><p>${w}</p><div id="v${id}"></div><div class="line">${navigator.onLine?act('play-'+id,'Guarda il video','','play'):''}${link('https://www.youtube.com/watch?v='+id,'Apri su YouTube')}${check('visto'+id,'Visto','','Segna come visto '+t)}</div></div>`).join(''):''}
+// Domanda, risposta, due alternative, motivazione. L’ordine delle scelte è stabile anche dopo il ripristino.
+const quiz=[
+[
+ ['L’aspirazione prevista è ferma. Che cosa fai?','Rimando la stampa','Uso solo PLA','Riduco il tempo di stampa','Il materiale e la durata non sostituiscono il controllo delle emissioni.'],
+ ['Una traccia si solleva mentre la testina si muove.','Fermo la stampa dal comando e attendo condizioni sicure','Premo la traccia con il dito','La tengo giù con una spatola','Utensili e mani devono restare fuori dalla zona in movimento.'],
+ ['Vedi fumo. Qual è la priorità?','Allontanare le persone, dare l’allarme e chiamare il 112 al sicuro','Fotografare il guasto','Aprire la camera per guardare','La sicurezza delle persone precede la verifica tecnica.'],
+ ['Quando puoi staccare il pezzo?','Dopo arresto e raffreddamento secondo il manuale','Quando appare il 100%','Appena finisce l’ultimo strato','Il piano può restare caldo anche a lavoro concluso.'],
+ ['Il quiz superato basta per usare una macchina condivisa?','Servono formazione pratica e autorizzazioni previste','Sì, per piccoli oggetti','Sì, se la macchina ha una videocamera','Il quiz serve a controllare le conoscenze teoriche.']
+],[
+ ['Che cosa fa lo slicer?','Calcola i percorsi per strati','Asciuga il filamento','Misura il piatto reale','Lo slicer traduce la geometria in percorsi.'],
+ ['Quanti strati uniformi da 0,2 mm servono per 4 mm?','20','8','40','Dividi 4 per 0,2.'],
+ ['Dove si deposita la prima traccia del modello senza supporti?','Sul piatto','Sulla bobina','Dentro il tubo','La prima traccia deve aderire alla superficie di stampa.'],
+ ['Che cosa spinge il filo?','L’estrusore','Il piatto','Il filtro','Il meccanismo di trascinamento alimenta la zona calda.'],
+ ['A parità di altezza, cosa cambia dimezzando lo strato?','Raddoppia il numero di strati uniformi','Raddoppia il peso','Si dimezza l’altezza del pezzo','Si modifica la suddivisione verticale del modello.']
+],[
+ ['Qual è l’ugello principale visto di fronte?','Sinistro','Destro','Dipende dal colore','Il principale è collegato all’estrusione diretta.'],
+ ['Quale ugello scegli qui per il TPU?','Solo il principale','Solo l’ausiliario','Uno qualsiasi','Il percorso diretto è quello previsto per il flessibile in questa guida.'],
+ ['Quanto spazio raggiungono entrambi gli ugelli?','235,5 × 256 × 256 mm','256 × 256 × 260 mm','260 × 260 × 260 mm','La zona comune è più piccola del volume del principale.'],
+ ['A cosa serve l’AMS?','Alimentare automaticamente il filamento','Estrarre i fumi','Calcolare gli strati','L’AMS gestisce le bobine compatibili.'],
+ ['Come tratti un modello riservato?','Verifico i canali locali autorizzati','Lo carico online con un nome diverso','Lo invio tramite link pubblico','Cambiare il nome non protegge la geometria del modello.']
+],[
+ ['Che cosa ricontrolli aprendo un 3MF scaricato?','Macchina, ugello, piatto e materiale','Solo il colore','Solo la durata','Il progetto può contenere impostazioni di un’altra stampante.'],
+ ['Come orienti un canale a U?','Base sul piatto, gola in alto','In bilico su un bordo','Con l’apertura sul piatto','L’apertura verso l’alto evita di coprire il vuoto.'],
+ ['Dove leggi grammi e durata stimati?','In anteprima dopo lo slicing','Nella licenza del file','Nel nome del modello','Il calcolo dipende dal profilo scelto.'],
+ ['Una gola da 5 mm scalata al 110% diventa…','5,5 mm','5,1 mm','6 mm','Moltiplica 5 per 1,10.'],
+ ['Prima di ridistribuire una modifica cosa controlli?','La licenza dell’autore','Le dimensioni della bobina','Il numero di download','Le condizioni di riuso variano da modello a modello.']
+],[
+ ['Il piatto montato è diverso dal profilo.','Correggo il profilo e ricalcolo','Proseguo ugualmente','Cambio solo il colore','Il profilo influenza l’adesione.'],
+ ['Che cosa osservi nei primi strati?','Tracce affiancate e aderenti','Solo il tempo residuo','La finitura superiore','La base condiziona la stabilità del pezzo.'],
+ ['Il pezzo si muove sul piatto.','Interrompo e attendo l’arresto','Lo tengo con le dita','Aumento la velocità','Un pezzo libero può interferire con la testina.'],
+ ['Che cosa indica lo stringing?','Fili fra parti separate','Base più ampia','Fori nel piatto','Verifica profilo e umidità della bobina.'],
+ ['Come valuti C1?','Provo il cavo senza forzare e registro l’esito','Controllo solo il colore','Lo provo sul piatto ancora caldo','La prova funzionale va fatta a freddo.']
+],[
+ ['Che cosa rende verificabile la richiesta?','Quote, funzione, materiale e vincoli','Solo un aggettivo','Una foto senza scala','Una misura reale consente il confronto.'],
+ ['Quanto deve misurare la gola con cavo da 5 mm e gioco 0,2 mm per lato?','5,4 mm','5,2 mm','4,8 mm','Aggiungi due volte il gioco.'],
+ ['Che cosa dimostra una simulazione?','Una stima da verificare','La sicurezza garantita del pezzo','La resistenza esatta di ogni strato','Le condizioni di stampa influenzano il risultato.'],
+ ['Che cosa esporti per continuare un solido in FreeCAD?','STEP','Un’immagine','Il solo G-code','Lo STEP conserva la geometria del solido senza cronologia.'],
+ ['Dopo aver esportato il 3MF cosa fai?','Controllo misure e strati nello slicer','Lo mando subito in stampa','Elimino il modello originale','Controlla sempre scala, orientamento e profilo.']
+],[
+ ['Portasapone soggetto a spruzzi, al riparo dal sole?','PETG con drenaggio','PLA vicino al termosifone','Supporto solubile','Un PETG adatto è un punto di partenza per un oggetto rigido esposto a spruzzi.'],
+ ['Piedino morbido per un oggetto leggero?','TPU sul principale','PLA seta','TPU generico sull’ausiliario','Il TPU è flessibile. Verifica il grado.'],
+ ['Fermacavo rigido su scrivania asciutta?','PLA base','PVA solubile','Serve sempre nylon','Il PLA è adatto al primo esercizio in interno.'],
+ ['Pezzo per un’auto al sole?','Verifico temperature reali e proprietà','Scelgo PLA solo per il colore','Basta aumentare il riempimento','L’infill non elimina la deformazione termica.'],
+ ['Quale informazione serve prima di essiccare una bobina?','Tempo e temperatura della specifica variante','Solo il colore','La larghezza del pezzo','Ogni formulazione richiede condizioni appropriate.']
+],[
+ ['Come isoli l’effetto dell’altezza di strato?','Cambio solo quel parametro','Cambio anche ugello e profilo','Riduco la scala del pezzo','Una variabile per volta rende leggibile il confronto.'],
+ ['Che cosa sono le pareti?','I perimetri del pezzo','Il riempimento centrale','Le basi dei supporti','I contorni definiscono i gusci esterni.'],
+ ['Perché il riempimento cambia poco il peso di una parete sottile?','Può restare poco spazio fra i perimetri','Lo slicer ignora la plastica','Il colore compensa il peso','Controlla lo spazio interno in anteprima.'],
+ ['Che cosa fanno i supporti?','Sostengono zone sospese','Aumentano il volume di stampa','Asciugano la bobina','Vanno previsti in base a geometria e orientamento.'],
+ ['Come confronti il consumo di due orientamenti?','Leggo il totale con supporti e scarti','Uso solo l’altezza','Uso solo i minuti','L’anteprima tiene conto dei percorsi aggiuntivi.']
+],[
+ ['Dove collochi il testo in rilievo?','Sulla faccia superiore','Nel vuoto sopra la base','Fuori dal piatto','Il testo deve unirsi al corpo.'],
+ ['Quanto è alta una base da 2 mm con rilievo da 1 mm?','3 mm','2 mm','1 mm','Le due altezze si sommano.'],
+ ['Che cosa usi per centrare la parola?','Allineamento','Velocità','Essiccazione','Allinea le forme prima di raggrupparle.'],
+ ['Quando ha senso cambiare colore?','Al primo strato delle lettere','A metà della base per forza','Dopo la fine','Controlla la quota in anteprima.'],
+ ['Come verifichi lettere troppo sottili?','Scorro i percorsi nell’anteprima','Aumento il prezzo della bobina','Cambio il nome al file','Se parti del testo spariscono, ingrandisci i tratti.']
+]];
+function correct(i,j){return (i*2+[1,2,0,2,1][j])%3}
+function score(i,q){return q.r.filter((x,j)=>x===correct(i,j)).length}
+function quizBody(i){
+ const q=state.quiz[i]||{r:Array(5).fill(-1)},ok=passed(i),n=score(i,q);
+ const session=sessions.findIndex(row=>row[3].includes(i));
+ const next=[1,2,3,6,null,7,5,4,4][i];
+ return `<h2>Verifica le conoscenze</h2><p>Servono 4 risposte corrette su 5. ${ok?'Modulo già superato.':i?'Puoi continuare e riprovare in seguito.':'Supera il quiz per aprire il percorso.'}</p>${quiz[i].map(([question,a,b,c,exp],j)=>{
+ const idx=correct(i,j);
+ return `<fieldset><legend>${j+1}. ${question}</legend>${[0,1,2].map(n=>`<label class="check"><input type="radio" name="q${j}" data-answer="${j}" value="${n}" ${q.r[j]===n?'checked':''} ${q.valutato?'disabled':''}>${[a,b,c][(n-idx+3)%3]}</label>`).join('')}${q.valutato?box(q.r[j]===idx?'Corretto':'Risposta corretta · '+a,exp,q.r[j]===idx?'tip':'warn'):''}</fieldset>`
+ }).join('')}
+ <div id="score" tabindex="-1" aria-live="polite">${q.valutato?box(n+'/5 · '+(n>=4?'Quiz superato':'Da riprovare'),n>=4?'Hai raggiunto la soglia.':'Rileggi le spiegazioni e ripeti il quiz.',n>=4?'tip':'warn'):''}</div>
+ ${q.valutato?act('retry','Riprova il quiz'):act('grade','Correggi le risposte','main')}
+ ${session>=0&&(i!==0)?check('sessione'+session,'Ho completato la sessione S'+(session+1)):''}
+ <div class="line">${next!==null&&passed(0)?go('m'+next,'Continua · '+titles[next]+' '+icon('arrow'),'main'):''}${go('inizio','Torna al percorso','plain')}</div>`
+}
+function modulePage(i){
+ return `<p class="lede">${goal[i]}</p>${lessons[i]()}${box('Errori tipici',mistakes[i])}${videoBlock(i)}<section class="quiz" id="quiz">${quizBody(i)}</section>`
+}
+
+const projects=['C1 · Fermacavo da MakerWorld','C1-bis · Fermacavo su misura','C2 · Etichetta in rilievo'];
+function project(i){
+ return `<h3>${projects[i]}</h3><div class="split">${select('stato'+i,'Stato del progetto',['Da fare','File pronto','Stampato','Riuscito','Da correggere'])}${field('bobina'+i,'Bobina, marca e colore')}</div>
+ ${area('note'+i,i===2?'Leggibilità, dimensioni e modifiche':'File, gioco misurato e prova sul cavo')}`
+}
+function journal(){
+ const rows=state.diario.map((e,i)=>[esc(e.data),esc(e.nome)+'<br>'+esc(e.esito),esc(e.nota),act('remove-'+i,'Rimuovi')]).reverse();
+ return rows.length?table(['Data','Progetto','Osservazioni','Voce'],rows):'<p>Non hai ancora registrato prove.</p>'
+}
+function localDate(){const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function projectsPage(){return `${warning()}<p>Verifica il fermacavo sempre sullo stesso cavo. Annota se entra senza forzare, quanto si muove e quale misura cambieresti. Per C2 osserva la leggibilità.</p>
+ ${projects.map((_,i)=>project(i)+go('m'+[3,5,8][i],'Apri istruzioni','plain','right')).join('')}
+ <h2>Diario delle stampe</h2><p class="small">Le note sono personali. Non inserire dati riservati. Il diario è incluso nel file dei progressi.</p>
+ <div class="split">${field('giorno','Data della prova',localDate(),'date')}${select('progetto','Progetto',projects)}${select('esito','Esito',['Riuscito','Da correggere','Interrotto'])}</div>
+ ${area('voce','Tempo effettivo, materiale, risultato e prossima modifica')}<div class="line">${act('add','Aggiungi al diario','main')}${act('csv','Esporta CSV')}</div><div id="journal">${journal()}</div>`}
+function calc(){return `<p class="lede">Trascrivi il peso totale e la durata dall’anteprima di Bambu Studio. Il calcolo riguarda il solo filamento.</p>
+ <div class="split">${num('peso','Peso totale (g)',25,0)}${num('netto','Peso netto della bobina (g)',1000,0.01)}${num('prezzo','Prezzo della bobina (€)',20)}${field('inizio','Ora di avvio','09:00','time')}${num('ore','Durata · ore',1,0,999)}${num('minuti','Durata · minuti',30,0,59)}</div>
+ <div id="cost" aria-live="polite"></div><p>I valori iniziali sono un esempio. Il costo è il peso usato diviso per il peso netto, moltiplicato per il prezzo della bobina. L’ora di fine è una stima e non comprende il raffreddamento.</p>`}
+function compute(){
+ const [g,w,p,h,m]=['peso','netto','prezzo','ore','minuti'].map(readNum),start=document.querySelector('[data-field="inizio"]').value;
+ if(!Number.isFinite(g+w+p+h+m)||!Number.isInteger(h)||!Number.isInteger(m)||!start){$('cost').innerHTML=box('Controlla i valori','Inserisci peso netto positivo, ore intere, minuti fra 0 e 59 e un’ora di avvio valida.','warn');return}
+ const [hh,mm]=start.split(':').map(Number),end=(hh+h)*60+mm+m,days=Math.floor(end/1440);
+ const at=[Math.floor(end/60)%24,end%60].map(n=>String(n).padStart(2,'0')).join(':');
+ $('cost').innerHTML=box(eur(g/w*p)+' · Fine prevista alle '+at+(days?' (+'+days+(days===1?' giorno':' giorni')+')':''),eur(p*1000/w)+' al kg'+(g>w?' · La stampa supera il peso netto di una bobina.':''),'tip')
+}
+const gloss=[
+ ['3MF','File che può includere forma, colori e impostazioni del progetto. Controlla il profilo dopo l’apertura.'],['Adesione','Capacità delle tracce di restare unite al piatto o allo strato precedente.'],['AMS','Sistema automatico di alimentazione dei filamenti compatibili.'],['Brim','Bordo aggiunto al primo strato per ampliare la superficie di contatto.'],['Calibrazione','Controlli e regolazioni per adattare la macchina alle condizioni di stampa.'],['Camera','Spazio racchiuso attorno al volume di lavoro.'],['Estrusore','Meccanismo che spinge il filamento verso la zona calda.'],['FDM / FFF','Processo che costruisce il pezzo depositando filamento fuso strato dopo strato.'],['Filamento','Filo di materiale termoplastico avvolto in bobina.'],['G-code','Istruzioni della macchina calcolate per un lavoro specifico.'],['Gioco','Spazio tra superfici accoppiate. Specifica sempre se è totale o per lato.'],['Infill','Riempimento interno fra le pareti del pezzo.'],['Mesh','Superficie digitale descritta da una rete di facce, spesso triangoli.'],['Parete','Contorni tracciati lungo la sezione del modello.'],['PEI','Polieterimmide, materiale utilizzato su alcune superfici di stampa.'],['PETG','Poliestere modificato con glicole. Una scelta possibile per oggetti soggetti a spruzzi.'],['PLA','Acido polilattico. Adatto a molti modelli rigidi da interno.'],['Profilo','Insieme di impostazioni per macchina, materiale o processo.'],['Slicer e slicing','Il programma e il calcolo che trasformano il modello in strati e percorsi.'],['STEP','Formato CAD per scambiare geometrie tra programmi.'],['STL','Formato che descrive la superficie con triangoli. Verifica le unità in importazione.'],['Strato','Singola sezione depositata a una determinata quota.'],['Stringing','Fili sottili lasciati durante gli spostamenti fra parti del modello.'],['Supporti','Strutture temporanee che sostengono geometrie sospese.'],['TPU','Poliuretano termoplastico flessibile, disponibile in varie durezze.'],['Ugello','Punta da cui esce il materiale fuso.'],['Warping','Deformazione che può sollevare gli angoli del pezzo dal piatto.']
+];
+function glossary(){return '<label class="field">Cerca un termine o una parola nella definizione<input id="search" type="search" placeholder="Es. ugello, parete, TPU"></label><p class="small" id="matches" aria-live="polite"></p><dl id="terms"></dl>'}
+function filterGloss(){
+ const s=$('search').value.toLowerCase().trim(),rows=gloss.filter(a=>a.join(' ').toLowerCase().includes(s));
+ $('matches').textContent=rows.length?rows.length+' voci':'Nessuna voce trovata. Prova con una parola più breve.';
+ $('terms').innerHTML=rows.map(([t,d])=>'<div><dt>'+t+'</dt><dd>'+d+'</dd></div>').join('')
+}
+const phases=['Prima','Durante','Dopo'];
+const checks=[
+ ['Ho letto il manuale e posso svolgere la prova con il presidio necessario.','Postazione stabile e sgombra, cavi integri, piatto pulito e montato correttamente.','Ventilazione e aspirazione previste funzionanti. Filtri controllati.','Bobina e scheda di sicurezza verificate. Materiale e percorso compatibili con l’ugello.','File, stampante, diametro, piatto e anteprima corrispondono alla configurazione reale.','Ho tempo per seguire il lavoro, il raffreddamento e lo spegnimento.'],
+ ['Ho osservato i primi strati. Il pezzo aderisce e la testina si muove liberamente.','Mantengo il presidio e controllo periodicamente il lavoro senza toccare parti calde o in movimento.','Non vedo distacchi, accumuli sulla testina o messaggi di errore.'],
+ ['La macchina è ferma e il piatto si è raffreddato secondo il manuale.','Ho rimosso il pezzo, controllato la superficie e riordinato la postazione.','Ho seguito la procedura di spegnimento e registrato esito e anomalie.']
+];
+function machine(){
+ const n=state.fase;
+ return `<section id="machine">${warning()}<div class="line">${phases.map((t,i)=>`<button data-act="phase-${i}" aria-pressed="${i===n}">${t}</button>`).join('')}</div>
+ <p class="small" id="awake"></p>${emergency()}<h2>${['Prima di avviare','Durante la stampa','A lavoro concluso'][n]}</h2>
+ <p>Se una condizione non è soddisfatta, sospendi la prova in sicurezza. Queste spunte non inviano comandi alla macchina.</p>
+ ${todo('fase'+n+'-',checks[n])}<p id="phaseCount" role="status"></p>
+ <div class="line">${n<2?act('phase-'+(n+1),'Vai a «'+phases[n+1]+'»','main'):go('progetti','Annota la prova','main')}${act('reset','Nuova stampa')}</div></section>`
+}
+async function awake(){
+ if(page!=='macchina'||document.hidden){if(wake){const old=wake;wake=null;await old.release().catch(()=>{})}return}
+ const e=$('awake');if(!e)return;
+ e.textContent='Controlla il blocco automatico dello schermo.';
+ try{
+ if(!wake)wake=await navigator.wakeLock.request('screen');
+ if(page!=='macchina'){awake();return}
+ e.textContent='Schermo mantenuto attivo durante la consultazione.';
+ wake.onrelease=()=>{wake=null;if($('awake'))$('awake').textContent='Il dispositivo può oscurare lo schermo.'}
+ }catch{}
+}
+document.addEventListener('visibilitychange',awake);
+function deviceHelp(){return '<p>Il salvataggio vale per questo browser, dispositivo e indirizzo. Per cambiare dispositivo esporta il file JSON e importalo nell’altro browser. Conservane una copia periodica. Non c’è sincronizzazione automatica.</p><p>Su iPad, da Safari scegli Condividi → Aggiungi alla schermata Home. I dati dell’icona Home e quelli di Safari possono restare separati. Esporta prima di cambiare.</p>'}
+function dataPage(){return `${deviceHelp()}<h2>Trasferisci i progressi</h2><p>Il file include risposte, spunte, progetti, video segnati, diario e punto di lettura. Contiene anche le tue note. Conservalo in un luogo privato.</p>
+ <div class="line">${act('export','Esporta progressi','main','save')}${act('import','Importa progressi')}</div>
+ <input id="upload" type="file" accept=".json,application/json" hidden><div id="fileStatus" role="status"></div>
+ <p class="meta" id="lastExport">${state.esportato?'Ultima esportazione · '+date(state.esportato):'Nessuna esportazione ancora eseguita.'}</p>
+ ${box('Prima di importare','Dopo la conferma il browser scarica una copia dei progressi attuali. Controlla che il download sia riuscito. L’importazione sostituisce i progressi su questo dispositivo senza unire le due versioni.')}
+ <h2>Risultati dei quiz</h2>${table(['Modulo','Miglior risultato'],titles.map((t,i)=>[i+' · '+t,state.quiz[i]?.valutato||state.quiz[i]?.migliore?state.quiz[i].migliore+'/5'+(passed(i)?' · Superato':''):state.quiz[i]?'In corso':'Da iniziare']))}`}
+function download(name,data,type='application/json'){
+ const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function exportState(backup=false){
+ const name=backup?'copia-prima-importazione':'progressi-stampa-3d';
+ const now=Date.now();download(localDate()+'-'+name+'-'+now+'.json',JSON.stringify({...state,esportato:backup?state.esportato:now},null,2));
+ if(!backup){state.esportato=now;save();if($('lastExport'))$('lastExport').textContent='Esportazione richiesta · '+date(now);toast('Controlla il file JSON nei download.')}
+}
+async function importState(file){
+ const status=$('fileStatus');
+ if(!file)return;
+ try{
+  if(file.size>5000000)throw Error();
+  const data=JSON.parse(await file.text());
+  if(!valid(data))throw Error();
+  if(!confirm('Sostituire tutti i progressi di questa guida? Prima verrà scaricata una copia di sicurezza.'))return;
+  exportState(true);
+  status.innerHTML='<div class="note"><p>Controlla il download della copia di sicurezza prima di sostituire i dati.</p><div class="line"><button class="main" id="confirmImport">Copia salvata, importa</button><button id="cancelImport">Annulla</button></div></div>';
+  $('cancelImport').onclick=()=>status.replaceChildren();
+  $('confirmImport').onclick=()=>{
+   try{localStorage.setItem(key,JSON.stringify(data))}catch{status.textContent='Spazio o permessi insufficienti. I dati attuali sono invariati.';return}
+   available=true;state=data;save();render('inizio');toast('Progressi importati.')
+  }
+ }catch{status.textContent='File non valido o oltre 5 MB. Seleziona un JSON esportato dalla guida. I progressi sono invariati.'}
+}
+function csv(){
+ const quote=s=>'"'+(/^[\s]*[=+\-@]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
+ if(!state.diario.length){toast('Registra prima una prova.');return}
+ const rows=[['Data','Progetto','Esito','Osservazioni'],...state.diario.map(e=>[e.data,e.nome,e.esito,e.nota])];
+ download(localDate()+'-diario-stampe.csv','\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n'),'text/csv;charset=utf-8')
+}
+function refresh(){
+ if($('sessionCount'))$('sessionCount').textContent=sessions.filter((_,i)=>val('sessione'+i)===true).length+' di 6 sessioni';
+ if($('layers'))updateLayers();if($('feed'))updateFeed();if($('cross'))updateModel();if($('advice'))advise();if($('delta'))deltas();if($('cost'))compute();
+ if($('phaseCount'))$('phaseCount').textContent=checks[state.fase].filter((_,i)=>val('fase'+state.fase+'-'+i)===true).length+' controlli su '+checks[state.fase].length;
+}
+function toggleMenu(show){
+ $('rail').classList.toggle('open',show);$('shade').hidden=!show;$('menu').setAttribute('aria-expanded',String(show));$('sheet').inert=show;
+ if(show)$('rail').querySelector('[data-act=close]').focus()
+}
+const mq=matchMedia('(max-width:960px)');
+mq.addEventListener('change',()=>toggleMenu(false));
+function position(){
+ if(/^m\d$/.test(page)&&state.punto===page){state.posizione=Math.max(0,Math.round(scrollY));save()}
+}
+window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(position,220)},{passive:true});
+window.addEventListener('pagehide',position);
+function navigate(id,restore=false){
+ if(!routes.includes(id))return;
+ position();
+ if(locked(id)){id='m0';restore=false;toast('Supera il quiz di sicurezza per sbloccare il percorso.')}
+ const top=restore?state.posizione:0;
+ if(id!==page)history.pushState(null,'','#'+id);
+ render(id,top)
+}
+function render(id,top=0){
+ toggleMenu(false);clearTimeout(scrollTimer);
+ if(!routes.includes(id)||locked(id))id='inizio';
+ page=id;const isMod=/^m\d$/.test(id),i=+id[1];
+ if(isMod){state.punto=id;state.posizione=top;save()}
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ nav();storageStatus();
+ const title=isMod?titles[i]:id==='macchina'?'Modalità stampante':tools.find(t=>t[0]===id)?.[2]||'Il mio percorso';
+ document.title=title+' · Stampa 3D con la X2D';
+ const pages={macchina:machine,progetti:projectsPage,calcolo:calc,glossario:glossary,dati:dataPage,materiali:()=>chooser()+'<div class="line">'+go('m6','Apri la tabella dei materiali','plain','right')+'</div>'};
+ const label=isMod?'Modulo '+i+(i===8?' · Facoltativo':i===4?' · Prova pratica':' · Sessione S'+(sessions.findIndex(r=>r[3].includes(i))+1)):'Strumenti';
+ $('page').innerHTML=id==='inizio'?home():`<article class="topic"><div class="crumb">${go('inizio','Il mio percorso','plain')}${icon('right')}${label}</div><h1 tabindex="-1">${title}</h1>${isMod?modulePage(i):pages[id]()}</article>`;
+ refresh();if($('nozzle'))showNozzle(false);if($('search'))filterGloss();awake();
+ document.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,top);
+}
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==page)render(location.hash.slice(1))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden){toggleMenu(false);$('menu').focus()}});
+$('shade').onclick=()=>toggleMenu(false);
+document.addEventListener('input',e=>{
+ const el=e.target,k=el.dataset.field,j=el.dataset.answer;
+ if(el.id==='search'){filterGloss();return}
+ if(k){
+ state.campi[k]=el.type==='checkbox'?el.checked:el.value;
+ if(k==='filtro')$('matTable').innerHTML=matTable();
+ refresh();save()
+ }else if(j!==undefined){
+ const i=+page[1];state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';save()
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id==='upload'){importState(e.target.files[0]);e.target.value=''}});
+function grade(retry){
+ const i=+page[1],q=state.quiz[i];
+ if(!q||q.r.includes(-1)){
+ $('score').textContent='Rispondi a tutte le domande prima di correggere.';
+ document.querySelector('[data-answer="'+(q?q.r.indexOf(-1):0)+'"]').focus();return
+ }
+ if(retry){q.r.fill(-1);q.valutato=false}
+ else{q.valutato=true;q.migliore=Math.max(q.migliore,score(i,q))}
+ save();nav();$('quiz').innerHTML=quizBody(i);const target=retry?document.querySelector('[data-answer]'):$('score');
+ target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){navigate(b.dataset.go);return}
+ const a=b.dataset.act;if(!a)return;
+ switch(a){
+ case 'menu':toggleMenu(true);break;
+ case 'close':toggleMenu(false);$('menu').focus();break;
+ case 'resume':{const id=state.punto==='m0'&&passed(0)?'m'+(order.find(i=>i!==8&&!passed(i))??4):state.punto;navigate(id,id===state.punto);break}
+ case 'grade':case 'retry':grade(a==='retry');break;
+ case 'left':case 'right':showNozzle(a==='right');break;
+ case 'case-no':case 'case-yes':$('case').innerHTML=box(a==='case-yes'?'Scelta corretta':'Riprova','Per la prima prova devi poter restare fino al termine e al raffreddamento.',a==='case-yes'?'tip':'warn');break;
+ case 'again':questions.forEach((_,i)=>delete state.campi['mat'+i]);document.querySelectorAll('.answers input').forEach(el=>el.checked=false);save();advise();document.querySelector('.answers').scrollIntoView();break;
+ case 'copy':{const t=$('brief');try{await navigator.clipboard.writeText(t.value);toast('Richiesta copiata.')}catch{t.focus();t.select();toast('Testo selezionato. Usa Copia sul dispositivo.')}break}
+ case 'stl':if(geometry())download('C1-bis-fermacavo.stl',modelSTL(geometry()),'model/stl');break;
+ case 'export':exportState();break;
+ case 'import':$('upload').click();break;
+ case 'csv':csv();break;
+ case 'print':window.print();break;
+ case 'add':{
+ const nota=String(val('voce')).trim(),data=String(val('giorno',localDate()));
+ if(!nota||!data){toast('Indica la data e un’osservazione.');return}
+ state.diario.push({data:data.split('-').reverse().join('/'),nome:val('progetto',projects[0]),esito:val('esito','Riuscito'),nota});
+ state.campi.voce='';document.querySelector('[data-field=voce]').value='';save();$('journal').innerHTML=journal();toast('Prova registrata.');break}
+ case 'reset':if(confirm('Azzerare solo le spunte prima, durante e dopo per una nuova stampa?')){
+ checks.forEach((items,n)=>items.forEach((_,j)=>delete state.campi['fase'+n+'-'+j]));state.fase=0;save();render(page)
+ }break;
+ default:
+ if(a.startsWith('phase-')){state.fase=+a.slice(6);save();render(page)}
+ if(a.startsWith('remove-')&&confirm('Rimuovere questa voce dal diario?')){state.diario.splice(+a.slice(7),1);save();$('journal').innerHTML=journal()}
+ if(a.startsWith('play-')){
+ const id=a.slice(5),v=videos.flat().find(v=>v[0]===id);if(!v)return;
+ const frame=document.createElement('iframe');frame.title=v[1];frame.allowFullscreen=true;frame.allow='encrypted-media; picture-in-picture';frame.src='https://www.youtube-nocookie.com/embed/'+id;
+ $('v'+id).replaceChildren(frame);b.hidden=true
+ }
+ }
+});
+let toClose=[];
+window.addEventListener('beforeprint',()=>{toClose=[...document.querySelectorAll('details:not([open])')];toClose.forEach(el=>el.open=true)});
+window.addEventListener('afterprint',()=>toClose.forEach(el=>el.open=false));
+try{const raw=localStorage.getItem(key);if(raw!==null){const data=JSON.parse(raw);if(!valid(data))throw Error();state=data}else save()}catch{available=false}
+$('menu').innerHTML=icon('menu');
+const inizio=location.hash.slice(1)||'inizio';
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+render(inizio,inizio===state.punto?state.posizione:0);
+setInterval(storageStatus,60000);
+</script>
+</body>
+</html>

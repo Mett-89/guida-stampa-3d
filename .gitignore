@@ -1,0 +1,6 @@
+*.3mf
+*.gcode
+*.bak
+Thumbs.db
+.DS_Store
+
