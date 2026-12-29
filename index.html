@@ -160,6 +160,12 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 .tag{margin-bottom:14px}.line{gap:8px}.field{font-size:15px}
 }
 @media(max-width:380px){.barinside{padding-inline:9px}.wrap{padding-inline:14px}#progress{font-size:12px}.splash .copy{padding-inline:18px}.splash h1{font-size:36px}}
+.fdm-lab{text-align:left}.fdm-lab #layers{max-width:620px;margin:6px auto}.fdm-lab #height{font-size:15px;color:var(--soft)}.fdm-lab .line{margin:4px 0 16px}.fdm-lab label{gap:0;border-top:1px solid #b5cfc4;padding-top:12px}.fdm-lab #stadio{font-size:15px}.fdm-lab .meta{margin-top:-9px}.fdm-lab #quotaCorrente{font-size:14px}.fdm-lab output{font-weight:650}.fdm-lab .line button{flex:1 1 auto;padding:10px 12px}.fdm-lab #filo-play{min-width:106px}
+.rapidi{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px;font-size:15px}
+.rapidi button{padding:9px 13px;color:var(--teal);font-size:14px}
+.quiz .corretta{box-shadow:inset 0 0 0 1px var(--teal);font-weight:600}
+.quiz .check.errata:has(:checked){background:var(--peach);border-color:#b63b1b}
+@media(max-width:550px){.fdm-lab{margin-inline:-7px}.fdm-lab #height{display:none}.fdm-lab .line{gap:6px}.fdm-lab .line button,.fdm-lab #filo-play{min-width:46px;padding:8px;font-size:14px}.rapidi button{padding-inline:10px}}
 @media(prefers-reduced-motion:no-preference){.thread{stroke-dasharray:240;animation:draw 1.4s cubic-bezier(.16,1,.3,1)}@keyframes draw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}}
 @media print{
 @page{size:A4;margin:16mm}
@@ -373,14 +379,102 @@ ${box('Prima di continuare','Per aprire gli altri moduli servono almeno quattro 
 <p class="small">Riferimenti · ${link('https://www.cdc.gov/niosh/docs/2024-103/','NIOSH, sicurezza nella stampa 3D')} · ${link('https://www.vigilfuoco.it/emergenza-112','Vigili del Fuoco, numero di emergenza')} · ${link('https://www.vigilfuoco.it/servizi-ai-cittadini/sicurezza-nel-quotidiano/allarme-fuoco','Allarme fuoco')}</p>`}
 function fdm(){return `<p>Nella stampa FDM, o modellazione a deposizione fusa, l’estrusore spinge un filo di plastica in una zona calda. Il materiale ammorbidito esce dall’ugello e forma sul piatto una traccia sottile. Traccia dopo traccia si completa uno strato.</p>
 <h2>Dal modello agli strati</h2><p>Pensa alle curve di livello su una carta. Se tagli un oggetto a quote regolari, per ogni quota ottieni il contorno di una sezione. Il programma di preparazione, chiamato <b>slicer</b>, calcola i percorsi per disegnare i contorni e riempire l’interno. Le istruzioni per la macchina si chiamano G-code.</p>
-<figure class="artbox"><div id="layers"></div><label>Altezza dello strato · <output id="height"></output><input type="range" min="1" max="4" step="1" data-field="strato" value="${esc(val('strato','2'))}"></label>
-<figcaption>Esempio geometrico di un pezzo alto 4 mm. Il calcolo usa strati uniformi e non tiene conto del profilo reale.</figcaption></figure>
-<h2>In pratica</h2><p>Passa da 0,2 a 0,1 mm. Raddoppia il numero di sezioni, mentre l’altezza del pezzo resta uguale. Il tempo effettivo dipende anche da velocità, percorsi e spostamenti.</p>
-${todo('fdm',['Individuo nel disegno la prima traccia a contatto con il piatto.','So spiegare perché una superficie inclinata mostra piccoli gradini.'])}`}
+<h2 id="esperimento">Segui la deposizione</h2>
+<p>Immagina un rilievo alto 4 mm, con base quadrata e pareti inclinate. Avvia la simulazione o sposta il cursore. Guarda come si restringe il contorno a ogni nuova quota.</p>
+<figure class="artbox fdm-lab">
+ <div class="spread"><b id="quota"></b><span id="height"></span></div>
+ <div id="layers"></div>
+ <div class="spread"><b id="stadio"></b><span id="quotaCorrente"></span></div>
+ <input id="posFilo" aria-label="Punto della deposizione" type="range" min="0" max="1000" value="0">
+ <div class="line comandi-filo noprint"><button id="filo-play" data-act="filo-play" class="main">${icon('play')}Avvia</button>${act('filo-step','Strato successivo')}${act('filo-zero','Da capo')}</div>
+ <label class="spread">Altezza dello strato <output id="mmFilo"></output>
+ <input type="range" min="1" max="4" step="1" data-field="strato" value="${esc(val('strato','2'))}"></label>
+ <div class="spread meta"><span>0,1 mm</span><span>0,4 mm</span></div>
+ <figcaption id="esitoFilo"></figcaption>
+</figure>
+<p>Il punto scuro indica l’ugello. In arancione vedi il filo che sta depositando. In verde vedi gli strati già completati. Il modello semplifica i percorsi ed esclude gli spostamenti a vuoto. Nel programma reale le altezze disponibili dipendono dal profilo.</p>
+<h2>In pratica</h2>
+<fieldset id="previsione"><legend>Da 0,2 a 0,1 mm. Come cambia il numero di strati sullo stesso rilievo?</legend>
+<div class="line">${['Si dimezza','Rimane uguale','Raddoppia'].map((t,i)=>act('prevedi-'+i,t)).join('')}</div>
+<div id="spiegaFilo" aria-live="polite"></div></fieldset>
+<p>Passa da 0,2 a 0,1 mm e confronta i gradini in sezione. Il tempo effettivo dipende anche da velocità, percorsi e spostamenti.</p>
+${todo('fdm',['Individuo nel disegno la prima traccia a contatto con il piatto.','So spiegare perché una superficie inclinata mostra piccoli gradini.'])}
+${source('https://help.prusa3d.com/it/article/layer-e-perimetri_1748','Prusa · come incidono altezza dello strato e perimetri')}`}
+let frameFilo=0, datiFilo=null;
+function bloccaFilo(persisti=false){
+ cancelAnimationFrame(frameFilo);frameFilo=0;
+ const tasto=$('filo-play');
+ if(tasto)tasto.innerHTML=icon('play')+(+$('posFilo').value===1000?'Rivedi':'Avvia');
+ if(persisti&&$('posFilo')){state.campi.filo=$('posFilo').value;save()}
+}
 function updateLayers(){
- const v=readNum('strato'),n=Math.ceil(40/v);
- $('height').textContent=fmt(v/10)+' mm';
- $('layers').innerHTML=svg('0 0 490 196','Sezione a gradini di '+n+' strati su una base orizzontale',`<path d="M26 166h275" stroke="#28594e" stroke-width="6"/>${Array.from({length:n},(_,i)=>`<rect x="${45+i*77/n}" y="${162-(i+1)*132/n}" width="${238-i*154/n}" height="${132/n-.7}" rx="1" fill="${i===0?'#006453':'#ce481e'}"/>`).join('')}<path d="M306 30v132m-6 0h12m-12-132h12" stroke="#103d39"/><g fill="#103d39" font-family="Segoe UI,Arial" text-anchor="middle"><text x="396" y="92" font-size="37" font-weight="600">${n}</text><text x="396" y="119" font-size="21">strati</text><text x="396" y="149" font-size="16">4 mm totali</text></g>`)
+ const passo=readNum('strato'),n=Math.ceil(40/passo),r=40%passo;
+ if(datiFilo?.passo===passo&&$('traccia'))return;
+ bloccaFilo();
+ $('height').textContent=fmt(passo/10)+' mm';
+ $('mmFilo').value=fmt(passo/10)+' mm';
+ $('quota').textContent=n+' strati per 4 mm';
+ $('esitoFilo').textContent=r?`Nel disegno, ${n-1} strati da ${fmt(passo/10)} mm più uno da ${fmt(r/10)} mm raggiungono 4 mm. È un esempio geometrico. Controlla in anteprima come lo slicer gestisce l’ultimo strato.`:`4 mm ÷ ${fmt(passo/10)} mm = ${n} strati uguali. La quota finale resta invariata.`;
+ let tracce='M-50 -50H50V50H-50V-50 M-44 -44H44V44H-44V-44';
+ for(let j=0;j<9;j++)tracce+=' M'+(j%2?'37':'-37')+' '+(j*9-36)+'h'+(j%2?'-74':'74');
+ const intervalli=Array.from({length:n},(_,i)=>({z:i*passo,dz:Math.min(passo,40-i*passo),l:160-i*passo*2.35}));
+ $('layers').innerHTML=svg('0 0 472 245','A sinistra vista dall’alto del percorso, a destra sezione verticale del pezzo.',`
+ <g fill="#204b43" font-size="16" font-family="Segoe UI,Arial" text-anchor="middle" font-weight="600"><text x="112" y="23">Vista dall’alto</text><text x="355" y="23">Sezione</text></g>
+ <rect x="15" y="37" width="194" height="194" fill="#fcfcf8" stroke="#92b3a5" rx="5"/>
+ <g transform="translate(112 134)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+ <rect x="-80" y="-80" width="160" height="160" stroke="#92b3a5" stroke-dasharray="3 4"/>
+ <g id="corsa"><path d="${tracce}" stroke-width="2.8" stroke="#cadbd4"/>
+ <path id="traccia" d="${tracce}" pathLength="1" stroke="#ca4317" stroke-width="3.6" stroke-dasharray="1" stroke-dashoffset="1"/></g>
+ <circle id="punta" r="6" stroke="#fff" stroke-width="2" fill="#103d39"/></g>
+ <path d="M253 218h204" stroke="#28594e" stroke-width="6"/>
+ <path d="M275 215l47-160h66l47 160" fill="none" stroke="#5f8779" stroke-dasharray="4 4"/>
+ <path d="M246 55v160m-5-160h10m-10 160h10" stroke="#36695d" fill="none"/>
+ <g id="gradini">${intervalli.map(({z,dz,l})=>`<rect x="${355-l/2}" y="${215-4*(z+dz)}" width="${l}" height="${4*dz-.6}" rx=".8" fill="#147669"/>`).join('')}</g>
+ <path id="quotaLinea" d="M250 0h209" stroke="#b63b1b" stroke-dasharray="4 4"/>
+ <path id="ugelloFilo" d="M-9-24H9V-10L0-1-9-10Z" fill="#173f39" stroke="#fcfcf8"/>
+ <text x="355" y="239" font-size="14" font-family="Segoe UI,Arial" text-anchor="middle" fill="#275b51">Piatto</text>`);
+ datiFilo={passo,n,intervalli,tot:$('traccia').getTotalLength(),ultimo:-1};
+ $('posFilo').value=val('filo','140');bloccaFilo();disegnaFilo();rispostaFilo()
+}
+function disegnaFilo(){
+ const {n,intervalli,tot}=datiFilo;
+ const avanzamento=n*Number($('posFilo').value)/1000,i=Math.min(n-1,Math.floor(avanzamento)),quota=intervalli[i],f=avanzamento-i;
+ document.querySelector('[data-act="filo-step"]').disabled=avanzamento===n;
+ if(datiFilo.ultimo!==i){
+  datiFilo.ultimo=i;
+  $('corsa').setAttribute('transform','scale('+(quota.l/100)+') rotate('+(i%2*90)+')');
+  Array.from($('gradini').children).forEach((el,j)=>{
+   el.setAttribute('fill',j===i?'#ce481e':'#147669');el.setAttribute('opacity',j<=i?1:0)
+  });
+  const y=215-4*(quota.z+quota.dz);
+  $('quotaLinea').setAttribute('transform','translate(0 '+y+')');
+  $('quotaCorrente').textContent='Quota '+fmt((quota.z+quota.dz)/10)+' mm';
+ }
+ const p=$('traccia').getPointAtLength(f*tot);
+ const x=(i%2?-p.y:p.x)*quota.l/100,y=(i%2?p.x:p.y)*quota.l/100;
+ $('ugelloFilo').setAttribute('transform',`translate(${355+x} ${215-4*(quota.z+quota.dz)})`);
+ $('punta').setAttribute('cx',x);$('punta').setAttribute('cy',y);
+ $('traccia').setAttribute('stroke-dashoffset',1-f);
+ $('gradini').children[i].setAttribute('opacity',.23+f*.77);
+ $('stadio').textContent=`${i+1}/${n} · ${avanzamento===n?'Completato':f*tot<752?'Perimetri':'Riempimento'}`;
+ $('posFilo').setAttribute('aria-valuetext',$('stadio').textContent+', '+$('quotaCorrente').textContent)
+}
+function avviaFilo(){
+ if(frameFilo){bloccaFilo(true);return}
+ const slider=$('posFilo'),t=performance.now(),inizio=Number(slider.value)%1000;
+ $('filo-play').textContent='Pausa';
+ function passo(ora){
+  slider.value=Math.min(1000,inizio+(ora-t)/datiFilo.n);
+  disegnaFilo();
+  if(+slider.value>=1000){bloccaFilo(true);return}
+  frameFilo=requestAnimationFrame(passo)
+ }
+ frameFilo=requestAnimationFrame(passo)
+}
+function rispostaFilo(){
+ const v=val('previsione');
+ document.querySelectorAll('#previsione button').forEach((b,i)=>b.setAttribute('aria-pressed',String(v===String(i))));
+ if(v!=='')$('spiegaFilo').innerHTML=v==='2'?box('Esatto, da 20 a 40 strati','Dimezzi lo spessore di ciascuno, quindi per coprire 4 mm ne occorrono il doppio.','tip'):box('Prova a dividere altezza per spessore','Con 0,2 mm servono 20 strati. Porta il cursore a 0,1 mm e riprova.','warn')
 }
 function x2d(){return `<p>Nella X2D la testina porta due ugelli. Il principale riceve il filo da un estrusore vicino all’ugello. Per l’ausiliario il filo percorre un tubo più lungo. Puoi così riservare un materiale al modello e uno alle superfici di contatto dei supporti.</p>
 <figure class="artbox">${svg('0 0 500 212','Vista frontale schematica. A sinistra l’ugello principale, a destra l’ausiliario, in basso il piatto.',`<g fill="none" stroke-width="5"><path d="M195 55Q195 15 105 15" stroke="#c5431e"/><path d="M305 55Q305 15 410 15" stroke="#137368"/></g><rect x="145" y="50" width="210" height="75" rx="8" fill="#1c4d45"/><circle cx="198" cy="88" r="24" fill="#729f90"/><circle cx="198" cy="88" r="10" fill="#153d37"/><path d="M280 71h50m-50 13h50m-50 13h50" stroke="#729f90" stroke-width="6"/><path d="M177 125h36v20l-18 17-18-17z" fill="#c5431e"/><path d="M287 125h36v20l-18 17-18-17z" fill="#137368"/><path d="M80 185h340" stroke="#22574f" stroke-width="9"/><g font-family="Segoe UI,Arial" font-size="20" font-weight="600" fill="#163a34"><text x="16" y="128">Principale</text><text x="368" y="128">Ausiliario</text></g><path d="M35 142h130m168 0h133" stroke="#305d51"/>`)}
@@ -600,17 +694,19 @@ function quizBody(i){
  const q=state.quiz[i]||{r:Array(5).fill(-1)},ok=passed(i),n=score(i,q);
  const session=sessions.findIndex(row=>row[3].includes(i));
  const next=[1,2,3,6,null,7,5,4,4][i];
- return `<h2>Verifica le conoscenze</h2><p>Servono 4 risposte corrette su 5. ${ok?'Modulo già superato.':i?'Puoi continuare e riprovare in seguito.':'Supera il quiz per aprire il percorso.'}</p>${quiz[i].map(([question,a,b,c,exp],j)=>{
+ return `<h2>Verifica le conoscenze</h2><p class="meta" id="quizState">${q.r.filter(x=>x>=0).length} risposte su 5</p><p>Servono 4 risposte corrette su 5. ${ok?'Modulo già superato.':i?'Puoi continuare e riprovare in seguito.':'Supera il quiz per aprire il percorso.'}</p>${quiz[i].map(([question,a,b,c,exp],j)=>{
  const idx=correct(i,j);
- return `<fieldset><legend>${j+1}. ${question}</legend>${[0,1,2].map(n=>`<label class="check"><input type="radio" name="q${j}" data-answer="${j}" value="${n}" ${q.r[j]===n?'checked':''} ${q.valutato?'disabled':''}>${[a,b,c][(n-idx+3)%3]}</label>`).join('')}${q.valutato?box(q.r[j]===idx?'Corretto':'Risposta corretta · '+a,exp,q.r[j]===idx?'tip':'warn'):''}</fieldset>`
+ return `<fieldset><legend>${j+1}. ${question}</legend>${[0,1,2].map(n=>`<label class="check ${q.valutato?(n===idx?'corretta':q.r[j]===n?'errata':''):''}"><input type="radio" name="q${j}" data-answer="${j}" value="${n}" ${q.r[j]===n?'checked':''} ${q.valutato?'disabled':''}>${[a,b,c][(n-idx+3)%3]}</label>`).join('')}${q.valutato?box(q.r[j]===idx?'Corretto':'Risposta corretta · '+a,exp,q.r[j]===idx?'tip':'warn'):''}</fieldset>`
  }).join('')}
  <div id="score" tabindex="-1" aria-live="polite">${q.valutato?box(n+'/5 · '+(n>=4?'Quiz superato':'Da riprovare'),n>=4?'Hai raggiunto la soglia.':'Rileggi le spiegazioni e ripeti il quiz.',n>=4?'tip':'warn'):''}</div>
  ${q.valutato?act('retry','Riprova il quiz'):act('grade','Correggi le risposte','main')}
+  ${q.valutato&&n<5?act('errors','Rivedi gli errori','plain','book'):''}
  ${session>=0&&(i!==0)?check('sessione'+session,'Ho completato la sessione S'+(session+1)):''}
  <div class="line">${next!==null&&passed(0)?go('m'+next,'Continua · '+titles[next]+' '+icon('arrow'),'main'):''}${go('inizio','Torna al percorso','plain')}</div>`
 }
 function modulePage(i){
- return `<p class="lede">${goal[i]}</p>${lessons[i]()}${box('Errori tipici',mistakes[i])}${videoBlock(i)}<section class="quiz" id="quiz">${quizBody(i)}</section>`
+ const contenuto=lessons[i]();
+ return `<p class="lede">${goal[i]}</p><div class="rapidi noprint">${act('pratica',i===1?'Prova la simulazione':'In pratica')}${videos[i]?.length?act('video','Video'):''}${act('quiz','Quiz'+(passed(i)?' · superato':''))}</div><div id="lezione">${contenuto}</div>${box('Errori tipici',mistakes[i])}<div id="video">${videoBlock(i)}</div><section class="quiz" id="quiz">${quizBody(i)}</section>`
 }
 
 const projects=['C1 · Fermacavo da MakerWorld','C1-bis · Fermacavo su misura','C2 · Etichetta in rilievo'];
@@ -736,6 +832,7 @@ function navigate(id,restore=false){
  render(id,top)
 }
 function render(id,top=0){
+ if($('posFilo'))bloccaFilo(true);
  toggleMenu(false);clearTimeout(scrollTimer);
  if(!routes.includes(id)||locked(id))id='inizio';
  page=id;const isMod=/^m\d$/.test(id),i=+id[1];
@@ -755,13 +852,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden)
 $('shade').onclick=()=>toggleMenu(false);
 document.addEventListener('input',e=>{
  const el=e.target,k=el.dataset.field,j=el.dataset.answer;
+ if(el.id==='posFilo'){bloccaFilo(true);disegnaFilo();return}
  if(el.id==='search'){filterGloss();return}
  if(k){
  state.campi[k]=el.type==='checkbox'?el.checked:el.value;
  if(k==='filtro')$('matTable').innerHTML=matTable();
  refresh();save()
  }else if(j!==undefined){
- const i=+page[1];state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';save()
+ const i=+page[1];state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';$('quizState').textContent=state.quiz[i].r.filter(x=>x>=0).length+' risposte su 5';save()
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='upload'){importState(e.target.files[0]);e.target.value=''}});
@@ -773,14 +871,25 @@ function grade(retry){
  }
  if(retry){q.r.fill(-1);q.valutato=false}
  else{q.valutato=true;q.migliore=Math.max(q.migliore,score(i,q))}
- save();nav();$('quiz').innerHTML=quizBody(i);const target=retry?document.querySelector('[data-answer]'):$('score');
+ save();nav();document.querySelector('[data-act="quiz"]').textContent=passed(i)?'Quiz · superato':'Quiz';$('quiz').innerHTML=quizBody(i);const target=retry?document.querySelector('[data-answer]'):$('score');
  target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go){navigate(b.dataset.go);return}
  const a=b.dataset.act;if(!a)return;
+ if(a?.startsWith('prevedi-')){state.campi.previsione=a.slice(-1);rispostaFilo();save();return}
  switch(a){
+ case 'filo-play':avviaFilo();break;
+ case 'filo-zero':case 'filo-step':{
+  const slider=$('posFilo'),n=datiFilo.n;
+  slider.value=a==='filo-zero'?0:Math.min(1000,Math.ceil((Math.floor(+slider.value*n/1000)+1)*1000/n));
+  bloccaFilo(true);disegnaFilo();break
+ }
+ case 'pratica':case 'quiz':case 'video':case 'errors':{
+  const el=a==='pratica'?($('esperimento')||Array.from(document.querySelectorAll('#lezione h2')).find(h=>h.textContent==='In pratica')||$('lezione')):a==='errors'?document.querySelector('.quiz .errata')?.closest('fieldset'):$(a);
+  if(el){el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}break
+ }
  case 'menu':toggleMenu(true);break;
  case 'close':toggleMenu(false);$('menu').focus();break;
  case 'resume':{const id=state.punto==='m0'&&passed(0)?'m'+(order.find(i=>i!==8&&!passed(i))??4):state.punto;navigate(id,id===state.punto);break}
@@ -812,6 +921,7 @@ document.addEventListener('click',async e=>{
  }
  }
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('posFilo'))bloccaFilo(true)});
 let toClose=[];
 window.addEventListener('beforeprint',()=>{toClose=[...document.querySelectorAll('details:not([open])')];toClose.forEach(el=>el.open=true)});
 window.addEventListener('afterprint',()=>toClose.forEach(el=>el.open=false));
