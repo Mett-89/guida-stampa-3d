@@ -160,6 +160,14 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 .tag{margin-bottom:14px}.line{gap:8px}.field{font-size:15px}
 }
 @media(max-width:380px){.barinside{padding-inline:9px}.wrap{padding-inline:14px}#progress{font-size:12px}.splash .copy{padding-inline:18px}.splash h1{font-size:36px}}
+.tavola{position:relative;margin:10px auto;max-width:470px}
+.tavola .art{margin:0;max-height:none}
+.tavola button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);color:white;border:2px solid white;padding:0;width:46px;height:46px;font-size:19px}
+.tavola button:hover{background:#a63a18}.tavola button.trovato{background:#c9ebd9;color:#184d41;border-color:#1c785d;opacity:1}
+#domandaParte{min-height:3em}#rispostaParte{min-height:3em}
+.barraConfronto{margin:14px 0;font-size:14px;font-variant-numeric:tabular-nums}.barraConfronto b{display:block;font-size:16px}
+.barraConfronto span{display:block;margin:6px 0 2px;height:9px;background:#35796e;border-radius:4px}
+.barraConfronto span+span{background:#bf4927}
 .sintomi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 .sintomi button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:12px 8px;gap:6px;min-width:0}
 .sintomi .art{width:126px;max-width:100%;border-radius:8px;background:#eef5f1}
@@ -545,6 +553,7 @@ function act(id,txt,cl='',ico=''){return '<button class="'+cl+'" data-act="'+id+
 const key='gs3d:percorso:1';
 const initial=()=>({versione:1,creato:Date.now(),esportato:0,punto:'m0',posizione:0,campi:{},quiz:{},diario:[],fase:0});
 let state=initial(),page='inizio',available=true,savedAt=0,toastTimer,scrollTimer,wake=null;
+let destinazioneDopoQuiz=null;
 function valid(o){
  if(!o||o.versione!==1||!Number.isFinite(o.creato)||!Number.isFinite(o.esportato)||!routes.includes(o.punto)||!Number.isFinite(o.posizione)||o.posizione<0||![0,1,2].includes(o.fase))return false;
  const obj=v=>v&&Object.getPrototypeOf(v)===Object.prototype;
@@ -789,11 +798,95 @@ function rispostaFilo(){
  document.querySelectorAll('#previsione button').forEach((b,i)=>b.setAttribute('aria-pressed',String(v===String(i))));
  if(v!=='')$('spiegaFilo').innerHTML=v==='2'?box('Esatto, da 20 a 40 strati','Dimezzi lo spessore di ciascuno, quindi per coprire 4 mm ne occorrono il doppio.','tip'):box('Prova a dividere altezza per spessore','Con 0,2 mm servono 20 strati. Porta il cursore a 0,1 mm e riprova.','warn')
 }
+const partiX2D=[
+ ['Bobina','Dove si trova la riserva di filamento?','Il filo si svolge dalla bobina prima di raggiungere la testina.',15,20],
+ ['Piatto','Su quale superficie si deposita la prima traccia?','Il piatto sostiene la stampa. La superficie scelta nello slicer deve corrispondere a quella montata.',55,79],
+ ['Ugello ausiliario','Quale ugello puoi riservare al materiale di supporto?','Nella vista frontale è a destra. Per il primo fermacavo basta il principale.',82,57],
+ ['Testina','Quale gruppo si sposta per tracciare il contorno nello strato?','La testina porta i due ugelli e si muove sul piano di lavoro.',63,27],
+ ['Ugello principale','Da quale ugello fai uscire il PLA per l’esercizio C1?','È quello a sinistra nella vista frontale. In questa guida lo usiamo anche per il TPU.',42,57]
+];
+const sequenzaParti=[3,0,4,1,2];
+function schemaParti(){
+ return `<h2>Riconosci i componenti</h2>
+ <p>Tocca il numero collegato al componente richiesto. È uno schema frontale del percorso, con la bobina spostata a lato per mostrare il filo.</p>
+ <section class="laboratorio">
+ <div id="domandaParte" aria-live="polite"></div>
+ <div class="tavola">
+ ${svg('0 0 480 394','In alto a sinistra una bobina alimenta la testina. Due punte si trovano sopra il piano di stampa.',`
+ <rect x="138" y="34" width="302" height="336" rx="14" stroke="#264e46" stroke-width="8" fill="#cfe2d9"/>
+ <rect x="156" y="56" width="266" height="282" rx="6" fill="#f1f6f1" stroke="#73998d"/>
+ <path d="M72 45Q70 12 141 12H216Q248 12 248 46V111" stroke="#ce4b20" fill="none" stroke-width="5"/>
+ <circle cx="72" cy="79" r="44" stroke="#184c43" stroke-width="5" fill="#eb8351"/>
+ ${[30,35,39].map(r=>`<circle cx="72" cy="79" r="${r}" fill="none" stroke="#b53f1c" stroke-width="2"/>`).join('')}
+ <path d="M160 112H420" stroke="#7ea595" stroke-width="14"/>
+ <rect x="208" y="82" width="153" height="77" rx="8" fill="#28584e"/>
+ <circle cx="247" cy="118" r="26" fill="#8fc2ae"/><circle cx="247" cy="118" r="12" fill="#25423c"/>
+ <path d="M233 159h28v18l-14 14-14-14ZM312 159h28v18l-14 14-14-14Z" fill="#c34a1c"/>
+ <path d="M178 296H404L422 312H159Z" fill="#b3cfc3" stroke="#224f45" stroke-width="2"/>
+ <path d="M159 318H422" stroke="#204c42" stroke-width="10"/>
+ <g stroke="#34665a" stroke-width="2.2" fill="none"><path d="M247 185L205 225M326 185l68 40"/></g>
+ <g fill="#183933"><circle cx="247" cy="185" r="4"/><circle cx="326" cy="185" r="4"/></g>`)}
+ ${partiX2D.map((p,i)=>`<button data-act="parte-${i}" style="left:${p[3]}%;top:${p[4]}%" aria-label="Componente ${i+1}">${i+1}</button>`).join('')}
+ </div><div id="rispostaParte" aria-live="polite"></div>
+ <div class="line">${act('parte-hint','Mostra un indizio','plain')}${act('parte-ricomincia','Ricomincia','plain')}</div></section>`
+}
+function parteX2D(azione=''){
+ let n=Math.max(0,Math.min(5,parseInt(val('progressoParti','0'),10)||0));
+ let feedback='';
+ if(azione==='ricomincia')n=0;
+ else if(n<5&&azione==='hint')feedback=partiX2D[sequenzaParti[n]][2];
+ else if(n<5&&azione!==''){
+  const i=+azione,pezzo=partiX2D[i];
+  if(i===sequenzaParti[n]){n++;feedback='<b>Esatto · '+pezzo[0]+'.</b> '+pezzo[2]}
+  else feedback='<b>Hai indicato «'+pezzo[0].toLowerCase()+'».</b> '+pezzo[2]+' Riprova.'
+ }
+ if(azione!==''){state.campi.progressoParti=String(n);save()}
+ $('domandaParte').innerHTML=n===5?'<strong>5 su 5 · Hai riconosciuto tutti i componenti.</strong>':`<strong>${n+1}/5 · ${partiX2D[sequenzaParti[n]][1]}</strong>`;
+ document.querySelectorAll('.tavola button').forEach((el,i)=>{
+  const fatto=sequenzaParti.indexOf(i)<n;el.classList.toggle('trovato',fatto);
+  el.setAttribute('aria-label','Componente '+(i+1)+(fatto?' · '+partiX2D[i][0]:''));
+  el.disabled=n===5
+ });
+ $('rispostaParte').innerHTML=feedback+(n===5?'<p>'+partiX2D.map((p,i)=>(i+1)+' · '+p[0]).join(' &nbsp; ')+'</p>':'');
+ document.querySelector('[data-act=parte-hint]').hidden=n===5
+}
+function scalaLab(){
+ return `<h2>Quanto devo scalare?</h2>
+ <p>Se il modello ha una gola di 5 mm e tu ne vuoi una da 5,5 mm, la scala uniforme è 5,5 ÷ 5 × 100 = 110%. Prova con la misura del tuo cavo, includendo il gioco desiderato.</p>
+ <section class="laboratorio">
+ <div class="split quote">${num('scalaG','Gola originale (mm)',5,0.1,250)}${num('scalaR','Gola desiderata (mm)',5.5,0.1,250)}${num('scalaL','Lunghezza iniziale (mm)',30,1,500)}${num('scalaS','Parete iniziale (mm)',2,0.1,50)}</div>
+ <div id="esitoScala" class="notaLab" aria-live="polite"></div></section>`
+}
+function calcolaScala(){
+ const [g,r,l,s]=['scalaG','scalaR','scalaL','scalaS'].map(readNum),v=r/g;
+ if(!Number.isFinite(g+r+l+s+v)){$('esitoScala').textContent='Completa le quattro quote positive entro i limiti indicati dai campi.';return}
+ const barra=(nome,a,b)=>`<div class="barraConfronto"><b>${nome}</b><span style="width:${a/Math.max(a,b)*100}%"></span>${fmt(a,3)} mm prima<span style="width:${b/Math.max(a,b)*100}%"></span>${fmt(b,3)} mm dopo</div>`;
+ $('esitoScala').innerHTML=`<strong>Scala uniforme · ${fmt(v*100,3)}%</strong>${barra('Lunghezza',l,l*v)}${barra('Parete',s,s*v)}
+ <p>${v===1?'Le quote restano uguali.':'Se devi conservare le altre dimensioni, modifica la gola nel modello. Controlla in anteprima che gli spessori vengano riprodotti.'}</p>${go('m10','Calcola il gioco con i provini','plain','right')}`
+}
+function laboratorioPosa(){
+ return `<h3>Supporti e orientamento del fermacavo</h3><section class="laboratorio">
+ <p>Quale lato del fermacavo appoggeresti sul piatto? Ruota la sezione e guarda cosa deve sostenere il primo tratto orizzontale.</p>
+ ${sceltaLab('posa',['Gola in alto','Gola in basso','Sul fianco'])}
+ <div id="sezionePosa"></div><div id="esitoPosa" aria-live="polite"></div></section>`
+}
+function aggiornaPosa(){
+ const i=+val('posa','0')||0;
+ const casi=[
+ ['translate(225 167)','La base poggia per intero','Le due pareti crescono dal fondo. Per questo canale a U è la posizione di partenza più semplice.',''],
+ ['translate(225 167) rotate(180 0 -65)','Un ponte fra due appoggi','In arancione è evidenziato il primo tratto che deve scavalcare la gola. La qualità dipende dalla luce libera e dal profilo. Confronta la superficie inferiore in anteprima.','M-55-26H55'],
+ ['translate(169 95.62) rotate(90) scale(.86)','Uno sbalzo con un solo appoggio','La parete superiore si estende verso il vuoto. Prima di aggiungere supporti, controlla cosa cambia tornando alla gola in alto.','M-55-26V-130']
+ ];
+ const [tr,t,d,p]=casi[i]||casi[0];
+ $('sezionePosa').innerHTML=svg('0 0 450 203',t,`<path d="M66 171H384" stroke="#15453c" stroke-width="7"/><g transform="${tr}"><path d="M-83 0H83V-130H55V-26H-55V-130H-83Z" fill="#287767"/><path d="${p}" stroke="#c64b1f" stroke-width="6" fill="none"/></g>`);
+ $('esitoPosa').innerHTML=`<b>${t}</b><p>${d}</p>`
+}
 function x2d(){return `<p>Nella X2D la testina porta due ugelli. Il principale riceve il filo da un estrusore vicino all’ugello. Per l’ausiliario il filo percorre un tubo più lungo. Puoi così riservare un materiale al modello e uno alle superfici di contatto dei supporti.</p>
 <figure class="artbox">${svg('0 0 500 212','Vista frontale schematica. A sinistra l’ugello principale, a destra l’ausiliario, in basso il piatto.',`<g fill="none" stroke-width="5"><path d="M195 55Q195 15 105 15" stroke="#c5431e"/><path d="M305 55Q305 15 410 15" stroke="#137368"/></g><rect x="145" y="50" width="210" height="75" rx="8" fill="#1c4d45"/><circle cx="198" cy="88" r="24" fill="#729f90"/><circle cx="198" cy="88" r="10" fill="#153d37"/><path d="M280 71h50m-50 13h50m-50 13h50" stroke="#729f90" stroke-width="6"/><path d="M177 125h36v20l-18 17-18-17z" fill="#c5431e"/><path d="M287 125h36v20l-18 17-18-17z" fill="#137368"/><path d="M80 185h340" stroke="#22574f" stroke-width="9"/><g font-family="Segoe UI,Arial" font-size="20" font-weight="600" fill="#163a34"><text x="16" y="128">Principale</text><text x="368" y="128">Ausiliario</text></g><path d="M35 142h130m168 0h133" stroke="#305d51"/>`)}
 <figcaption>Testina vista di fronte. Scegli un ugello per leggerne i limiti.</figcaption>
 <div class="line" style="justify-content:center">${act('left','Sinistro')}${act('right','Destro')}</div><div id="nozzle" aria-live="polite"></div></figure>
 <p>Lo spazio raggiungibile da entrambi gli ugelli misura <b>235,5 × 256 × 256 mm</b>. Per un modello a due materiali controlla l’ingombro nell’anteprima. Con il TPU, il filamento flessibile, in questo percorso usa <b>solo il principale</b>. Per il PETG preferisci il principale, dato che le indicazioni sull’ausiliario variano fra le fonti.</p>
+${schemaParti()}
 <h2>In pratica</h2>${warning()}
 <p>Segui il filo dalla bobina alla testina e individua il piatto, la camera e lo schermo. L’AMS è il sistema automatico di alimentazione delle bobine.</p>
 <div class="line">${select('ams','Come alimenti il filamento?',['Da verificare','Bobina esterna','AMS 2 Pro'])}</div><div id="feed"></div>
@@ -816,7 +909,7 @@ function studio(){return `<h2>In pratica</h2>${list([
  '<b>Calcola i percorsi.</b> Avvia la preparazione del piatto (Slice plate). In Anteprima (Preview) scorri il cursore verticale dal primo all’ultimo strato. Verifica che la base sia continua, che le pareti partano dalla base e che il passaggio resti libero.',
  '<b>Salva una copia.</b> Leggi grammi totali e durata stimata. Salva il progetto come C1-fermacavo.3mf, riaprilo e verifica il profilo. L’invio alla macchina appartiene al modulo 4.'
 ])}
-${box('Quanto devo scalare?','Se la gola misura 5 mm e vuoi portarla a 5,5 mm, calcola 5,5 ÷ 5 × 100 = 110%. Con una scala uniforme anche la base e le pareti crescono del 10%. Controlla che l’ingombro resti accettabile.','tip')}
+${scalaLab()}
 ${field('modello','Titolo, autore e licenza del modello scelto')}<br>${field('pagina','Pagina del modello su MakerWorld','','url')}
 ${todo('studio',['Il canale accoglie il cavo e la base poggia per intero sul piatto.','Ho controllato il primo strato e la chiusura delle pareti.','Ho salvato e riaperto il progetto C1 in formato 3MF.'])}
 ${project(0)}${go('calcolo','Calcola il costo','','calc')}`}
@@ -920,7 +1013,7 @@ ${list([
 ])}
 <h3>Registra le stime dello slicer</h3><p class="small">Inserisci minuti totali. Ad esempio, un’ora e dieci minuti corrispondono a 70 minuti.</p>
 ${['A · C1 di riferimento','B · Strati più sottili','C · Una parete in più','C1-bis · Stesso profilo di A'].map((t,i)=>`<h3>${t}</h3><div class="split">${num('g'+i,'Materiale (g)','',0.001)}${num('t'+i,'Durata (min)','',0.01)}</div>${field('var'+i,'Strato, pareti, riempimento e osservazioni')}`).join('')}
-<div id="delta" aria-live="polite"></div><h3>Supporti e orientamento</h3><p>Ruota temporaneamente il modello con l’apertura in basso. Nell’anteprima cerca il primo strato che deve scavalcare il vuoto. I supporti aggiungono materiale sotto le parti sospese. Le superfici di contatto possono richiedere rifinitura. Ripristina la posizione iniziale prima di salvare.</p>
+<div id="delta" aria-live="polite"></div>${laboratorioPosa()}<p>Ruota temporaneamente il modello con l’apertura in basso. Nell’anteprima cerca il primo strato che deve scavalcare il vuoto. I supporti aggiungono materiale sotto le parti sospese. Le superfici di contatto possono richiedere rifinitura. Ripristina la posizione iniziale prima di salvare.</p>
 <p>Per valutare il riempimento fai un’altra anteprima modificando solo la percentuale. Se il peso cambia poco, guarda quanto volume interno rimane fra le pareti. Con due ugelli verifica lo spazio comune di 235,5 × 256 × 256 mm. Con TPU usa solo il principale.</p>
 <div class="line">${go('calcolo','Calcola costo e ora di fine','','calc')}</div>`}
 function deltas(){
@@ -1008,10 +1101,11 @@ for(const lab of laboratori){
 function correct(i,j){return (i*2+[1,2,0,2,1][j])%3}
 function score(i,q){return q.r.filter((x,j)=>x===correct(i,j)).length}
 function quizBody(i){
+ const dopo=i===0&&isChapter(destinazioneDopoQuiz)?Number(destinazioneDopoQuiz.slice(1)):null;
  const q=state.quiz[i]||{r:Array(5).fill(-1)},ok=passed(i),n=score(i,q);
  const session=sessions.findIndex(row=>row[3].includes(i));
  const seq=[0,1,2,3,6,5,7,4,...laboratori.map(l=>l.id)];
- const next=i===8?9:(seq[seq.indexOf(i)+1]??null);
+ const next=dopo??(i===8?9:(seq[seq.indexOf(i)+1]??null));
  return `<h2>Verifica le conoscenze</h2><p class="meta" id="quizState">${q.r.filter(x=>x>=0).length} risposte su 5</p><p>Servono 4 risposte corrette su 5. ${ok?'Modulo già superato.':i?'Puoi continuare e riprovare in seguito.':'Supera il quiz per aprire il percorso.'}</p>${quiz[i].map(([question,a,b,c,exp],j)=>{
  const idx=correct(i,j);
  return `<fieldset><legend>${j+1}. ${question}</legend>${[0,1,2].map(n=>`<label class="check ${q.valutato?(n===idx?'corretta':q.r[j]===n?'errata':''):''}"><input type="radio" name="q${j}" data-answer="${j}" value="${n}" ${q.r[j]===n?'checked':''} ${q.valutato?'disabled':''}>${[a,b,c][(n-idx+3)%3]}</label>`).join('')}${q.valutato?box(q.r[j]===idx?'Corretto':'Risposta corretta · '+a,exp,q.r[j]===idx?'tip':'warn'):''}</fieldset>`
@@ -1024,7 +1118,7 @@ function quizBody(i){
 }
 function modulePage(i){
  const contenuto=lessons[i]();
- return `<p class="lede">${goal[i]}</p><div class="rapidi noprint">${act('pratica',i===1?'Prova la simulazione':'In pratica')}${videos[i]?.length?act('video','Video'):''}${act('quiz','Quiz'+(passed(i)?' · superato':''))}</div><div id="lezione">${contenuto}</div>${box('Errori tipici',mistakes[i])}<div id="video">${videoBlock(i)}</div><section class="quiz" id="quiz">${quizBody(i)}</section>`
+ return `${i===0&&isChapter(destinazioneDopoQuiz)&&!passed(0)?box('Hai scelto «'+titles[+destinazioneDopoQuiz.slice(1)]+'»','Prima completa la sicurezza. Dopo il quiz potrai aprire direttamente il capitolo richiesto.','tip'):''}<p class="lede">${goal[i]}</p><div class="rapidi noprint">${act('pratica',i===1?'Prova la simulazione':i===2?'Riconosci i componenti':i===3?'Calcola la scala':i===7?'Ruota il pezzo':'In pratica')}${videos[i]?.length?act('video','Video'):''}${act('quiz','Quiz'+(passed(i)?' · superato':''))}</div><div id="lezione">${contenuto}</div>${box('Errori tipici',mistakes[i])}<div id="video">${videoBlock(i)}</div><section class="quiz" id="quiz">${quizBody(i)}</section>`
 }
 
 const projects=['C1 · Fermacavo da MakerWorld','C1-bis · Fermacavo su misura','C2 · Etichetta in rilievo','C3 · Vaschetta per cassetto'];
@@ -1129,6 +1223,7 @@ function refresh(){
  if($('sessionCount'))$('sessionCount').textContent=sessions.filter((_,i)=>val('sessione'+i)===true).length+' di 6 sessioni';
  if($('layers'))updateLayers();if($('feed'))updateFeed();if($('cross'))updateModel();if($('advice'))advise();if($('delta'))deltas();if($('cost'))compute();
  if($('cadArt'))aggiornaCad();
+ if($('sezionePosa'))aggiornaPosa();if($('esitoScala'))calcolaScala();
  if($('percorsoDifetto')&&!$('percorsoDifetto').childElementCount)aggiornaDiagnosi();
  if($('sezioneGioco'))confrontaGiochi();
  if($('phaseCount'))$('phaseCount').textContent=checks[state.fase].filter((_,i)=>val('fase'+state.fase+'-'+i)===true).length+' controlli su '+checks[state.fase].length;
@@ -1147,7 +1242,7 @@ window.addEventListener('pagehide',position);
 function navigate(id,restore=false){
  if(!routes.includes(id))return;
  position();
- if(locked(id)){id='m0';restore=false;toast('Supera il quiz di sicurezza per sbloccare il percorso.')}
+ if(locked(id)){destinazioneDopoQuiz=isChapter(id)?id:null;id='m0';restore=false;toast('Supera il quiz di sicurezza per sbloccare il percorso.')}
  const top=restore?state.posizione:0;
  if(id!==page)history.pushState(null,'','#'+id);
  render(id,top)
@@ -1155,7 +1250,9 @@ function navigate(id,restore=false){
 function render(id,top=0){
  if($('posFilo'))bloccaFilo(true);
  toggleMenu(false);clearTimeout(scrollTimer);
- if(!routes.includes(id)||locked(id))id='inizio';
+ if(!routes.includes(id))id='inizio';
+ if(locked(id)){destinazioneDopoQuiz=isChapter(id)?id:null;id='m0';top=0}
+ if(passed(0)&&id!=='m0')destinazioneDopoQuiz=null;
  page=id;const isMod=isChapter(id),i=+id.slice(1);
  if(isMod){state.punto=id;state.posizione=top;save()}
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
@@ -1165,7 +1262,7 @@ function render(id,top=0){
  const pages={macchina:machine,progetti:projectsPage,calcolo:calc,glossario:glossary,dati:dataPage,materiali:()=>chooser()+'<div class="line">'+go('m6','Apri la tabella dei materiali','plain','right')+'</div>'};
  const label=isMod?'Modulo '+i+(i>=9?' · Laboratorio':i===8?' · Facoltativo':i===4?' · Prova pratica':' · Sessione S'+(sessions.findIndex(r=>r[3].includes(i))+1)):'Strumenti';
  $('page').innerHTML=id==='inizio'?home():`<article class="topic"><div class="crumb">${go('inizio','Il mio percorso','plain')}${icon('right')}${label}</div><h1 tabindex="-1">${title}</h1>${isMod?modulePage(i):pages[id]()}</article>`;
- refresh();if($('nozzle'))showNozzle(false);if($('search'))filterGloss();awake();
+ refresh();if($('nozzle')){showNozzle(val('lato')==='destro');parteX2D()};if($('search'))filterGloss();awake();
  document.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,top);
 }
 window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==page)render(location.hash.slice(1))});
@@ -1173,7 +1270,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden)
 $('shade').onclick=()=>toggleMenu(false);
 document.addEventListener('input',e=>{
  const el=e.target,k=el.dataset.field,j=el.dataset.answer;
- if(el.id==='posFilo'){bloccaFilo(true);disegnaFilo();return}
+ if(el.id==='posFilo'){disegnaFilo();bloccaFilo(true);return}
  if(el.id==='search'){filterGloss();return}
  if(k){
  state.campi[k]=el.type==='checkbox'?el.checked:el.value;
@@ -1215,6 +1312,7 @@ document.addEventListener('click',async e=>{
  }
  if(b.dataset.go){navigate(b.dataset.go);return}
  const a=b.dataset.act;if(!a)return;
+ if(a.startsWith('parte-')){parteX2D(a.slice(6));return}
  if(/^(sintomo-|verifica-|diagnosi-)/.test(a)){azioneDiagnosi(a);return}
  if(a?.startsWith('prevedi-')){state.campi.previsione=a.slice(-1);rispostaFilo();save();return}
  switch(a){
@@ -1239,14 +1337,14 @@ document.addEventListener('click',async e=>{
   bloccaFilo(true);disegnaFilo();break
  }
  case 'pratica':case 'quiz':case 'video':case 'errors':{
-  const el=a==='pratica'?($('esperimento')||Array.from(document.querySelectorAll('#lezione h2')).find(h=>h.textContent==='In pratica')||$('lezione')):a==='errors'?document.querySelector('.quiz .errata')?.closest('fieldset'):$(a);
+  const el=a==='pratica'?($('esperimento')||$('domandaParte')||$('esitoScala')?.closest('section')||$('sezionePosa')?.closest('section')||Array.from(document.querySelectorAll('#lezione h2')).find(h=>h.textContent==='In pratica')||$('lezione')):a==='errors'?document.querySelector('.quiz .errata')?.closest('fieldset'):$(a);
   if(el){el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}break
  }
  case 'menu':toggleMenu(true);break;
  case 'close':toggleMenu(false);$('menu').focus();break;
  case 'resume':{const id=state.punto==='m0'&&passed(0)?'m'+(order.find(i=>i!==8&&!passed(i))??4):state.punto;navigate(id,id===state.punto);break}
  case 'grade':case 'retry':grade(a==='retry');break;
- case 'left':case 'right':showNozzle(a==='right');break;
+ case 'left':case 'right':state.campi.lato=a==='right'?'destro':'sinistro';showNozzle(a==='right');save();break
  case 'case-no':case 'case-yes':$('case').innerHTML=box(a==='case-yes'?'Scelta corretta':'Riprova','Per la prima prova devi poter restare fino al termine e al raffreddamento.',a==='case-yes'?'tip':'warn');break;
  case 'again':questions.forEach((_,i)=>delete state.campi['mat'+i]);document.querySelectorAll('.answers input').forEach(el=>el.checked=false);save();advise();document.querySelector('.answers').scrollIntoView();break;
  case 'copy':{const t=$('brief');try{await navigator.clipboard.writeText(t.value);toast('Richiesta copiata.')}catch{t.focus();t.select();toast('Testo selezionato. Usa Copia sul dispositivo.')}break}

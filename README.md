@@ -20,7 +20,9 @@ Guida interattiva in italiano per chi parte da zero con la stampa 3D a filamento
 | Laboratori | 9 FreeCAD parametrico e vaschetta per cassetto (C3) · 10 Misure e giochi con tre provini STL per C1-bis · 14 Diagnosi dei difetti |
 | In preparazione | 11 Altri progetti per la casa · 12 AI per creare oggetti · 13 Blender · 15 Manutenzione · 16 Plastico di terreno da DTM |
 
-Nel modulo 1 puoi seguire la deposizione in pianta e in sezione. I modelli STL dei laboratori sono generati nel browser. Prima di stampare controlla le misure e i percorsi nello slicer.
+Nel modulo 1 puoi seguire la deposizione in pianta e in sezione. Nel 2 riconosci i componenti della X2D, nel 3 calcoli la scala del fermacavo e nel 7 confronti tre orientamenti. Dopo la correzione di ogni quiz puoi tornare alle risposte sbagliate.
+
+I modelli STL dei laboratori sono generati nel browser. Prima di stampare controlla le misure e i percorsi nello slicer. Nel modulo 14 puoi confrontare sei difetti con i disegni e preparare una nota per il diario.
 
 I moduli con operazioni sulla macchina portano l'etichetta «da provare sulla macchina» finché non sono stati verificati sulla stampante.
 
