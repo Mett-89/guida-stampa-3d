@@ -141,6 +141,7 @@ I file in `audio/` sono generati con Google NotebookLM (Audio Overview, formato 
 | 4 · Prima stampa guidata | `audio/modulo-4.m4a` | 27 min |
 | 5 · Claude 3D Builds | `audio/modulo-5.m4a` | 15 min |
 | 6 · Materiali | `audio/modulo-6.m4a` | 17 min |
+| 7 · Parametri di stampa | `audio/modulo-7.m4a` | 17 min |
 
 ## 9. Simulazioni ed esercizi
 
