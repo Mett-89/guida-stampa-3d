@@ -298,7 +298,7 @@ const laboratori=[
  ['Il pezzo si muove sul piatto mentre la testina lavora. Come intervieni?','Fermo la stampa in sicurezza e attendo l’arresto','Tengo fermo il pezzo con una spatola','Aumento il riempimento in corsa','Un pezzo libero può interferire con la testina. Non introdurre le mani o utensili.'],
  ['La base aderiva, poi un angolo si è incurvato. Qual è la prima ipotesi?','Sollevamento per deformazione','Fili fra le pareti','Gola troppo larga','Il momento in cui compare il distacco aiuta a distinguere il fenomeno.'],
  ['Una parete è già assente in anteprima. Da dove parti?','Geometria, spessore e profilo nello slicer','Smontaggio della testina','Essiccazione della bobina','La macchina non può depositare una traccia mancante nel file preparato.'],
- ['I fili compaiono solo fra due parti separate. Cosa verifichi?','Profilo del materiale e stato della bobina','Altezza del cassetto','Numero di fori nel modello','Il filamento può colare durante gli spostamenti. Anche l’umidità può contribuire.'],
+ ['Un foro disegnato da 4,2 mm misura 3,9 mm sul fondo e 4,1 mm in alto. Qual è l’ipotesi più probabile per la parte bassa?','Primo strato sporgente (piede d’elefante)','Fili tra le pareti','Umidità della bobina','La differenza si concentra vicino al piatto, dove il primo strato è più schiacciato.'],
  ['Quale annotazione aiuta a confrontare due tentativi?','Stesso file e profilo, una modifica e un risultato osservabile','Il secondo sembra migliore','Ho cambiato tutte le impostazioni','Per ricostruire la causa serve poter ripetere la prova.']
  ]}
 ];
@@ -449,12 +449,67 @@ function diagnosi(){
  return `${warning()}<p>Fai l’esercizio anche senza una stampante. Immagina un angolo che si alza dopo alcuni strati, poi una parete che presenta un buco fin dall’anteprima. Quale controllo faresti per primo in ciascun caso?</p>
  ${box('Quando fermarsi','Se il pezzo si muove, il materiale si accumula sulla testina o compare un errore critico, interrompi la stampa in sicurezza secondo il manuale. Non toccare parti calde o in movimento. Per fumo o incendio dai subito l’allarme.','warn')}
  ${details('Fumo o incendio · Emergenza',emergency())}
+
+ <h2>Il metodo in cinque passi</h2>
+ <p>Davanti a un pezzo venuto male la tentazione è cambiare subito qualcosa: alzare la temperatura, rallentare, provare un altro profilo trovato in rete. Spesso il difetto cambia aspetto, ma non si capisce perché. Una diagnosi ordinata richiede pochi minuti in più e fa risparmiare stampe.</p>
+ ${table(['Passo','Che cosa fai','Esempio'],[
+  ['1. Osserva','Guarda il pezzo freddo, sotto una buona luce, da più lati. Misura dove serve.','L’angolo destro è alzato di 1,5 mm.'],
+  ['2. Descrivi','Scrivi che cosa vedi, dove e da quando, senza ancora dare la causa.','Distacco dallo strato 12 circa, solo sugli angoli del lato lungo.'],
+  ['3. Ipotizza','Scegli una o due cause compatibili con tutti gli indizi.','Ritiro del materiale su una base lunga e stretta.'],
+  ['4. Prova','Cambia una sola cosa e stampa un provino piccolo, non il pezzo intero.','Stesso file, stesso profilo, con un bordo di adesione.'],
+  ['5. Registra','Annota file, profilo, modifica ed esito misurato.','Angolo alzato di 0,2 mm. Bordo utile, lo tengo.']
+ ])}
+ <p>La differenza fra il passo 2 e il passo 3 è la più importante. «La stampa è venuta storta» è un giudizio. «L’angolo destro si è alzato di 1,5 mm a partire da metà altezza» è un’osservazione: si può confrontare con la prova successiva.</p>
+
+ <h2>Quando compare il difetto conta quanto la forma</h2>
+ <p>Lo stesso segno può nascere da cause diverse. Il momento e il luogo in cui compare restringono molto il campo.</p>
+ ${table(['Se il difetto…','Pensa prima a…'],[
+  ['è già visibile nell’anteprima','Modello, orientamento o profilo dello slicer. La macchina stampa ciò che riceve.'],
+  ['compare nel primo strato','Adesione: superficie del piatto, pulizia, impostazioni del primo strato.'],
+  ['compare dopo alcuni strati, sugli angoli','Ritiro del materiale durante il raffreddamento.'],
+  ['compare solo in alcune zone o ad altezze precise','Geometria locale: sporgenze, ponti, spostamenti fra parti separate, cambi di colore.'],
+  ['compare su tutte le stampe da un certo giorno','Qualcosa è cambiato: bobina, piatto, profilo, aggiornamento, ambiente.'],
+  ['è comparso dopo un cambio di bobina','Materiale: tipo, profilo associato, umidità, stato della bobina.']
+ ])}
+ <p>Per questo conviene osservare almeno i primi strati di ogni stampa nuova. Molti problemi si riconoscono nei primi minuti. Fermare presto costa meno che scoprire il difetto a fine lavoro.</p>
+
+ <h2>Nell’anteprima o nella macchina?</h2>
+ <p>La prima domanda da porsi è sempre questa. Apri il progetto nello slicer, scorri gli strati fino alla quota del difetto e confronta. Se nell’anteprima la parete manca, il ponte non ha appoggi o il foro è già più piccolo del previsto, il problema è nel file. Lo correggi al computer, senza toccare la stampante.</p>
+ <p>Se invece l’anteprima è corretta e il pezzo no, la causa va cercata in materiale, piatto, ambiente o macchina. In questo caso parti dalle verifiche più semplici e meno invasive: stato della bobina, superficie del piatto, profilo selezionato. Le operazioni di manutenzione e calibrazione si fanno solo seguendo il manuale della X2D.</p>
+
+ <h2>Errori da evitare</h2>
+ ${list([
+  '<b>Cambiare più parametri insieme.</b> Se il pezzo migliora, non sai quale modifica ha funzionato. Se peggiora, non sai quale annullare.',
+  '<b>Verificare con il pezzo intero.</b> Un difetto su un angolo si controlla con un provino di pochi strati che riproduce quell’angolo.',
+  '<b>Copiare valori trovati in rete.</b> Sono stati scelti per un’altra macchina, un altro materiale e un altro ambiente. Usali solo come ipotesi da provare.',
+  '<b>Ripetere le calibrazioni «per sicurezza».</b> Se il difetto non riguarda ciò che la calibrazione misura, aggiunge solo una variabile.',
+  '<b>Dimenticare il pezzo che funziona.</b> Conserva il file e il profilo di una stampa riuscita: sono il riferimento con cui confrontare.'
+ ])}
+
+ ${esempio('Diario di una diagnosi','<p>Valori di esempio. Un portacavi lungo 80 mm e largo 20 mm, in PLA, esce con l’angolo destro sollevato.</p>'+table(['Voce','Annotazione'],[
+  ['Osservazione','A freddo, appoggiato sul tavolo, l’angolo destro si alza di 1,5 mm. Il sinistro di 0,5 mm.'],
+  ['Quando','Primo strato completo e aderente. La fessura sotto il pezzo compare verso lo strato 12.'],
+  ['Anteprima','Base continua, nessuna anomalia.'],
+  ['Ipotesi','Ritiro del materiale su una base lunga e stretta con angoli vivi. In seconda battuta, piatto con impronte di dita.'],
+  ['Prova 1','Stesso file e profilo. Piatto pulito secondo le sue istruzioni. Angolo destro 1,2 mm: cambia poco.'],
+  ['Prova 2','Come la prova 1, con bordo di adesione da 5 mm. Angolo destro 0,2 mm.'],
+  ['Decisione','Tengo il bordo per questo pezzo. Nel modello arrotondo anche gli angoli della base.']
+ ])+'<p>La prima prova non ha risolto, ma non è stata inutile: ha escluso la causa più semplice. La seconda ha cambiato una sola cosa e il risultato si misura. Il diario resta valido anche fra un mese, quando lo stesso difetto ricomparirà su un altro pezzo lungo.</p>')}
+
  <h2>In pratica</h2><p>Seleziona il disegno più simile al difetto che osservi. I disegni sono schematici. Una stessa forma può avere più cause.</p>
  <div class="sintomi">${difetti.map((v,i)=>`<button data-act="sintomo-${i}" aria-pressed="false">${svg('0 0 128 80',v.nome,`<path d="M7 71H121" stroke="#154d42" stroke-width="5"/><g stroke="#c34b21" stroke-linecap="round" fill="none">${v.disegno}</g>`)}<span>${v.titolo}</span></button>`).join('')}</div>
  <div id="percorsoDifetto" aria-live="polite"></div>
+
  <h2>Prepara una prova ripetibile</h2><p>Conserva il progetto di partenza. Fai una copia, annota il dettaglio che vuoi migliorare e cambia un solo parametro. Controlla l’anteprima prima di decidere se stampare un nuovo provino.</p>
+ <p>Dai alle copie nomi che dicono che cosa cambia, per esempio <code>portacavi-v1</code> e <code>portacavi-v2-bordo5</code>. Scrivi l’esito sul provino con un pennarello, oppure tienilo in un sacchetto con un’etichetta. Dopo tre prove nessuno ricorda quale pezzo era quale.</p>
  ${area('notaDiagnosi','Osservazioni personali sul difetto e sul confronto')}
  <div class="line">${act('diagnosi-nota','Porta la prova nel diario','main','book')}${act('diagnosi-reset','Ricomincia la diagnosi')}</div>
+
+ <h2>Tre casi da ragionare</h2>
+ ${caso(1,'Due torrette di prova escono collegate da fili sottili. La bobina di PLA è rimasta fuori dalla sua confezione per una settimana in un ufficio caldo e umido. Prima la stessa prova veniva pulita.','<p>L’anteprima non prevede materiale fra le torrette: il difetto nasce durante gli spostamenti. Il dato nuovo è la bobina rimasta all’aria, quindi l’umidità è un’ipotesi forte.</p><p>Prova: stesso file e stesso profilo, con la bobina essiccata secondo le indicazioni del produttore del filamento. Se i fili spariscono, la causa era l’umidità. Solo se restano ha senso guardare le impostazioni del profilo, una alla volta. D’ora in poi la bobina va conservata chiusa con il disidratante.</p>')}
+ ${caso(2,'Un foro disegnato da 4,2 mm misura 3,9 mm sul fondo e 4,1 mm in alto. La vite entra dall’alto ma si blocca negli ultimi millimetri.','<p>La differenza si concentra vicino al piatto: è il comportamento del primo strato più schiacciato, il piede d’elefante. Il resto del foro è appena più stretto del disegno, come capita a tutti i vuoti stampati.</p><p>Prova: nel modello aggiungi uno smusso piccolo, circa mezzo millimetro, sul bordo inferiore del foro e lascia invariato il resto. Se la vite non entra comunque, allarga il foro nel disegno usando i provini del laboratorio 10.</p>')}
+ ${caso(3,'Una parete presenta vuoti a metà altezza, solo in un tratto. L’anteprima è completa e la stessa bobina, nelle stampe precedenti, andava bene.','<p>Il file è corretto, quindi la causa è in materiale o macchina. Prima di toccare il profilo osserva il punto: corrisponde a un’altezza precisa, a un cambio di colore, a un momento in cui la bobina si è inceppata?</p><p>A macchina ferma controlla che la bobina giri libera e che il filo non sia aggrovigliato o schiacciato. Poi ripeti un provino corto. Se il difetto torna senza una causa visibile, segui la sezione di risoluzione dei problemi del manuale e, se serve, chiedi al referente della stampante.</p>')}
+
  ${details('Come chiedere un secondo parere su una foto','<p>Inquadra un dettaglio del pezzo freddo, con un riferimento di scala. Aggiungi una vista laterale per mostrare il rapporto con la base. Controlla sfondo, metadati e autorizzazioni prima di condividere la foto.</p><p>Puoi chiedere «Descrivi solo i segni visibili. Separa le osservazioni dalle ipotesi e suggerisci un controllo in anteprima che permetta di distinguerle». La guida non carica immagini.</p>')}
  <p class="small">Riferimenti tecnici generali di Prusa. Per le operazioni sulla X2D segui le istruzioni della macchina e del filamento. ${link('https://help.prusa3d.com/it/article/essiccare-il-filamento_332086','Umidità e filamento')}.</p>`
 }
@@ -1726,7 +1781,7 @@ for(const lab of laboratori){
  const i=lab.id;
  lessons[i]=lab.corpo;goal[i]=lab.obiettivo;mistakes[i]=lab.errore;quiz[i]=lab.domande
 }
-const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:2,14:1};
+const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:2,14:2};
 // Quando le domande di un quiz cambiano, le risposte salvate non valgono più. Si conserva il miglior risultato.
 const versioneQuiz=i=>VERSIONI_QUIZ[i]||1;
 function migraQuiz(s){
