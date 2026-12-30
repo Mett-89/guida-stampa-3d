@@ -1409,6 +1409,16 @@ ${table(['Gruppo','Che cosa indica','Errore tipico'],[
  ['Processo','Altezza dello strato, pareti, riempimento, supporti, velocità. Il «come» della stampa.','Cambiare più parametri insieme e non sapere quale ha prodotto l’effetto.']
 ])}
 <p>Accanto c’è il tipo di piatto. Deve corrispondere alla superficie montata sulla macchina, perché da essa dipendono temperatura e adesione del primo strato. Sopra il piatto virtuale trovi la barra degli strumenti: sposta, ruota, scala, appoggia su una faccia, disponi. Ogni oggetto compare anche in un elenco, dove puoi modificare le impostazioni di un singolo pezzo.</p>
+${figura('0 0 560 304','Schema della finestra di Bambu Studio: in alto le schede Prepara e Anteprima, a sinistra i gruppi Stampante, Filamento e Processo numerati nell’ordine di controllo e il tipo di piatto, al centro la barra degli strumenti sopra il piatto virtuale.',`
+<rect x="8" y="8" width="544" height="288" rx="10" fill="#fff" stroke="#1b5549" stroke-width="2"/><path d="M18 8h524a10 10 0 0 1 10 10v22H8V18A10 10 0 0 1 18 8z" fill="#1c4d45"/>
+<rect x="196" y="14" width="92" height="26" rx="6" fill="#f7faf8"/><text x="242" y="32" text-anchor="middle" font-family="Segoe UI,Arial" font-size="14" font-weight="700" fill="#173f39">Prepara</text><text x="340" y="32" text-anchor="middle" font-family="Segoe UI,Arial" font-size="14" font-weight="600" fill="#dceee7">Anteprima</text>
+<rect x="9" y="40" width="172" height="255" fill="#f0f5f2"/>
+${[['Stampante','X2D · ugello 0,4 mm'],['Filamento','la bobina caricata'],['Processo','il «come» della stampa']].map(([a,b],k)=>`<rect x="18" y="${52+k*58}" width="154" height="48" rx="7" fill="#fff" stroke="#8fb5a8"/><circle cx="34" cy="${76+k*58}" r="10" fill="#08665c"/><text x="34" y="${81+k*58}" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#fff">${k+1}</text><text x="50" y="${72+k*58}" ${FT} font-size="14">${a}</text><text x="50" y="${89+k*58}" font-family="Segoe UI,Arial" font-size="11.5" fill="#38564f">${b}</text>`).join('')}
+<rect x="18" y="230" width="154" height="48" rx="7" fill="#fff" stroke="#c5431e" stroke-dasharray="4 3"/><text x="30" y="250" ${FT} font-size="14">Tipo di piatto</text><text x="30" y="267" font-family="Segoe UI,Arial" font-size="11.5" fill="#38564f">come quello montato</text>
+${['Sposta','Ruota','Scala','Appoggia','Disponi'].map((t,k)=>`<rect x="${206+k*66}" y="50" width="30" height="26" rx="5" fill="#e3ede8" stroke="#8fb5a8"/><text x="${221+k*66}" y="92" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11.5" fill="#38564f">${t}</text>`).join('')}
+<g stroke="#1c4d45" stroke-width="2" fill="none"><path d="M221 56v14M214 63h14"/><path d="M280 63a7 7 0 1 1-3-6"/><path d="M341 69l10-12M343 57h8v8"/><path d="M405 70h16M409 70l4-12 4 12"/><path d="M473 57h6v6h-6zM483 57h6v6h-6zM473 67h6v6h-6zM483 67h6v6h-6z"/></g>
+<path d="M232 270H512L478 150H266z" fill="#e3ede8" stroke="#8fb5a8" stroke-width="2"/><g stroke="#cfdbd6">${[0,1,2,3].map(k=>`<path d="M${266+k*53} 150L${232+k*70} 270"/>`).join('')}</g>
+<path d="M340 238h70v-28h-14v16h-42v-16h-14z" fill="#db6735"/>`,'Schema semplificato: la disposizione reale può cambiare con la versione del programma. Controlla sempre i tre gruppi nell’ordine 1, 2, 3 e il tipo di piatto.')}
 
 <h2>I formati dei file</h2>
 ${table(['Formato','Che cosa contiene','Quando lo usi'],[
@@ -1418,6 +1428,13 @@ ${table(['Formato','Che cosa contiene','Quando lo usi'],[
 ])}
 ${esempio('un modello in scala sbagliata',`<p>Scarichi un fermacavo che l’autore dichiara lungo 30 mm. In Bambu Studio compare lungo 1,18 mm.</p>
 ${list(['Il rapporto è 30 ÷ 1,18 ≈ 25,4: il numero dei millimetri in un pollice.','Il file è stato salvato in pollici e letto come millimetri. Alcuni slicer propongono la conversione al momento dell’importazione.','Se lo correggi a mano, scala del 2.540%. Poi misura di nuovo una quota nota.'])}
+${figura('0 76 560 114','Lo stesso fermacavo letto con l’unità sbagliata misura 1,18 mm ed è un puntino; scalato del 2.540% torna a 30 mm.',`
+<path d="M10 150H550" stroke="#22574f" stroke-width="3"/>
+<g transform="translate(80 150)"><path d="M0 0h4.7v-1.9h-1v1.2h-2.7v-1.2h-1z" fill="#db6735" stroke="#a8461f" stroke-width=".6"/><circle cx="2.3" cy="-1" r="9" fill="none" stroke="#b63b1b" stroke-width="1.6"/></g>
+${freccia(140,110,300,110,'#08665c')}<text x="220" y="100" text-anchor="middle" ${FT} font-size="15">× 25,4 (2.540%)</text>
+<g transform="translate(340 150)"><path d="M0 0h118v-47h-24v27h-70v-27h-24z" fill="#db6735" stroke="#a8461f" stroke-width="1.5"/></g>
+<g stroke="#173f39" stroke-width="1.2">${Array.from({length:7},(_,k)=>`<path d="M${340+k*19.7} 156v${k%2?6:10}"/>`).join('')}</g>
+<g ${FT} font-size="14"><text x="20" y="182">1,18 mm: pollici letti come mm</text><text x="340" y="182">30 mm: misura corretta</text></g>`,'Disegno in scala fra i due pezzi: il primo è 25,4 volte più piccolo del secondo. Dopo la correzione misura una quota nota nel programma.')}
 <p>Se invece il fattore non è 25,4 né 10, che corrisponde a centimetri letti come millimetri, il problema non è l’unità. Rileggi la pagina del modello prima di scalare.</p>`)}
 
 <h2>MakerWorld: scegliere un modello</h2>
@@ -1440,10 +1457,19 @@ ${esempio('tre modi di appoggiare il fermacavo a U',`${table(['Orientamento','Ch
  ['Base sul piatto, gola in alto','Tutta la base aderisce. Le pareti crescono in verticale. Nessuna parte sospesa.','La scelta giusta per C1.'],
  ['Gola verso il piatto','La parte superiore deve scavalcare il canale con un ponte. L’appoggio si riduce alle due pareti.','Possibile, ma peggiora la superficie interna e l’aderenza.'],
  ['Sul fianco','Appoggio su una faccia stretta. Una parete sporge nel vuoto e chiede supporti.','Da evitare per questo pezzo.']
-])}<p>Il laboratorio del modulo 7 permette di ruotare la sezione e vedere il primo tratto sospeso.</p>`)}
+])}${figura('0 0 560 214','Tre sezioni del fermacavo a U sul piatto: con la base in basso nessuna parte è sospesa; con la gola verso il piatto serve un ponte; sul fianco una parete sporge e chiede supporti.',`${[10,196,382].map(x=>`<path d="M${x} 150H${x+170}" stroke="#22574f" stroke-width="3"/>`).join('')}<path d="M50 148h90v-60h-18v42h-54v-42h-18z" fill="#147669"/><path d="M236 148h18v-42h54v42h18v-60h-90z" fill="#147669"/><rect x="254" y="88" width="54" height="18" fill="#db6735"/><g stroke="#9aa9a4" stroke-width="2">${Array.from({length:7},(_,k)=>`<path d="M${447+k*6} 130V76"/>`).join('')}</g><path d="M442 148h60v-18h-42v-54h42v-18h-60z" fill="#147669"/><rect x="460" y="58" width="42" height="18" fill="#db6735"/><path d="M82 40l8 8 16-18" stroke="#08665c" stroke-width="5" fill="none"/><path d="M281 28l13 22h-26z" fill="#e0a21b"/><text x="281" y="47" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#173f39">!</text><path d="M464 30l16 16M480 30l-16 16" stroke="#b63b1b" stroke-width="5"/><g ${FT} font-size="14" text-anchor="middle"><text x="95" y="176">Base sul piatto</text><text x="281" y="176">Gola verso il piatto</text><text x="467" y="176">Sul fianco</text></g><g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f" text-anchor="middle"><text x="95" y="196">nessuna parte sospesa</text><text x="281" y="196">la parte alta fa da ponte</text><text x="467" y="196">una parete nel vuoto</text></g>`,'In arancione le parti stampate sopra il vuoto, in grigio i supporti necessari. La prima posizione è quella scelta per il fermacavo C1.')}<p>Il laboratorio del modulo 7 permette di ruotare la sezione e vedere il primo tratto sospeso.</p>`)}
 
 <h2>Leggere l’anteprima</h2>
 <p>Dopo il calcolo (Slice plate) l’Anteprima mostra i percorsi colorati per tipo: parete esterna, parete interna, riempimento, superfici piene, supporti. A destra un cursore verticale scorre gli strati. Uno orizzontale, in basso, segue l’ugello dentro lo strato scelto. In un riquadro trovi il peso del filamento e la durata stimata.</p>
+${figura('0 0 560 262','Schema dell’anteprima: uno strato del pezzo visto dall’alto con parete esterna, parete interna e riempimento in colori diversi, il cursore verticale degli strati a destra, quello orizzontale in basso, e il riquadro con peso e durata.',`
+<defs><clipPath id="clipAnte"><rect x="62" y="62" width="256" height="116"/></clipPath></defs>
+<rect x="40" y="40" width="300" height="160" rx="4" fill="none" stroke="#db6735" stroke-width="7"/><rect x="52" y="52" width="276" height="136" rx="3" fill="none" stroke="#e8b04a" stroke-width="6"/>
+<g clip-path="url(#clipAnte)" stroke="#8a3b5c" stroke-width="2.2">${Array.from({length:16},(_,k)=>`<path d="M${k*26} 180L${k*26+120} 60M${k*26} 60L${k*26+120} 180"/>`).join('')}</g>
+<path d="M370 30V214" stroke="#cfdbd6" stroke-width="6" stroke-linecap="round"/><path d="M370 110V214" stroke="#08665c" stroke-width="6" stroke-linecap="round"/><circle cx="370" cy="110" r="10" fill="#fff" stroke="#08665c" stroke-width="3"/>
+<path d="M40 236H340" stroke="#cfdbd6" stroke-width="6" stroke-linecap="round"/><path d="M40 236H220" stroke="#08665c" stroke-width="6" stroke-linecap="round"/><circle cx="220" cy="236" r="10" fill="#fff" stroke="#08665c" stroke-width="3"/>
+<rect x="400" y="30" width="152" height="62" rx="8" fill="#fff" stroke="#8fb5a8"/><text x="414" y="56" ${FT} font-size="15">18 g di PLA</text><text x="414" y="78" ${FT} font-size="15">1 h 20 min</text>
+${[['#db6735','parete esterna'],['#e8b04a','parete interna'],['#8a3b5c','riempimento'],['#6d5fb0','superfici piene'],['#4f9a4a','supporti']].map(([c,t],k)=>`<rect x="402" y="${110+k*22}" width="16" height="12" rx="2" fill="${c}"/><text x="426" y="${121+k*22}" font-family="Segoe UI,Arial" font-size="13" fill="#173f39">${t}</text>`).join('')}
+`,'Il cursore verticale sceglie lo strato, quello orizzontale segue l’ugello dentro lo strato. Colori di questo schema indicativi: in Bambu Studio fa fede la legenda del programma.')}
 <p>Controlla almeno questi punti, nell’ordine:</p>
 ${list([
  '<b>Primo strato.</b> Porta il cursore in fondo. La base deve essere una campitura continua, senza isole staccate.',
@@ -1454,6 +1480,12 @@ ${list([
 ])}
 ${esempio('dalla stima al piano di lavoro',`<p>L’anteprima indica 18 g di PLA e 1 h 20 min. La bobina costa 20 € per 1.000 g.</p>
 ${list(['Costo del materiale: 18 ÷ 1.000 × 20 = 0,36 €.','Avvio alle 9:15: fine prevista alle 10:35.','Aggiungi il raffreddamento e la rimozione: tieni libera la mattina fino alle 11 circa.'])}
+${figura('0 0 560 150','Linea del tempo della mattina: stampa dalle 9:15 alle 10:35, poi raffreddamento e rimozione fino alle 11.',`
+<g stroke="#cfdbd6" stroke-width="1.5">${[0,1,2,3,4].map(k=>`<path d="M${40+k*120} 40V104"/>`).join('')}</g>
+<rect x="100" y="60" width="320" height="26" rx="6" fill="#08665c"/><rect x="420" y="60" width="100" height="26" rx="6" fill="#e8b04a"/>
+<g ${FT} font-size="14"><text x="104" y="52">stampa · 1 h 20 min</text><text x="420" y="52" font-size="13">raffreddamento</text><text x="420" y="104" font-size="13" font-weight="400">e rimozione</text></g>
+<g font-family="Segoe UI,Arial" font-size="13" fill="#38564f" text-anchor="middle">${['9:00','9:30','10:00','10:30','11:00'].map((t,k)=>`<text x="${40+k*120}" y="124">${t}</text>`).join('')}</g>
+<g font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#08665c" text-anchor="middle"><text x="100" y="144">avvio 9:15</text><text x="420" y="144">fine 10:35</text></g>`,'Materiale: 18 g × 20 €/kg = 0,36 €. Il conto non comprende energia elettrica e scarti di prove fallite.')}
 <p>Il calcolatore «Costo e durata» della guida fa lo stesso conto. Non include l’energia elettrica né gli scarti di una prova fallita.</p>`)}
 
 <h2>In pratica</h2>${list([
