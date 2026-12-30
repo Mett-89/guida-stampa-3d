@@ -1231,21 +1231,79 @@ ${details('Righe separate o plastica trascinata al primo strato','<p>Se il primo
 ${details('Fili sottili fra le pareti','<p>I fili fra parti separate (stringing) possono dipendere dall’umidità o dal profilo. Verifica prima la bobina e il profilo. Se il materiale si accumula sulla testina, ferma la prova e segui il manuale.</p>')}
 ${shot('Primo strato continuo, eventuale angolo sollevato e fermacavo finito accanto al calibro.') }${emergency()}`}
 function builds(){return `${box('Funzione in beta · 29/12/2026','Controlla la '+link(ai,'guida ufficiale di Claude')+' e la disponibilità sul tuo account. Se non hai accesso, usa qui sotto il modello locale. La prova di stampa è ancora da fare.','tip')}
-<p>3D Builds crea un modello modificabile in una finestra di Claude. Puoi correggere le misure, ispezionare una sezione ed esportare il pezzo. Lo storico delle versioni resta nel progetto.</p>
-<h3>Come aprirlo</h3><p>La guida di Claude indica i piani Pro, Max e Ultra. Da computer controlla Impostazioni (Settings) → Capabilities → Create and edit files. Apri ${link('https://claude.ai/new/3d-builds','3D Builds')} o chiedi di usarlo in chat. Per iPad o Safari controlla il requisito di versione 26.2 o successiva.</p>
+<p>3D Builds crea un modello modificabile in una finestra di Claude. Descrivi a parole l’oggetto, eventualmente con una foto o uno schizzo, e Claude costruisce un solido che puoi misurare, sezionare, correggere ed esportare per lo slicer. Lo storico delle versioni resta nel progetto, così puoi tornare indietro se una modifica peggiora il risultato.</p>
+<p>Non serve saper usare un CAD. Serve però saper descrivere un pezzo in modo verificabile: funzione, misure, vincoli e materiale. Questo modulo insegna soprattutto questo, perché vale anche con gli altri strumenti di intelligenza artificiale e con un collega esperto.</p>
+
+<h3>Come aprirlo</h3><p>La guida di Claude indica i piani Pro, Max e Ultra. Da computer controlla Impostazioni (Settings) → Capabilities → Create and edit files. Apri ${link('https://claude.ai/new/3d-builds','3D Builds')} o chiedi in chat «Use 3D Builds to…». Funziona meglio da web e app desktop. Su iPad o Safari serve la versione 26.2 o successiva. I pulsanti sono in inglese, ma in chat puoi scrivere in italiano.</p>
+<p>Puoi partire da testo, foto e schizzi, oppure caricare un file STEP (fino a 400 MB), STL, 3MF o OBJ. In chat si accettano anche DXF e SVG. Gli altri formati CAD vanno prima esportati in STEP.</p>
+
+<h2>Gli strumenti principali</h2>
+${table(['Strumento','A che cosa serve'],[
+ ['Parts','Mostra le parti del modello con le loro misure esatte. È il primo posto dove verificare le quote.'],
+ ['Measure','Misura distanze sul modello, per esempio la larghezza della gola.'],
+ ['Section','Taglia il modello con un piano e mostra la sezione: utile per spessori, fondi e cavità.'],
+ ['Explode','Allontana le parti di un assieme per vederle separate.'],
+ ['Versioni','Restore this version riporta il progetto a uno stato precedente.'],
+ ['Try it e Stress tests','Simulazioni di comportamento e, su richiesta in chat, prove di sforzo su una parte alla volta.'],
+ ['Build it e Share → Export','Preparano il file per la stampa o per un altro CAD.']
+])}
+<p>Altri comandi permettono di chiedere modifiche a parole o di cambiare un valore a mano. Le simulazioni sono stime: lo stress test verifica una parte alla volta e non considera giunti, ribaltamenti o urti improvvisi. Tutto ciò che può fare male se si rompe va verificato da una persona qualificata.</p>
+
+<h2>Come si scrive una buona richiesta</h2>
+<p>Il consiglio ufficiale è breve: spiega a cosa serve l’oggetto, a quali misure deve adattarsi e come pensi di realizzarlo. In pratica una richiesta utile ha cinque parti.</p>
+${list([
+ '<b>Funzione.</b> Che cosa deve fare il pezzo e dove starà. «Guidare un cavo sulla scrivania» dice più di «fermacavo».',
+ '<b>Misure vincolanti.</b> Le quote che devono combaciare con il mondo reale, misurate, con l’unità. Il resto può deciderlo Claude.',
+ '<b>Gioco.</b> Lo spazio fra il pezzo e ciò che deve accogliere, specificando se è per lato o totale.',
+ '<b>Produzione.</b> Stampante, ugello, materiale, orientamento desiderato, se vuoi evitare i supporti.',
+ '<b>Controlli.</b> Che cosa vuoi vedere prima del file: una sezione quotata, i punti critici, domande sulle misure incerte.'
+])}
+${esempio('da una richiesta vaga a una verificabile',`<p><b>Vaga:</b> «Fammi un fermacavo carino per la scrivania.»</p>
+<p>Claude deve indovinare il diametro del cavo, la lunghezza, il fissaggio e il materiale. Il risultato può piacere, ma non sai se funzionerà.</p>
+<p><b>Verificabile:</b> «Fermacavo a U aperto in alto, da appoggiare sulla scrivania senza fissaggi. Deve guidare un cavo da 5 mm senza schiacciarlo, con 0,2 mm di gioco per lato. Lunghezza 30 mm, pareti e fondo 2 mm. Un solo solido con base piana, stampabile senza supporti in PLA su una Bambu Lab X2D, ugello 0,4 mm. Mostrami una sezione quotata prima di esportare.»</p>
+<p>Ogni frase si controlla con Measure o Section. Il generatore qui sotto compone una richiesta di questo tipo con le tue misure.</p>`)}
+
+<h2>Misurare bene prima di chiedere</h2>
+<p>La qualità del pezzo dipende dalla misura di partenza. Con un calibro a corsoio azzera lo strumento a becchi chiusi, appoggia i becchi esterni sul cavo senza stringere la guaina e leggi il valore. Ripeti in tre punti, ruotando il cavo: i cavi non sono perfettamente tondi. Usa la misura maggiore, perché il pezzo deve accogliere il tratto più largo.</p>
+${esempio('gioco per lato e gioco totale',`${list(['Letture: 4,9, 5,0 e 5,1 mm. Diametro di progetto: 5,1 mm.','Gioco scelto: 0,2 mm per lato.','Gola: 5,1 + 2 × 0,2 = 5,5 mm. Il gioco totale è 0,4 mm.','Se avessi scritto «gioco 0,2 mm» senza specificare, la gola potrebbe essere 5,3 mm: il cavo entrerebbe forzato.'])}<p>Il laboratorio 10 della guida fa stampare tre provini con giochi diversi per scegliere quello giusto sul tuo cavo.</p>`)}
+
 <h2>In pratica</h2><p>Misura il cavo in più punti e usa il diametro maggiore. Il profilo a U guida il filo sulla scrivania senza bloccarlo a scatto. Le misure iniziali sono un esempio. Il gioco è lo spazio fra il cavo e <b>ciascuna</b> parete.</p>
 <div class="split">${num('diam','Diametro del cavo (mm)',5,1,25)}${num('gioco','Gioco per lato (mm)','0.2',0.05,3)}${num('lung','Lunghezza (mm)',30,8,120)}${num('spess','Parete e fondo (mm)',2,1.2,8)}${field('ambiente','Ambiente di utilizzo','Scrivania, interno asciutto')}${select('plastica','Materiale richiesto',['PLA','PETG','TPU'])}</div>
 <figure class="artbox"><div id="cross"></div><figcaption id="dims"></figcaption></figure>
 <label class="field">Richiesta da copiare in Claude<textarea id="brief" readonly rows="8"></textarea></label>
 <div class="line">${act('copy','Copia richiesta','main','copy')}${act('stl','Scarica il provino STL','','save')}</div>
 <p class="small">Il file STL viene costruito in questo browser dalle sole misure. Importalo in millimetri, con la base sul piatto. È un provino da verificare nello slicer. Non contiene profili, istruzioni macchina o dati personali.</p>
+
+<h2>Correggere una modifica alla volta</h2>
+<p>Il primo risultato raramente è quello definitivo. Il modo più efficace di arrivarci è cambiare una cosa per volta e controllare subito l’effetto.</p>
+${esempio('tre giri di correzione',`${list([
+ '<b>Primo modello.</b> Con Measure la gola risulta 5,4 mm invece di 5,5. Chiedi: «Porta la gola a 5,5 mm mantenendo pareti e fondo a 2 mm.»',
+ '<b>Secondo modello.</b> La gola è corretta, ma gli spigoli superiori sono vivi e il cavo potrebbe rovinarsi entrando. Chiedi: «Arrotonda con raggio 0,5 mm solo gli spigoli interni in alto della gola.»',
+ '<b>Terzo modello.</b> Con Section controlli che il fondo sia ancora di 2 mm e che il raccordo non abbia ristretto l’apertura. Ora esporti.'
+])}<p>Se avessi chiesto le tre modifiche insieme e la gola fosse cambiata, non sapresti quale richiesta l’ha alterata. Se un passaggio va male, torna alla versione precedente invece di correggere sopra l’errore.</p>`)}
+
 <h3>Dal disegno al confronto</h3>${list([
  'Per partire da una foto metti un righello sullo stesso piano del pezzo. Su uno schizzo scrivi diametro, lunghezza e spessori. Usa solo dati e immagini condivisibili nel cloud e rispetta le licenze.',
  'In Parts verifica le quote. Con Measure misura la gola e con Section controlla la sezione. Chiedi una modifica alla volta e conserva la versione iniziale.',
  'Try it e le simulazioni stimano il comportamento. Non dimostrano la resistenza di giunti, strati o parti sotto carico. Evita impieghi portanti o di sicurezza.',
- 'In Share → Export scegli 3MF per Bambu Studio o STEP per continuare in FreeCAD. Lo STEP non conserva la cronologia e può contenere geometrie rimosse. Una mesh non è esportabile in STEP. L’STL descrive la forma.',
+ 'In Share → Export scegli 3MF per Bambu Studio o STEP per continuare in FreeCAD. Lo STEP non conserva la cronologia e può contenere dati di parti eliminate: per i pezzi riservati preferisci STL o 3MF. Una mesh non è esportabile in STEP. L’STL descrive solo la forma.',
  'Riapri il file nello slicer. Ripeti i controlli di C1 e salva C1-bis.3mf. Dopo la prova reale confronta il gioco e correggi una quota per volta.'
-])}${project(1)}`}
+])}
+
+<h2>Limiti da conoscere</h2>
+${list([
+ 'Non si possono progettare armi, nemmeno repliche o modellini, né personaggi protetti da diritto d’autore.',
+ 'I progetti grandi sono lenti, soprattutto da telefono, e un progetto consuma più dei limiti di utilizzo di una chat normale.',
+ 'Quello che carichi passa dal cloud. Non inserire disegni o foto riservati di clienti o del luogo di lavoro.',
+ 'Claude propone una geometria, ma non conosce la tua stampante come lo slicer. Orientamento, supporti e profilo si verificano sempre in Bambu Studio.'
+])}
+
+<h2>Tre casi da ragionare</h2>
+${caso(1,'Claude ha prodotto un fermacavo con la gola chiusa a scatto, mentre tu lo volevi aperto.',`<p>Non ricominciare da capo. Chiedi una sola modifica esplicita: «Gola aperta in alto per tutta la larghezza, senza dente di ritenuta». Poi verifica con Section. Se la tua prima richiesta non diceva «aperto in alto», aggiungilo al testo che riutilizzerai la prossima volta.</p>`)}
+${caso(2,'Vuoi ricostruire il supporto rotto di una mensola che regge libri.',`<p>È un pezzo portante: la simulazione è una stima e la stampa FDM è debole fra gli strati. Puoi usarlo come prova di forma e di misure, ma non per reggere peso finché un esperto non ha valutato materiale, orientamento e carico. Per l’uso reale cerca un ricambio idoneo.</p>`)}
+${caso(3,'Il file esportato in STEP pesa molto più del previsto e vuoi mandarlo a un fornitore.',`<p>Uno STEP può conservare dati di parti eliminate durante il progetto. Se il pezzo è riservato, esporta in STL o 3MF. Se serve lo STEP per un altro CAD, riaprilo prima e controlla che contenga solo quello che vuoi condividere.</p>`)}
+${project(1)}
+<p class="small">Fonti · ${link(ai,'Get started with Claude 3D Builds')} · ${link('https://claude.com/resources/articles/claude-3d-builds','Turn ideas into physical objects with Claude 3D Builds')}</p>`}
 function geometry(){
  const [d,j,l,s]=['diam','gioco','lung','spess'].map(readNum),g=d+2*j,w=g+2*s,h=s+d;
  return Number.isFinite(w+h+l)&&[d,j,l,s].every(n=>Math.abs(n*100-Math.round(n*100))<1e-7)?{d,j,l,s,g,w,h}:null
