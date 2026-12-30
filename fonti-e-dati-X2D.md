@@ -139,6 +139,7 @@ I file in `audio/` sono generati con Google NotebookLM (Audio Overview, formato 
 | 2 · Conoscere la X2D | `audio/modulo-2.m4a` | 20 min |
 | 3 · Bambu Studio e MakerWorld | `audio/modulo-3.m4a` | 21 min |
 | 4 · Prima stampa guidata | `audio/modulo-4.m4a` | 27 min |
+| 5 · Claude 3D Builds | `audio/modulo-5.m4a` | 15 min |
 
 ## 9. Simulazioni ed esercizi
 
