@@ -128,7 +128,7 @@ iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:var(--ink)
 table{border-collapse:collapse;width:100%;text-align:left;font-size:16px;margin-block:15px}
 td,th{border-bottom:1px solid var(--edge);padding:12px 9px;vertical-align:top}
 th{background:var(--fog);color:#224c44}
-td:first-child{font-weight:600}
+td:first-child{font-weight:600;overflow-wrap:normal;min-width:8.5em}
 dl div{padding:15px 0;border-bottom:1px solid var(--edge)}
 dt{font-weight:700;color:var(--teal)}dd{margin:3px 0 0}
 footer{padding-top:18px;margin-top:44px;border-top:1px solid var(--edge);color:var(--soft);font-size:14px}
@@ -191,6 +191,16 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 .laboratorio .disegno b{color:#0d554b}
 .laboratorio .notaLab{padding:10px 0;border-top:1px solid #acc7bb;margin-top:12px}
 @media(max-width:580px){.laboratorio{padding:14px;margin-inline:-6px}.laboratorio .quote{grid-template-columns:1fr 1fr}.quote .field{justify-content:space-between}.labNav button{grid-template-columns:38px 1fr 21px}.selettori button{font-size:14px;padding:8px}}
+.esempio{border-left:4px solid var(--teal);background:#f3f8f5;border-radius:0 10px 10px 0;padding:16px 20px;margin:20px 0;font-size:16px}
+.esempio>strong{display:block;color:var(--teal);margin-bottom:6px;font-size:15px;letter-spacing:.02em}
+.esempio ol,.esempio ul{margin-top:8px}.esempio p+p{margin-top:8px}
+.caso{border:1px solid var(--edge);border-radius:10px;padding:14px 18px 4px;margin:14px 0}
+.caso>p{margin-bottom:4px}.caso details{border:0}
+pre.codice{background:#173f39;color:#e9f6f0;border-radius:9px;padding:14px 16px;overflow-x:auto;font:15px/1.5 Consolas,'Courier New',monospace;margin:14px 0}
+#utente{font-size:13px;color:var(--ink);gap:6px;max-width:190px}
+#utente span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.utenti td{vertical-align:middle}.utenti .line{margin:0}
+.attivo{display:inline-block;font-size:13px;font-weight:650;background:var(--mint);color:#164c42;border-radius:6px;padding:3px 8px}
 @media print{.laboratorio{background:white;padding:0}.labNav button{display:grid}.laboratorio .art{max-height:60mm}}
 .fdm-lab{text-align:left}.fdm-lab #layers{max-width:620px;margin:6px auto}.fdm-lab #height{font-size:15px;color:var(--soft)}.fdm-lab .line{margin:4px 0 16px}.fdm-lab label{gap:0;border-top:1px solid #b5cfc4;padding-top:12px}.fdm-lab #stadio{font-size:15px}.fdm-lab .meta{margin-top:-9px}.fdm-lab #quotaCorrente{font-size:14px}.fdm-lab output{font-weight:650}.fdm-lab .line button{flex:1 1 auto;padding:10px 12px}.fdm-lab #filo-play{min-width:106px}
 .rapidi{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px;font-size:15px}
@@ -217,6 +227,7 @@ details>summary{list-style:none}textarea{height:auto;overflow:visible}#machine .
 <header id="bar"><div class="barinside">
 <button id="menu" class="drawer" data-act="menu" aria-label="Apri indice" aria-controls="rail" aria-expanded="false"></button>
 <div id="progress"><div class="spread"><b class="wide">Il mio percorso</b><b class="phone">Stampa 3D</b><span id="tally"></span></div><div class="track"><div id="fill"></div></div></div>
+<button id="utente" class="plain" data-go="utenti" hidden></button>
 <button id="saved" class="plain" data-go="dati"></button>
 <button id="mode" data-go="macchina"></button>
 </div></header>
@@ -244,13 +255,14 @@ const paths={
  folder:'M2 5h8l2 3h10v12H2zM2 11h20',save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
  play:'M6 3l14 9-14 9z',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  copy:'M9 9h11v12H9zM5 15H3V3h11v2',alert:'M12 3L2 21h20zM12 9v5m0 3v.2',
- drop:'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12z'
+ drop:'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12z',
+ user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0'
 };
 function icon(k,cl=''){return '<svg class="ico '+cl+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
 function link(url,label){return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>'}
 const titles=['Sicurezza','Come funziona la FDM','Conoscere la X2D','Bambu Studio e MakerWorld','Prima stampa guidata','Claude 3D Builds','Materiali','Parametri di stampa','Tinkercad'];
 const sessions=[
- ['Sicurezza e stampa a filamento','Riconosci i rischi e scopri come si forma uno strato.',45,[0,1]],
+ ['Sicurezza e stampa a filamento','Riconosci i rischi e scopri come si forma uno strato.',60,[0,1]],
  ['Conoscere la X2D','Distingui i due ugelli e segui il percorso del filo.',45,[2]],
  ['Preparare il primo fermacavo','Salva il progetto C1 in Bambu Studio, in formato 3MF.',60,[3]],
  ['Scegliere il materiale','Confronta PLA, PETG e TPU per tre oggetti di casa.',45,[6]],
@@ -585,6 +597,8 @@ function list(items){return '<ol>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ol
 function todo(k,items){return '<div class="todo">'+items.map((s,i)=>check(k+i,s)).join('')+'</div>'}
 function box(title,txt,cl='note'){return '<div class="'+cl+'"><strong>'+title+'</strong>'+txt+'</div>'}
 function details(t,s){return '<details><summary>'+t+'</summary>'+s+'</details>'}
+function esempio(t,s){return '<div class="esempio"><strong>Esempio svolto · '+t+'</strong>'+s+'</div>'}
+function caso(n,t,s){return '<div class="caso"><p><b>Caso '+n+'.</b> '+t+'</p>'+details('Come ragionare',s)+'</div>'}
 function shot(t){return '<div class="shot">'+icon('camera')+'<span><b>Foto da scattare</b> · '+t+'</span></div>'}
 function table(cols,rows){return '<table><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td'+(i?' data-th="'+cols[i]+'"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 
@@ -646,7 +660,7 @@ function home(){
  return `<section class="splash"><div class="copy"><h1 tabindex="-1">Dal filo al primo fermacavo</h1>
  <p>Impara a usare la Bambu Lab X2D. In sei sessioni prepari due modelli da confrontare alla prima stampa.</p>
  ${start?go('m0','Inizia dalla sicurezza '+icon('arrow'),'hot'):act('resume','Riprendi da dove eri '+icon('arrow'),'hot')}
- <span class="trail">${start?'4 h 30 – 4 h 45 · Teoria e PC':('Riparti da '+(titles[+resume.slice(1)]||'Sicurezza'))}</span></div>${cover()}</section>
+ <span class="trail">${start?'4 h 45 – 5 h · Teoria e PC':('Riparti da '+(titles[+resume.slice(1)]||'Sicurezza'))}</span></div>${cover()}</section>
  <div class="spread"><h2>Il mio percorso</h2><span class="meta" style="align-self:end;margin-bottom:16px" id="sessionCount"></span></div>
  <p class="meta">29 dicembre 2026 – 10 gennaio 2027 · Spunta una sessione quando hai finito l’esercizio. La barra in alto conta i quiz superati nei moduli da 0 a 7.</p>
  <div class="agenda">${sessions.map(([t,d,time,ids],i)=>`<div class="session ${ids.includes(next)?'next':''}"><button data-go="m${ids.find(n=>!passed(n))??ids[0]}"><span class="code">S${i+1}</span><span><strong>${t}</strong><small>${d}</small></span><span class="time">${time} min</span>${icon(locked('m'+ids[0])?'lock':'right')}</button>${check('sessione'+i,'','','Sessione '+(i+1)+' completata')}</div>`).join('')}</div>
@@ -687,18 +701,67 @@ const mistakes=[
  'Se modifichi tre parametri insieme non saprai quale ha inciso sul risultato. Confronta anche supporti e scarti inclusi nel totale.',
  'Un testo sospeso non si unisce alla base. Controlla in vista laterale la sovrapposizione e poi scorri gli strati in anteprima.'
 ];
-function safety(){return `<h2>Hai le condizioni per partire?</h2>
-<p>Una stampante a filamento fonde plastica, muove la testina e riscalda il piatto. Può emettere particelle ultrafini e vapori. Prima di usarla, consulta il manuale e la scheda di sicurezza della bobina. In un luogo di lavoro valgono le regole locali e l’addestramento previsto.</p>
-<h3>Tre motivi per rimandare</h3>${list([
- '<b>Ventilazione assente o incerta.</b> Verifica il ricambio d’aria e l’aspirazione prevista per il locale. Se un sistema richiesto è fermo, attendi il ripristino.',
- '<b>Postazione non pronta.</b> Cerca danni a cavi e connettori, oggetti sul piano, carta o materiali infiammabili vicino alla macchina. Segnala i guasti senza improvvisare riparazioni.',
- '<b>Tempo insufficiente.</b> Organizza il presidio fino al termine, compreso il raffreddamento. Se devi andare via, riprogramma la prova.'
-])}<h3>Mentre la macchina lavora</h3><p>Tieni mani, capelli, indumenti e utensili lontani dalle parti mobili e calde. Rispetta le protezioni previste dal costruttore. Un errore critico o un rumore insolito richiedono l’arresto in sicurezza secondo il manuale. Avvisa chi gestisce la macchina e aspetta la verifica prima di riavviare.</p>
-${emergency()}<p>Terminata la stampa, attendi l’arresto e il raffreddamento indicato dal produttore. Rimuovi il pezzo secondo le istruzioni del piatto.</p>
+function safety(){return `<h2>Perché si comincia dalla sicurezza</h2>
+<p>Una stampante a filamento è un piccolo impianto che lavora da solo per ore. Nella X2D l’ugello può arrivare a 300 °C, il piatto a 120 °C e la camera, riscaldata, a 65 °C. I motori spostano la testina a velocità elevate. La plastica che fonde libera particelle molto fini e vapori. Se la macchina è usata come prevede il costruttore, nessuno di questi aspetti è insolito. Spiegano però le due regole di fondo: seguire le istruzioni e non lasciare la stampa senza presidio.</p>
+<p>Questo modulo non sostituisce il manuale né la formazione prevista nel luogo di lavoro. Serve a riconoscere quando fermarti e a sapere che cosa controllare prima di avviare una stampa. Le regole del locale in cui si trova la macchina prevalgono su qualsiasi indicazione generale della guida.</p>
+
+<h2>I cinque rischi da conoscere</h2>
+<p>Conviene ragionare per categorie. Ognuna ha una causa precisa e un comportamento che la tiene sotto controllo.</p>
+${table(['Rischio','Da dove viene','Che cosa fai'],[
+ ['Calore','Ugello fino a 300 °C, piatto fino a 120 °C, camera fino a 65 °C. Le superfici restano calde anche dopo la fine.','Non toccare testina e piatto durante la stampa. Dopo, attendi il raffreddamento indicato dal manuale.'],
+ ['Parti in movimento','La testina scorre sul piano orizzontale. Il piatto scende di uno strato alla volta.','Sportello chiuso e mani fuori dalla camera mentre la macchina lavora. Capelli raccolti, niente sciarpe o cordini penzolanti.'],
+ ['Emissioni','La plastica fusa libera particelle ultrafini e composti organici volatili (COV).','Ventilazione del locale funzionante, filtri in ordine, permanenza ridotta accanto alla macchina mentre stampa.'],
+ ['Elettricità','Alimentazione di rete e resistenze di riscaldamento.','Cavo e spina integri, presa adatta. Niente prolunghe in cascata né riparazioni improvvisate.'],
+ ['Incendio','Raro, ma possibile per guasto, plastica accumulata sulla testina o materiali infiammabili vicini.','Presidio, area sgombra attorno alla macchina, conoscere uscita e procedura di emergenza.']
+])}
+<p>A questi si aggiunge un rischio minore ma frequente: il taglio. Capita quando si stacca un pezzo con la spatola o si rifiniscono i supporti con un cutter. Lavora sempre allontanando la lama dal corpo e tieni l’altra mano dietro al filo della lama, mai davanti.</p>
+
+<h3>Le emissioni, senza allarmismi</h3>
+<p>Quando la plastica fonde si formano particelle così piccole da essere chiamate <b>ultrafini</b>: misurano meno di 0,1 micrometri, cioè meno di un decimillesimo di millimetro. Insieme a queste si liberano composti organici volatili. Il NIOSH, l’istituto statunitense per la sicurezza sul lavoro, ha misurato le emissioni di diverse stampanti a filamento. La quantità varia molto con il materiale, la temperatura e il prodotto. In generale i materiali stampati a temperature più alte, come ABS e ASA, emettono più del PLA.</p>
+<p>La X2D ha una filtrazione a tre stadi. Il prefiltro G3 trattiene la polvere più grossa, il filtro HEPA H12 il particolato fine e lo strato di carboni attivi i COV e gli odori. Il carbone si satura con l’uso. Il costruttore ne indica la sostituzione circa ogni 1.440 ore di stampa, prima se è molto contaminato. Un filtro saturo lascia ancora passare l’aria, ma trattiene meno. Per questo la filtrazione della macchina si affianca alla ventilazione del locale e non la sostituisce.</p>
+${esempio('quando si cambia il filtro a carboni',`<p>Supponi che la stampante lavori in media 2 ore al giorno, 5 giorni alla settimana, per 48 settimane l’anno.</p>
+${list(['Ore all’anno: 2 × 5 × 48 = 480 ore.','Durata del filtro: 1.440 ÷ 480 = 3 anni circa.','Se l’uso sale a 6 ore al giorno: 6 × 5 × 48 = 1.440 ore all’anno, quindi un filtro all’anno.'])}
+<p>La stessa macchina può richiedere il ricambio ogni anno o ogni tre anni. Il contatore delle ore o un registro delle stampe permette di saperlo invece di indovinarlo.</p>`)}
+<p>L’odore non è un buon indicatore. Alcune sostanze si sentono anche in concentrazioni minime, altre non hanno odore. Un odore forte o insolito, soprattutto di bruciato, va comunque preso sul serio: interrompi la prova e verifica che cosa sta succedendo.</p>
+
+<h3>La scheda di sicurezza della bobina</h3>
+<p>Molti produttori di filamento pubblicano la <b>scheda di dati di sicurezza</b> (SDS) del materiale. Nell’Unione europea è organizzata in 16 sezioni sempre nello stesso ordine. Non serve leggerla tutta. Per chi stampa contano soprattutto quattro sezioni.</p>
+${table(['Sezione','Che cosa cerchi'],[
+ ['2 · Identificazione dei pericoli','Se il materiale è classificato pericoloso e con quali indicazioni.'],
+ ['7 · Manipolazione e immagazzinamento','Come conservare la bobina: temperatura, umidità, contenitore.'],
+ ['8 · Controllo dell’esposizione','Ventilazione consigliata ed eventuali dispositivi di protezione.'],
+ ['10 · Stabilità e reattività','Da quale temperatura il materiale si decompone e che cosa può liberare.']
+])}
+${esempio('leggere la sezione 10',`<p>La scheda di un PLA indica che la decomposizione comincia sopra una certa temperatura. Il profilo di stampa lavora a 220 °C, dentro l’intervallo previsto dal produttore della bobina. Fin qui nessun problema.</p>
+<p>Se però la stampa si blocca e la plastica resta ferma a lungo nell’ugello caldo, il materiale si surriscalda e si degrada. È uno dei motivi per cui un intasamento, un rumore anomalo o un messaggio di errore vanno segnalati e non ignorati.</p>`)}
+
+<h2>La sequenza di una stampa sicura</h2>
+<p>La modalità stampante della guida ripete questi controlli in forma di lista da spuntare. Qui trovi il perché di ciascuno.</p>
+<h3>Prima di avviare</h3>
+${list([
+ '<b>Postazione.</b> Il piano è stabile e libero. Accanto alla macchina non ci sono carta, imballaggi o bombolette. I cavi non sono schiacciati o danneggiati.',
+ '<b>Aria.</b> La ventilazione prevista per il locale funziona e i filtri sono stati controllati. Se manca un controllo richiesto, rimandi.',
+ '<b>Materiale.</b> Conosci la bobina, sai dove trovare la sua scheda e il profilo selezionato corrisponde. Una temperatura pensata per un altro materiale può surriscaldare quello caricato.',
+ '<b>Tempo.</b> Puoi restare fino alla fine, al raffreddamento e allo spegnimento. È il controllo che si salta più spesso.'
+])}
+<h3>Durante la stampa</h3>
+<p>Il momento più delicato è il <b>primo strato</b>. Se la base non aderisce, il pezzo può staccarsi, essere trascinato dalla testina e accumulare plastica attorno all’ugello. Osserva i primi minuti con attenzione, poi controlla il lavoro a intervalli regolari senza aprire lo sportello. Un rumore insolito, un pezzo che si muove o un messaggio di errore richiedono l’arresto dal comando previsto dal manuale. Poi avvisa chi gestisce la macchina.</p>
+<h3>A lavoro concluso</h3>
+<p>Il 100% sullo schermo non significa che puoi toccare il pezzo. Attendi che la testina sia ferma e che il piatto si sia raffreddato. Sulle stampanti Bambu Lab il piatto è di solito una lamina flessibile appoggiata su una base magnetica: si estrae e, flettendola leggermente, il pezzo si stacca senza attrezzi. Segui le istruzioni della superficie montata. Se serve la spatola, spingi lontano dal corpo. Infine riordina la postazione e annota l’esito e le eventuali anomalie.</p>
+${emergency()}
+
+<h2>Quattro casi da ragionare</h2>
+<p>Leggi la situazione e prova a decidere da solo prima di aprire la risposta.</p>
+${caso(1,'L’anteprima indica 3 ore e 40 minuti. Sono le 15:00 e devi uscire alle 18:00.',`<p>La stampa finirebbe alle 18:40, oltre il tuo orario, e il raffreddamento va ancora aggiunto. Non la avvii. Puoi accorciarla con un profilo più rapido o dividendo i pezzi su due piatti. Altrimenti la sposti al mattino. Rifai il conto con la nuova stima prima di avviare.</p>`)}
+${caso(2,'Dopo 20 minuti di stampa con il PETG senti un odore pungente che con il PLA non avevi mai notato.',`<p>Non aprire lo sportello per guardare meglio. Controlla che la ventilazione del locale funzioni e che il profilo selezionato sia quello del PETG caricato. Un odore diverso da un materiale all’altro può essere normale, ma non va dato per scontato. Se l’odore è di bruciato o vedi fumo, ferma la stampa e segui la procedura di emergenza. In ogni caso annota l’episodio e segnalalo.</p>`)}
+${caso(3,'Il pezzo si è staccato dal piatto e la testina lo trascina avanti e indietro.',`<p>Fermi la stampa dal comando, senza infilare le mani nella camera finché la testina si muove. Dopo l’arresto e il raffreddamento togli il pezzo. Se attorno all’ugello si è formato un grumo di plastica, non provare a staccarlo a caldo o con attrezzi improvvisati. Segnalalo a chi gestisce la macchina. Prima di riprovare cerca la causa: piatto, orientamento, profilo.</p>`)}
+${caso(4,'Un collega ti propone di avviare una stampa lunga a fine giornata: «Tanto c’è la telecamera e la controlliamo dal telefono».',`<p>La telecamera permette di vedere, non di intervenire. In caso di problema nessuno è presente per fermare la macchina in sicurezza o dare l’allarme. Inoltre l’uso della telecamera in un ambiente di lavoro ha regole proprie. La stampa si avvia solo se è presidiata fino alla fine, secondo le regole del luogo.</p>`)}
+
 <h2>In pratica</h2><p>Immagina che il lavoro duri due ore e che tu debba uscire fra un’ora. Scegli come comportarti.</p>
 <div class="line">${act('case-no','Avvio e controllo dal telefono')}${act('case-yes','Rimando la stampa')}</div><div id="case" aria-live="polite"></div>
+${todo('sicurezza',['So dove si trovano l’uscita e il comando per fermare la stampa.','So quali sezioni della scheda di sicurezza leggere prima di usare una bobina nuova.','So perché il filtro della macchina non sostituisce la ventilazione del locale.'])}
 ${box('Prima di continuare','Per aprire gli altri moduli servono almeno quattro risposte corrette su cinque. Il quiz è un esercizio teorico e non autorizza a usare la macchina.','tip')}
-<p class="small">Riferimenti · ${link('https://www.cdc.gov/niosh/docs/2024-103/','NIOSH, sicurezza nella stampa 3D')} · ${link('https://www.vigilfuoco.it/emergenza-112','Vigili del Fuoco, numero di emergenza')} · ${link('https://www.vigilfuoco.it/servizi-ai-cittadini/sicurezza-nel-quotidiano/allarme-fuoco','Allarme fuoco')}</p>`}
+<p class="small">Riferimenti · ${link('https://www.cdc.gov/niosh/docs/2024-103/','NIOSH, sicurezza nella stampa 3D')} · ${link(official,'Bambu Lab, specifiche e filtrazione X2D')} · ${link('https://www.vigilfuoco.it/emergenza-112','Vigili del Fuoco, numero di emergenza')} · ${link('https://www.vigilfuoco.it/servizi-ai-cittadini/sicurezza-nel-quotidiano/allarme-fuoco','Allarme fuoco')}</p>`}
 function fdm(){return `<p>Nella stampa FDM, o modellazione a deposizione fusa, l’estrusore spinge un filo di plastica in una zona calda. Il materiale ammorbidito esce dall’ugello e forma sul piatto una traccia sottile. Traccia dopo traccia si completa uno strato.</p>
 <h2>Dal modello agli strati</h2><p>Pensa alle curve di livello su una carta. Se tagli un oggetto a quote regolari, per ogni quota ottieni il contorno di una sezione. Il programma di preparazione, chiamato <b>slicer</b>, calcola i percorsi per disegnare i contorni e riempire l’interno. Le istruzioni per la macchina si chiamano G-code.</p>
 <h2 id="esperimento">Segui la deposizione</h2>
