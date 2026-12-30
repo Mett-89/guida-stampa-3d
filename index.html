@@ -1284,6 +1284,13 @@ ${table(['Componente','Che cosa fa','Che cosa controlli tu'],[
  ['Schermo','Mostra stato, materiale caricato, avvisi e comandi.','Messaggi di errore e conferme prima dell’avvio.'],
  ['Filtri','Prefiltro G3, HEPA H12 e carboni attivi per particolato e COV.','Lo stato e le ore di utilizzo, come visto nel modulo 0.']
 ])}
+${figura('0 0 560 416','Schema numerato della stampante: camera con sportello, piatto, testina con ugello principale a sinistra e ausiliario a destra, AMS con quattro bobine collegato alla testina da un tubo, filtri nella parte alta.',`
+<g transform="translate(60 0)">${macchina()}</g>
+<rect x="8" y="132" width="112" height="78" rx="8" fill="#e3ede8" stroke="#1b5549" stroke-width="2.5"/>${[22,48,74,100].map((x,k)=>`<circle cx="${x+6}" cy="171" r="11" fill="${['#f2f2ee','#262b2a','#2f8a7c','#db6735'][k]}" stroke="#1b5549" stroke-width="1.5"/><circle cx="${x+6}" cy="171" r="3" fill="#cfdbd6"/>`).join('')}
+<path d="M64 132C64 60 200 16 320 30V66" stroke="#7a8f87" stroke-width="3" fill="none"/>
+<g stroke="#305d51" stroke-width="1.3"><path d="M252 140L305 124M378 140L335 124M395 92L352 84M405 184L400 160M64 118V132"/></g>
+${[[225,250,1],[405,190,2],[400,92,3],[246,144,4],[388,146,5],[64,108,6],[320,36,7]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="12" fill="#08665c"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Segoe UI,Arial" font-size="14" font-weight="700" fill="#fff">${n}</text>`).join('')}
+<g ${FT} font-size="14">${['Camera e sportello','Piatto rimovibile','Testina','Ugello principale (sinistro)','Ugello ausiliario (destro)','AMS 2 Pro o bobina esterna','Filtri G3, HEPA e carboni'].map((t,k)=>{const c=k<4?0:1,r=c?k-4:k;return `<circle cx="${18+c*290}" cy="${324+r*24}" r="9" fill="#08665c"/><text x="${18+c*290}" y="${329+r*24}" text-anchor="middle" font-size="12" fill="#fff">${k+1}</text><text x="${34+c*290}" y="${329+r*24}">${t}</text>`}).join('')}</g>`,'Schema funzionale, non riproduce l’aspetto della X2D. La posizione reale di schermo, AMS e bobina esterna va verificata sulla macchina.')}
 <p>Le specifiche ufficiali indicano anche un ugello fino a 300 °C e un piatto fino a 120 °C. La connessione è solo Wi-Fi: la porta Ethernet non c’è.</p>
 
 <h2>Due ugelli, due ruoli</h2>
@@ -1310,17 +1317,41 @@ ${list([
  'Con entrambi gli ugelli il limite in larghezza scende a 235,5 mm. 240 mm non ci stanno.',
  'Ruotata di 90°, la vaschetta occupa 180 mm in X e 240 mm in Y: 180 ≤ 235,5 e 240 ≤ 256. Ora ci sta anche con due ugelli.'
 ])}
+${figura('0 0 560 318','Il piatto visto dall’alto, due volte. A sinistra la vaschetta 240 per 180 mm con il lato lungo in X sporge dalla zona comune ai due ugelli; a destra, ruotata di 90 gradi, ci sta.',`
+${[[24,204,153,false],[318,153,204,true]].map(([x0,w,h,ok])=>{const y0=44,P=217.6,zx=x0+8.7,zw=200.2,vx=x0+(P-w)/2,vy=y0+(P-h)/2;return `<rect x="${x0}" y="${y0}" width="${P}" height="${P}" rx="6" fill="#f7faf8" stroke="#1b5549" stroke-width="2.5"/><rect x="${zx}" y="${y0}" width="${zw}" height="${P}" fill="#dceee7" stroke="#08665c" stroke-width="1.6" stroke-dasharray="6 4"/><rect x="${vx}" y="${vy}" width="${w}" height="${h}" rx="4" fill="${ok?'#147669':'#db6735'}" opacity=".85"/>${ok?'':`<rect x="${vx-3}" y="${vy}" width="5" height="${h}" fill="#b63b1b"/><rect x="${vx+w-2}" y="${vy}" width="5" height="${h}" fill="#b63b1b"/>`}<text x="${x0+P/2}" y="${vy+h/2+5}" text-anchor="middle" font-family="Segoe UI,Arial" font-size="15" font-weight="700" fill="#fff">${ok?'180 × 240':'240 × 180'}</text>`}).join('')}
+<g ${FT} font-size="14"><text x="24" y="22">Lato lungo in X</text><text x="24" y="38" font-weight="400" fill="#b63b1b">240 &gt; 235,5 mm: non ci sta</text><text x="318" y="22">Ruotata di 90°</text><text x="318" y="38" font-weight="400" fill="#08665c">180 ≤ 235,5 mm: ci sta</text></g>
+${freccia(24,290,120,290)}<g font-family="Segoe UI,Arial" font-size="13" fill="#38564f"><text x="126" y="295">X, larghezza vista di fronte</text><text x="318" y="295">tratteggio: zona raggiunta dai due ugelli</text></g>`,'Piatto 256 × 256 mm, zona comune 235,5 mm in X, in scala. La zona comune è centrata solo per semplicità: la sua posizione reale si vede in Bambu Studio.')}
 <p>Prima di cambiare il modello prova a ruotarlo, poi verifica in anteprima che il pezzo resti dentro l’area di stampa.</p>`)}
 ${schemaParti()}
 
 <h2>Il percorso del filo</h2>
 <p>Il filo parte dalla bobina, entra in un tubo guida e arriva all’estrusore, che lo afferra con due ruote dentate e lo spinge verso l’ugello caldo. La X2D può essere alimentata in due modi.</p>
+${figura('0 0 560 214','Percorso del filo: dalla bobina, attraverso il tubo guida, all’estrusore con due ruote dentate, poi nella zona calda e fuori dall’ugello come traccia sul piatto.',`
+<circle cx="66" cy="96" r="50" fill="#262b2a"/><circle cx="66" cy="96" r="38" fill="#3d4744"/><circle cx="66" cy="96" r="14" fill="#cfdbd6"/>
+<path d="M112 80C170 40 240 30 288 34" stroke="#b9cbc4" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M112 80C170 40 240 30 288 34" stroke="#262b2a" stroke-width="3" fill="none"/>
+<rect x="270" y="22" width="80" height="62" rx="8" fill="#e3ede8" stroke="#1b5549" stroke-width="2"/>
+<circle cx="296" cy="54" r="13" fill="none" stroke="#1c4d45" stroke-width="7" stroke-dasharray="3.5 3"/><circle cx="324" cy="54" r="13" fill="none" stroke="#1c4d45" stroke-width="7" stroke-dasharray="3.5 3"/>
+<path d="M310 34V150" stroke="#262b2a" stroke-width="3.5"/>
+<rect x="286" y="96" width="48" height="34" rx="4" fill="#c5431e"/><path d="M302 130h16v10l-8 9-8-9z" fill="#8a9b95"/>
+<rect x="250" y="152" width="70" height="10" rx="5" fill="#262b2a"/><path d="M160 172H372" stroke="#22574f" stroke-width="5"/>
+<g stroke="#305d51" stroke-width="1.3"><path d="M352 54H390M336 113H390M318 146L390 160M190 50L180 22"/></g>
+<g ${FT} font-size="14"><text x="20" y="176">Bobina</text><text x="130" y="18">Tubo guida</text><text x="396" y="50">Estrusore:</text><text x="396" y="67" font-weight="400">due ruote dentate</text><text x="396" y="109">Zona calda</text><text x="396" y="126" font-weight="400">fonde il filo</text><text x="396" y="164">Ugello e traccia</text><text x="396" y="181" font-weight="400">sul piatto</text></g>`,'Con l’estrusione diretta dell’ugello principale le ruote dentate stanno subito sopra la zona calda. Schema, non in scala.')}
 ${list([
  '<b>Bobina esterna.</b> Una sola bobina su un supporto, collegata a un ugello. È il percorso più semplice. Per il TPU generico è l’unico previsto.',
  '<b>AMS 2 Pro.</b> Un contenitore chiuso con più bobine. La macchina sceglie quella richiesta dal progetto e la porta all’ugello assegnato. Può anche asciugare le bobine: fino a 65 °C, temperatura che si raggiunge solo se l’ambiente supera i 25 °C. Per il PLA il costruttore indica 45–55 °C per 6–8 ore. Prima di asciugare materiali che richiedono temperature più alte, PLA e TPU vanno tolti dall’AMS.'
 ])}
 ${esempio('associare le bobine nello slicer',`<p>Il progetto C1 usa un solo PLA sul principale. Nell’AMS il PLA nero è nel vano 2.</p>
 ${list(['In Bambu Studio il filamento del progetto viene associato al vano 2.','L’anteprima mostra il PLA assegnato all’ugello principale.','Prima dell’invio la finestra di conferma riepiloga vano, materiale e ugello. Se uno dei tre non corrisponde, fermati e correggi.'])}
+${figura('0 0 560 230','Esempio di associazione: nell’AMS il PLA nero è nel vano 2; una freccia lo collega all’ugello principale; la finestra di conferma riepiloga vano 2, PLA e ugello principale.',`
+<rect x="8" y="34" width="232" height="128" rx="10" fill="#e3ede8" stroke="#1b5549" stroke-width="2.5"/>
+${[0,1,2,3].map(k=>`<rect x="${18+k*55}" y="48" width="48" height="88" rx="6" fill="#f7faf8" stroke="${k===1?'#c5431e':'#8fb5a8'}" stroke-width="${k===1?3.5:1.5}"/>${k<3?`<circle cx="${42+k*55}" cy="88" r="19" fill="${['#f2f2ee','#262b2a','#2f8a7c'][k]}" stroke="#1b5549" stroke-width="1.2"/><circle cx="${42+k*55}" cy="88" r="5" fill="#cfdbd6"/>`:''}<text x="${42+k*55}" y="128" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#173f39">${k+1}</text>`).join('')}
+<text x="124" y="24" text-anchor="middle" ${FT} font-size="14">AMS: PLA nero nel vano 2</text>
+<path d="M97 162C97 200 230 205 268 150" stroke="#c5431e" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>${freccia(262,160,272,146,'#c5431e')}
+<rect x="250" y="96" width="60" height="38" rx="6" fill="#1c4d45"/><path d="M260 134h14v10l-7 8-7-8z" fill="#c5431e"/><path d="M286 134h14v10l-7 8-7-8z" fill="#137368"/>
+<text x="280" y="72" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" fill="#38564f">ugello</text><text x="280" y="88" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" fill="#38564f">principale</text>
+<rect x="336" y="34" width="216" height="150" rx="10" fill="#fff" stroke="#1b5549" stroke-width="2"/><rect x="336" y="34" width="216" height="32" rx="10" fill="#1c4d45"/><rect x="336" y="56" width="216" height="10" fill="#1c4d45"/>
+<text x="350" y="56" font-family="Segoe UI,Arial" font-size="14" font-weight="700" fill="#fff">Conferma prima dell’invio</text>
+${['Vano · 2','Materiale · PLA','Ugello · principale'].map((t,k)=>`<path d="M352 ${92+k*32}l6 6 11-13" stroke="#08665c" stroke-width="3" fill="none"/><text x="378" y="${98+k*32}" ${FT} font-size="14">${t}</text>`).join('')}`,'Se uno dei tre dati non corrisponde a ciò che è caricato, fermati e correggi. Schema didattico, non riproduce lo schermo del programma.')}
 <p>Un errore di associazione non è grave se lo scopri prima dell’avvio. Dopo, sprechi materiale o stampi con il profilo sbagliato.</p>`)}
 
 <h2>In pratica</h2>${warning()}
@@ -1336,6 +1367,16 @@ ${table(['Modalità','Come funziona','Che cosa comporta'],[
  ['Cloud','Il file passa dai server del produttore. Funzionano l’app Bambu Handy, il controllo da remoto e la cronologia delle stampe.','Comodo, ma i modelli escono dalla rete locale. Non inviare modelli riservati.'],
  ['Solo LAN (LAN Only)','Si attiva dalle impostazioni di rete della stampante. Il PC parla con la macchina nella rete locale.','Si disattivano le funzioni cloud, l’app Bambu Handy e la cronologia delle stampe.']
 ])}
+${figura('0 0 560 250','Due strade per inviare il file. In alto, modalità cloud: il PC invia ai server del produttore, che raggiungono stampante e telefono. In basso, solo LAN: PC e stampante comunicano attraverso il router della rete locale.',`
+
+${[[40,40],[40,170]].map(([x,y])=>`<rect x="${x}" y="${y}" width="56" height="38" rx="4" fill="#e3ede8" stroke="#1c4d45" stroke-width="2.5"/><path d="M${x+28} ${y+38}v8M${x+14} ${y+48}h28" stroke="#1c4d45" stroke-width="2.5"/>`).join('')}
+${[[466,36],[466,166]].map(([x,y])=>`<rect x="${x}" y="${y}" width="48" height="48" rx="6" fill="#e3ede8" stroke="#1c4d45" stroke-width="2.5"/><rect x="${x+16}" y="${y+8}" width="16" height="9" rx="2" fill="#1c4d45"/><path d="M${x+21} ${y+17}h6l-3 5z" fill="#c5431e"/><rect x="${x+8}" y="${y+34}" width="32" height="5" fill="#22574f"/>`).join('')}
+<path d="M236 64a20 20 0 0 1 22-26 26 26 0 0 1 48 6 18 18 0 0 1 4 36h-70a16 16 0 0 1-4-16z" fill="#dbe7f2" stroke="#1c4d45" stroke-width="2.5"/>
+<rect x="262" y="94" width="20" height="34" rx="4" fill="#e3ede8" stroke="#1c4d45" stroke-width="2"/>
+<rect x="250" y="182" width="60" height="22" rx="4" fill="#e3ede8" stroke="#1c4d45" stroke-width="2.5"/><path d="M262 182l-6-14M298 182l6-14" stroke="#1c4d45" stroke-width="2.5"/>
+${freccia(100,60,228,60)}${freccia(314,60,460,60)}${freccia(272,84,272,92)}${freccia(100,192,246,192)}${freccia(314,192,460,192)}
+<rect x="20" y="152" width="520" height="78" rx="14" fill="none" stroke="#08665c" stroke-width="1.6" stroke-dasharray="6 4"/>
+<g ${FT} font-size="14"><text x="20" y="22">Cloud</text><text x="300" y="118" font-weight="400">app sul telefono</text><text x="250" y="22" font-weight="400">server del produttore</text><text x="20" y="146">Solo LAN</text><text x="236" y="224" font-weight="400">router · rete locale</text><text x="30" y="122" font-weight="400">PC con Bambu Studio</text><text x="438" y="122" font-weight="400">stampante</text></g>`,'Con il cloud i modelli escono dalla rete locale: non inviare modelli riservati. Con la modalità solo LAN si perdono app, controllo remoto e cronologia.')}
 <p>Quale modalità usare lo decide chi gestisce la macchina e la rete. Nessuna delle due sostituisce il presidio. L’app sul telefono permette di guardare, non di intervenire in sicurezza.</p>
 
 <h2>Manutenzione: che cosa tenere d’occhio</h2>
