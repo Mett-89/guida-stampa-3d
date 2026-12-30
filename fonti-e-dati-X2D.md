@@ -132,6 +132,8 @@ Tutti i video sono stati verificati il 28/12/2026 con l'endpoint oEmbed di YouTu
 
 Consultazione del 29/12/2026. Le quote sono esempi geometrici. Gli schemi mostrano i principi di funzionamento e non riproducono il G-code della stampante.
 
+- Modulo 0. Classificazione dei rischi, emissioni e lettura della scheda di sicurezza (16 sezioni, secondo il Regolamento REACH) da [NIOSH](https://www.cdc.gov/niosh/docs/2024-103/). Durata del filtro a carboni dalla manutenzione periodica X2D (sezione 3). Le ore annue di stampa sono esempi di calcolo.
+- Modulo 1, esempi svolti. Densità del PLA assunta pari a circa 1,24 g/cm³ (valore tipico, dedotto: varia con il prodotto). Larghezza della traccia di 0,42 mm, 2 pareti, 3 e 5 strati pieni e riempimento al 15% sono valori di esempio, da confrontare con il profilo reale. Le formule per sporgenze e gradini sono relazioni geometriche; la soglia dei 45° è una regola pratica.
 - Modulo 1. [Prusa, layer e perimetri](https://help.prusa3d.com/it/article/layer-e-perimetri_1748) e [riempimento](https://help.prusa3d.com/it/article/riempimento_42). L’ultimo strato ridotto è una convenzione del simulatore per raggiungere la quota di 4 mm.
 - Modulo 9. FreeCAD, [quote nello schizzo](https://www.freecad.org/news/tutorial-on-view-parameters/) e [operazioni di estrusione e tasca](https://www.freecad.org/news/tutorial-multiple-operations-from-a-single-sketch/). Il configuratore della vaschetta applica le dimensioni in millimetri e genera la geometria direttamente nella pagina.
 - Modulo 10. [Prusa, progettare per la stampa 3D](https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135). I giochi per lato e le tre misure proposte sono esempi da provare sul materiale e sul profilo scelti.

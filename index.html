@@ -193,7 +193,7 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 @media(max-width:580px){.laboratorio{padding:14px;margin-inline:-6px}.laboratorio .quote{grid-template-columns:1fr 1fr}.quote .field{justify-content:space-between}.labNav button{grid-template-columns:38px 1fr 21px}.selettori button{font-size:14px;padding:8px}}
 .esempio{border-left:4px solid var(--teal);background:#f3f8f5;border-radius:0 10px 10px 0;padding:16px 20px;margin:20px 0;font-size:16px}
 .esempio>strong{display:block;color:var(--teal);margin-bottom:6px;font-size:15px;letter-spacing:.02em}
-.esempio ol,.esempio ul{margin-top:8px}.esempio p+p{margin-top:8px}
+.esempio ol,.esempio ul{margin-top:8px}.esempio p+p,.esempio ol+p,.esempio table+p{margin-top:10px}
 .caso{border:1px solid var(--edge);border-radius:10px;padding:14px 18px 4px;margin:14px 0}
 .caso>p{margin-bottom:4px}.caso details{border:0}
 pre.codice{background:#173f39;color:#e9f6f0;border-radius:9px;padding:14px 16px;overflow-x:auto;font:15px/1.5 Consolas,'Courier New',monospace;margin:14px 0}
@@ -762,8 +762,21 @@ ${caso(4,'Un collega ti propone di avviare una stampa lunga a fine giornata: «T
 ${todo('sicurezza',['So dove si trovano l’uscita e il comando per fermare la stampa.','So quali sezioni della scheda di sicurezza leggere prima di usare una bobina nuova.','So perché il filtro della macchina non sostituisce la ventilazione del locale.'])}
 ${box('Prima di continuare','Per aprire gli altri moduli servono almeno quattro risposte corrette su cinque. Il quiz è un esercizio teorico e non autorizza a usare la macchina.','tip')}
 <p class="small">Riferimenti · ${link('https://www.cdc.gov/niosh/docs/2024-103/','NIOSH, sicurezza nella stampa 3D')} · ${link(official,'Bambu Lab, specifiche e filtrazione X2D')} · ${link('https://www.vigilfuoco.it/emergenza-112','Vigili del Fuoco, numero di emergenza')} · ${link('https://www.vigilfuoco.it/servizi-ai-cittadini/sicurezza-nel-quotidiano/allarme-fuoco','Allarme fuoco')}</p>`}
-function fdm(){return `<p>Nella stampa FDM, o modellazione a deposizione fusa, l’estrusore spinge un filo di plastica in una zona calda. Il materiale ammorbidito esce dall’ugello e forma sul piatto una traccia sottile. Traccia dopo traccia si completa uno strato.</p>
+function fdm(){return `<p>Nella stampa FDM, o modellazione a deposizione fusa, l’estrusore spinge un filo di plastica in una zona calda. Il materiale ammorbidito esce dall’ugello e forma sul piatto una traccia sottile. Traccia dopo traccia si completa uno strato. Poi il piatto scende di poco e si deposita lo strato successivo, appoggiato al precedente. Il pezzo cresce così dal basso verso l’alto, come una pila di fogli sagomati.</p>
+<p>Il principio è semplice. Quasi tutto ciò che conta per la riuscita dipende però da come il modello viene tradotto in percorsi. Questo modulo spiega quella traduzione con numeri ed esempi, perché è la parte che userai ogni volta in Bambu Studio.</p>
+
+<h2>Dall’idea al pezzo in cinque passaggi</h2>
+${list([
+ '<b>Modello 3D.</b> È la forma digitale dell’oggetto. Puoi disegnarla (Tinkercad, FreeCAD, Claude 3D Builds) o scaricarla (MakerWorld). I formati più comuni sono STL, 3MF e STEP. Il modello descrive solo la geometria e non sa nulla della stampante.',
+ '<b>Slicer.</b> Bambu Studio taglia il modello in strati orizzontali e calcola, strato per strato, dove deve passare l’ugello. Lo fa per una combinazione precisa di macchina, ugello, piatto e materiale.',
+ '<b>G-code.</b> È il risultato del calcolo: un file con decine di migliaia di righe che indicano movimenti, temperature e ventole. Vale solo per la combinazione per cui è stato calcolato.',
+ '<b>Stampante.</b> Riscalda ugello e piatto, esegue i controlli previsti e deposita il materiale strato dopo strato.',
+ '<b>Pezzo.</b> Dopo il raffreddamento si stacca dal piatto, si tolgono gli eventuali supporti e si prova l’oggetto.'
+])}
+<p>Gran parte degli insuccessi di chi comincia nasce fra il primo e il secondo passaggio: modello in scala sbagliata, orientamento poco adatto, profilo che non corrisponde alla bobina caricata. Saper leggere l’anteprima dello slicer conta più di qualsiasi regolazione sulla macchina.</p>
+
 <h2>Dal modello agli strati</h2><p>Pensa alle curve di livello su una carta. Se tagli un oggetto a quote regolari, per ogni quota ottieni il contorno di una sezione. Il programma di preparazione, chiamato <b>slicer</b>, calcola i percorsi per disegnare i contorni e riempire l’interno. Le istruzioni per la macchina si chiamano G-code.</p>
+<p>Due misure si confondono spesso. Il <b>diametro dell’ugello</b> è la larghezza del foro da cui esce la plastica: sulla X2D si parla di solito di 0,4 mm. L’<b>altezza dello strato</b> è lo spessore di ogni fetta e si sceglie nel profilo, per esempio 0,2 mm. La traccia esce schiacciata fra l’ugello e lo strato sotto, quindi è più larga che alta: con un ugello da 0,4 mm si usa spesso una larghezza di circa 0,42 mm. Come regola pratica l’altezza dello strato resta fra un quarto e tre quarti del diametro dell’ugello.</p>
 <h2 id="esperimento">Segui la deposizione</h2>
 <p>Immagina un rilievo alto 4 mm, con base quadrata e pareti inclinate. Avvia la simulazione o sposta il cursore. Guarda come si restringe il contorno a ogni nuova quota.</p>
 <figure class="artbox fdm-lab">
@@ -778,13 +791,90 @@ function fdm(){return `<p>Nella stampa FDM, o modellazione a deposizione fusa, l
  <figcaption id="esitoFilo"></figcaption>
 </figure>
 <p>Il punto scuro indica l’ugello. In arancione vedi il filo che sta depositando. In verde vedi gli strati già completati. Il modello semplifica i percorsi ed esclude gli spostamenti a vuoto. Nel programma reale le altezze disponibili dipendono dal profilo.</p>
+
+<h2>Com’è fatto dentro un pezzo</h2>
+<p>Un oggetto stampato non è quasi mai pieno. Per ogni strato lo slicer distingue tre zone.</p>
+${list([
+ '<b>Pareti o perimetri.</b> Sono i contorni esterni e interni della sezione, tracciati uno accanto all’altro. Danno l’aspetto alla superficie e gran parte della resistenza.',
+ '<b>Strati pieni superiori e inferiori.</b> Chiudono il pezzo sopra e sotto. Sono campiture compatte, senza vuoti.',
+ '<b>Riempimento</b> (infill). Occupa l’interno con un reticolo. La percentuale indica, in modo approssimato, quanto volume interno viene occupato dalla plastica.'
+])}
+<figure class="artbox">${svg('0 0 560 230','Sezione verticale schematica di un cubo stampato: due pareti per lato, cinque strati pieni in alto, tre in basso e un reticolo di riempimento al centro.',`
+<defs><clipPath id="interno"><rect x="80" y="70" width="260" height="116"/></clipPath></defs>
+<rect x="60" y="30" width="300" height="180" fill="#f7faf8" stroke="#1b5549" stroke-width="1.5"/>
+<g fill="#c34620">${[60,70,340,350].map(x=>`<rect x="${x}" y="30" width="10" height="180" opacity="${x===60||x===350?1:.75}"/>`).join('')}</g>
+<g fill="#147669">${[0,1,2,3,4].map(i=>`<rect x="80" y="${30+i*8}" width="260" height="7.2"/>`).join('')}${[0,1,2].map(i=>`<rect x="80" y="${186+i*8}" width="260" height="7.2"/>`).join('')}</g>
+<g clip-path="url(#interno)" stroke="#6aa595" stroke-width="2">${Array.from({length:14},(_,i)=>`<path d="M${40+i*26} 186L${156+i*26} 70M${40+i*26} 70L${156+i*26} 186"/>`).join('')}</g>
+<g stroke="#214d44" stroke-width="1.2" fill="none"><path d="M330 50H378M355 120H378M300 128H378M330 198H378"/></g>
+<g font-family="Segoe UI,Arial" font-size="15" font-weight="600" fill="#173f39"><text x="384" y="55">Strati superiori · 5</text><text x="384" y="117">Pareti · 2 per lato</text><text x="384" y="137">Riempimento · 15%</text><text x="384" y="203">Strati inferiori · 3</text></g>`)}
+<figcaption>Sezione schematica, non in scala. I numeri sono valori di esempio.</figcaption></figure>
+${esempio('un cubo di 20 mm',`<p>Profilo di esempio: strato 0,2 mm, traccia larga 0,42 mm, 2 pareti, 3 strati pieni sotto e 5 sopra, riempimento al 15%. Nel tuo profilo i valori possono essere diversi: in Bambu Studio li trovi nelle impostazioni di processo, nella scheda della resistenza (in inglese Strength).</p>
+${list([
+ '<b>Strati.</b> 20 ÷ 0,2 = 100 strati.',
+ '<b>Spessore delle pareti.</b> 2 × 0,42 ≈ 0,84 mm per lato.',
+ '<b>Fondo e cielo.</b> 3 × 0,2 = 0,6 mm sotto, 5 × 0,2 = 1,0 mm sopra. Restano 92 strati con il riempimento.',
+ '<b>Area interna di uno strato.</b> (20 − 2 × 0,84)² ≈ 18,3 × 18,3 ≈ 336 mm².',
+ '<b>Volume di plastica.</b> Pareti circa 1,29 cm³, strati pieni circa 0,54 cm³, riempimento circa 0,93 cm³. Totale circa 2,75 cm³.',
+ '<b>Peso.</b> Con il PLA, che ha una densità di circa 1,24 g/cm³, si arriva a circa 3,4 g. Lo stesso cubo pieno, 8 cm³, peserebbe circa 9,9 g.'
+])}
+<p>Il pezzo usa circa un terzo della plastica di un cubo pieno. Lo slicer darà un valore un po’ diverso, perché tiene conto delle sovrapposizioni fra le tracce, del primo strato e degli spostamenti. Il conto serve a capire perché pareti e riempimento cambiano peso e durata.</p>`)}
+
+<h2>Quanto filo serve</h2>
+<p>Il filo entra nell’estrusore con un diametro di 1,75 mm ed esce come una traccia sottile. Il volume però si conserva: ciò che entra deve uscire.</p>
+${esempio('da 1,75 mm a 0,42 mm',`${list([
+ '<b>Sezione del filo.</b> π × 0,875² ≈ 2,41 mm².',
+ '<b>Sezione della traccia.</b> Semplificata come un rettangolo: 0,42 × 0,2 = 0,084 mm².',
+ '<b>Rapporto.</b> 2,41 ÷ 0,084 ≈ 29. Un millimetro di filo diventa circa 29 mm di traccia.',
+ '<b>Peso di un metro di filo PLA.</b> 1 m di filo è un cilindro di 2,41 cm³. Con 1,24 g/cm³ pesa circa 3 g.',
+ '<b>Una bobina da 1 kg</b> contiene quindi circa 330 m di filo. Una stampa da 120 g ne consuma circa 40 m.'
+])}<p>Lo slicer fa questi calcoli al posto tuo. Saperli fare serve per un controllo veloce: se sulla bobina restano pochi metri, conviene cambiarla prima di una stampa lunga invece di fermarsi a metà.</p>`)}
+
+<h2>Sporgenze, ponti e la regola dei 45°</h2>
+<p>Ogni traccia deve appoggiarsi almeno in parte a quella dello strato sotto. In una parete verticale l’appoggio è completo. In una parete inclinata ogni strato si sposta un poco verso l’esterno. Oltre un certo angolo la traccia resta quasi tutta nel vuoto, si piega e la superficie inferiore diventa irregolare. Lì servono i <b>supporti</b>, strutture provvisorie da togliere dopo la stampa.</p>
+${esempio('quanto resta in appoggio',`<p>Strato 0,2 mm, traccia larga 0,42 mm. Lo spostamento laterale di ogni strato vale altezza × tangente dell’angolo misurato dalla verticale.</p>
+${table(['Inclinazione dalla verticale','Spostamento per strato','Traccia in appoggio'],[
+ ['30°','0,2 × tan 30° ≈ 0,12 mm','0,42 − 0,12 = 0,30 mm, circa tre quarti'],
+ ['45°','0,2 × tan 45° = 0,20 mm','0,42 − 0,20 = 0,22 mm, circa metà'],
+ ['60°','0,2 × tan 60° ≈ 0,35 mm','0,42 − 0,35 = 0,07 mm, circa un sesto']
+])}
+<p>Da qui la regola pratica: fino a circa 45° dalla verticale si stampa di solito senza supporti, oltre conviene valutarli. Materiale, raffreddamento e velocità spostano il limite in un senso o nell’altro.</p>`)}
+<p>Un caso a parte è il <b>ponte</b>: un tratto orizzontale teso fra due appoggi, come l’architrave di una porta. La plastica viene stesa come una corda e, se la distanza è breve, regge senza supporti. Il fermacavo a U dei prossimi moduli si stampa con l’apertura verso l’alto proprio per evitare un ponte sopra il canale.</p>
+
+<h2>I gradini sulle superfici inclinate</h2>
+<p>Una superficie inclinata viene approssimata da una scala. L’altezza di ogni gradino è quella dello strato. La larghezza dipende dall’inclinazione.</p>
+${esempio('larghezza dei gradini',`<p>Larghezza del gradino = altezza dello strato ÷ tangente dell’angolo misurato dal piano orizzontale.</p>
+${list(['Superficie inclinata di 20°, strato 0,2 mm: 0,2 ÷ tan 20° ≈ 0,55 mm.','Stessa superficie, strato 0,1 mm: circa 0,27 mm. Gradini dimezzati, ma il doppio degli strati.','Superficie quasi piana, inclinata di 5°: 0,2 ÷ tan 5° ≈ 2,3 mm.'])}
+<p>È il motivo per cui la cima di una cupola bassa mostra anelli larghi e ben visibili, mentre le pareti quasi verticali sembrano lisce.</p>`)}
+
+<h2>Un pezzo stampato non è uguale in tutte le direzioni</h2>
+<p>Lungo una traccia la plastica è continua. Fra uno strato e l’altro, invece, l’unione si forma solo per contatto fra materiale caldo e materiale appena depositato. Per questo un pezzo FDM resiste meno quando lo sforzo tende a separare gli strati. Prendi un gancio a forma di L. Se lo stampi in piedi, il carico apre gli strati nel punto della curva e il gancio tende a rompersi lì. Se lo stampi sdraiato, le tracce seguono la forma della L e lavorano per il lungo. Quando un pezzo deve sopportare uno sforzo, l’orientamento sul piatto è una scelta di progetto, non solo di comodità.</p>
+
+<h2>Che cosa c’è dentro un G-code</h2>
+<p>Non dovrai mai scrivere un G-code a mano, ma vederne due righe aiuta a capire che cosa produce lo slicer.</p>
+<pre class="codice">G1 X119.3 Y85.2 F12000
+G1 X120.5 Y85.2 E0.042</pre>
+${list([
+ '<b>G1</b> indica un movimento in linea retta.',
+ '<b>X</b> e <b>Y</b> sono le coordinate del punto di arrivo, in millimetri. La seconda riga sposta l’ugello di 1,2 mm lungo X.',
+ '<b>E</b> è la lunghezza di filo da spingere durante il tratto. Nella prima riga manca: è uno spostamento senza deposito. Con l’estrusione in modalità relativa, 0,042 mm di filo formano circa 1,2 mm di traccia, coerenti con il rapporto di 29 calcolato sopra.',
+ '<b>F</b> è la velocità in millimetri al minuto. 12.000 mm/min corrispondono a 200 mm/s.'
+])}
+<p>Altri comandi frequenti regolano la temperatura dell’ugello e del piatto o la ventola. Un G-code contiene coordinate, temperature e movimenti pensati per una macchina specifica. Per questo non si usa un G-code preparato per un’altra stampante: si riparte dal modello e si rifà lo slicing.</p>
+
+<h2>Perché la durata non è una semplice divisione</h2>
+<p>Se una stampa richiede 50 m di tracce e la testina viaggiasse sempre a 200 mm/s, basterebbero 50.000 ÷ 200 = 250 secondi, poco più di 4 minuti. L’anteprima mostrerà un tempo molto più lungo. La testina accelera e frena a ogni angolo e sui tratti brevi non raggiunge la velocità massima. Il primo strato e le pareti esterne vanno più piano per qualità e aderenza. Gli strati molto piccoli vengono rallentati per dare alla plastica il tempo di raffreddarsi prima del successivo. Si aggiungono spostamenti a vuoto, riscaldamento e controlli iniziali. Per stimare la durata, quindi, fidati dell’anteprima e non del conto a mano.</p>
+
 <h2>In pratica</h2>
 <fieldset id="previsione"><legend>Da 0,2 a 0,1 mm. Come cambia il numero di strati sullo stesso rilievo?</legend>
 <div class="line">${['Si dimezza','Rimane uguale','Raddoppia'].map((t,i)=>act('prevedi-'+i,t)).join('')}</div>
 <div id="spiegaFilo" aria-live="polite"></div></fieldset>
 <p>Passa da 0,2 a 0,1 mm e confronta i gradini in sezione. Il tempo effettivo dipende anche da velocità, percorsi e spostamenti.</p>
-${todo('fdm',['Individuo nel disegno la prima traccia a contatto con il piatto.','So spiegare perché una superficie inclinata mostra piccoli gradini.'])}
-${source('https://help.prusa3d.com/it/article/layer-e-perimetri_1748','Prusa · come incidono altezza dello strato e perimetri')}`}
+${caso(1,'Un amico ti manda un file G-code «già pronto» per la sua stampante, di un’altra marca.',`<p>Non lo usi. Il G-code contiene coordinate, temperature e movimenti per quella macchina. Chiedi il modello in STL, 3MF o STEP e prepara tu il file in Bambu Studio con il profilo della X2D.</p>`)}
+${caso(2,'Devi stampare una mensolina a L che reggerà un piccolo peso. La puoi appoggiare sul piatto in piedi o sdraiata.',`<p>Sdraiata, in modo che le tracce seguano la forma della L. In piedi il carico tenderebbe a separare gli strati proprio nell’angolo. Controlla comunque in anteprima se servono supporti.</p>`)}
+${caso(3,'Sulla bobina restano circa 15 m di filo. L’anteprima indica 60 g di materiale.',`<p>60 g di PLA corrispondono a circa 20 m (60 ÷ 3). Non bastano: cambia la bobina prima di avviare, oppure scegli un pezzo più piccolo per finire quella in uso.</p>`)}
+${todo('fdm',['Individuo nel disegno la prima traccia a contatto con il piatto.','So spiegare perché una superficie inclinata mostra piccoli gradini.','So distinguere pareti, strati pieni e riempimento.','So perché oltre i 45° dalla verticale servono spesso i supporti.'])}
+${source('https://help.prusa3d.com/it/article/layer-e-perimetri_1748','Prusa · come incidono altezza dello strato e perimetri')}
+<p class="small">Altri riferimenti · ${link('https://help.prusa3d.com/it/article/riempimento_42','Prusa · riempimento')} · ${link('https://help.prusa3d.com/it/article/materiale-di-supporto_1698','Prusa · supporti')}</p>`}
 let frameFilo=0, datiFilo=null;
 function bloccaFilo(persisti=false){
  cancelAnimationFrame(frameFilo);frameFilo=0;
