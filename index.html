@@ -1034,20 +1034,88 @@ function aggiornaPosa(){
  $('sezionePosa').innerHTML=svg('0 0 450 203',t,`<path d="M66 171H384" stroke="#15453c" stroke-width="7"/><g transform="${tr}"><path d="M-83 0H83V-130H55V-26H-55V-130H-83Z" fill="#287767"/><path d="${p}" stroke="#c64b1f" stroke-width="6" fill="none"/></g>`);
  $('esitoPosa').innerHTML=`<b>${t}</b><p>${d}</p>`
 }
-function x2d(){return `<p>Nella X2D la testina porta due ugelli. Il principale riceve il filo da un estrusore vicino all’ugello. Per l’ausiliario il filo percorre un tubo più lungo. Puoi così riservare un materiale al modello e uno alle superfici di contatto dei supporti.</p>
+function x2d(){return `<p>La Bambu Lab X2D è uscita nell’aprile 2026 come seconda generazione della serie X. È una stampante chiusa: il volume di lavoro sta dentro una camera con sportello frontale, che si può riscaldare fino a 65 °C. La caratteristica che la distingue è la testina con due ugelli. Il principale riceve il filo da un estrusore montato vicino all’ugello. Per l’ausiliario il filo percorre un tubo più lungo. Puoi così riservare un materiale al modello e uno alle superfici di contatto dei supporti, oppure stampare in due colori.</p>
+<p>Questo modulo ti fa conoscere la macchina prima di vederla accesa. Alla fine sai dove passa il filo, quale ugello usare per ogni materiale, quanto spazio hai sul piatto e come arriva il file dal PC.</p>
+
+<h2>Le parti principali</h2>
+${table(['Componente','Che cosa fa','Che cosa controlli tu'],[
+ ['Camera e sportello','Racchiudono il volume di lavoro, trattengono il calore e convogliano l’aria verso i filtri.','Sportello chiuso durante la stampa, salvo diversa indicazione del profilo del materiale.'],
+ ['Piatto','Superficie su cui cresce il pezzo. È rimovibile e scende di uno strato alla volta.','Che il piatto montato corrisponda a quello scelto nello slicer e sia pulito.'],
+ ['Testina','Porta i due ugelli e si muove sul piano orizzontale per tracciare ogni strato.','Che sia libera da residui e che nulla ostacoli il suo percorso.'],
+ ['Ugello principale (sinistro)','Estrusione diretta: il motore che spinge il filo è vicino all’ugello.','È quello da usare per il primo fermacavo e per il TPU.'],
+ ['Ugello ausiliario (destro)','Riceve il filo da un percorso più lungo. Utile per supporti o secondo colore.','La compatibilità del materiale, che è più ristretta.'],
+ ['Alimentazione del filo','Bobina esterna oppure AMS 2 Pro, il sistema automatico che gestisce più bobine.','Che la bobina sia quella prevista e raggiunga l’ugello giusto.'],
+ ['Schermo','Mostra stato, materiale caricato, avvisi e comandi.','Messaggi di errore e conferme prima dell’avvio.'],
+ ['Filtri','Prefiltro G3, HEPA H12 e carboni attivi per particolato e COV.','Lo stato e le ore di utilizzo, come visto nel modulo 0.']
+])}
+<p>Le specifiche ufficiali indicano anche un ugello fino a 300 °C e un piatto fino a 120 °C. La connessione è solo Wi-Fi: la porta Ethernet non c’è.</p>
+
+<h2>Due ugelli, due ruoli</h2>
 <figure class="artbox">${svg('0 0 500 212','Vista frontale schematica. A sinistra l’ugello principale, a destra l’ausiliario, in basso il piatto.',`<g fill="none" stroke-width="5"><path d="M195 55Q195 15 105 15" stroke="#c5431e"/><path d="M305 55Q305 15 410 15" stroke="#137368"/></g><rect x="145" y="50" width="210" height="75" rx="8" fill="#1c4d45"/><circle cx="198" cy="88" r="24" fill="#729f90"/><circle cx="198" cy="88" r="10" fill="#153d37"/><path d="M280 71h50m-50 13h50m-50 13h50" stroke="#729f90" stroke-width="6"/><path d="M177 125h36v20l-18 17-18-17z" fill="#c5431e"/><path d="M287 125h36v20l-18 17-18-17z" fill="#137368"/><path d="M80 185h340" stroke="#22574f" stroke-width="9"/><g font-family="Segoe UI,Arial" font-size="20" font-weight="600" fill="#163a34"><text x="16" y="128">Principale</text><text x="368" y="128">Ausiliario</text></g><path d="M35 142h130m168 0h133" stroke="#305d51"/>`)}
 <figcaption>Testina vista di fronte. Scegli un ugello per leggerne i limiti.</figcaption>
 <div class="line" style="justify-content:center">${act('left','Sinistro')}${act('right','Destro')}</div><div id="nozzle" aria-live="polite"></div></figure>
-<p>Lo spazio raggiungibile da entrambi gli ugelli misura <b>235,5 × 256 × 256 mm</b>. Per un modello a due materiali controlla l’ingombro nell’anteprima. Con il TPU, il filamento flessibile, in questo percorso usa <b>solo il principale</b>. Per il PETG preferisci il principale, dato che le indicazioni sull’ausiliario variano fra le fonti.</p>
+<p>Con l’<b>estrusione diretta</b> il motore che spinge il filo si trova subito sopra l’ugello. Il tratto fra la spinta e la zona calda è breve, quindi il controllo è preciso anche con materiali morbidi, che in un tubo lungo tenderebbero a comprimersi come una molla. Per questo il TPU va sul principale. L’ausiliario riceve il filo attraverso un percorso più lungo. Funziona bene con il PLA, mentre per altri materiali le indicazioni sono più prudenti.</p>
+<p>Avere due ugelli cambia anche gli scarti. Con un ugello solo, a ogni cambio di materiale o di colore la macchina deve espellere il filo precedente. Se i due materiali sono assegnati a ugelli diversi, l’alternanza fra loro richiede meno spurgo. Gli scarti non spariscono, ma si riducono quando il progetto usa solo i due materiali assegnati.</p>
+
+<h3>Quale materiale su quale ugello</h3>
+${table(['Materiale','Principale (sinistro)','Ausiliario (destro)','AMS'],[
+ ['PLA','Sì','Sì, escluso il PLA Aero','Sì'],
+ ['PETG','Sì, scelta consigliata','Con cautela: le pagine ufficiali non concordano','Sì'],
+ ['TPU','Sì, l’unico usato in questa guida','No, per scelta prudenziale','Solo la variante «TPU for AMS». Il TPU generico va sulla bobina esterna'],
+ ['ABS, ASA, nylon','Supportati grazie alla camera riscaldata','Da verificare','Da verificare']
+])}
+<p>Per il TPU controlla anche la durezza e il diametro dell’ugello richiesto. La guida del costruttore indica, per esempio, che i gradi più morbidi richiedono ugelli più grandi di 0,4 mm.</p>
+
+<h2>Quanto spazio hai</h2>
+<p>Con il solo ugello principale il volume utile è di <b>256 × 256 × 260 mm</b>. Lo spazio raggiungibile da entrambi gli ugelli è più piccolo: <b>235,5 × 256 × 256 mm</b>. La differenza sta quasi tutta sull’asse X, la larghezza vista di fronte: i due ugelli sono affiancati e ciascuno non arriva fino al bordo opposto.</p>
+${esempio('una vaschetta larga 240 mm',`<p>Vuoi stampare una vaschetta di 240 × 180 × 50 mm con i supporti in un secondo materiale sull’ausiliario.</p>
+${list([
+ 'Con il solo principale: 240 ≤ 256, 180 ≤ 256 e 50 ≤ 260. Ci sta.',
+ 'Con entrambi gli ugelli il limite in larghezza scende a 235,5 mm. 240 mm non ci stanno.',
+ 'Ruotata di 90°, la vaschetta occupa 180 mm in X e 240 mm in Y: 180 ≤ 235,5 e 240 ≤ 256. Ora ci sta anche con due ugelli.'
+])}
+<p>Prima di cambiare il modello prova a ruotarlo, poi verifica in anteprima che il pezzo resti dentro l’area di stampa.</p>`)}
 ${schemaParti()}
+
+<h2>Il percorso del filo</h2>
+<p>Il filo parte dalla bobina, entra in un tubo guida e arriva all’estrusore, che lo afferra con due ruote dentate e lo spinge verso l’ugello caldo. La X2D può essere alimentata in due modi.</p>
+${list([
+ '<b>Bobina esterna.</b> Una sola bobina su un supporto, collegata a un ugello. È il percorso più semplice. Per il TPU generico è l’unico previsto.',
+ '<b>AMS 2 Pro.</b> Un contenitore chiuso con più bobine. La macchina sceglie quella richiesta dal progetto e la porta all’ugello assegnato. Può anche asciugare le bobine: fino a 65 °C, temperatura che si raggiunge solo se l’ambiente supera i 25 °C. Per il PLA il costruttore indica 45–55 °C per 6–8 ore. Prima di asciugare materiali che richiedono temperature più alte, PLA e TPU vanno tolti dall’AMS.'
+])}
+${esempio('associare le bobine nello slicer',`<p>Il progetto C1 usa un solo PLA sul principale. Nell’AMS il PLA nero è nel vano 2.</p>
+${list(['In Bambu Studio il filamento del progetto viene associato al vano 2.','L’anteprima mostra il PLA assegnato all’ugello principale.','Prima dell’invio la finestra di conferma riepiloga vano, materiale e ugello. Se uno dei tre non corrisponde, fermati e correggi.'])}
+<p>Un errore di associazione non è grave se lo scopri prima dell’avvio. Dopo, sprechi materiale o stampi con il profilo sbagliato.</p>`)}
+
 <h2>In pratica</h2>${warning()}
-<p>Segui il filo dalla bobina alla testina e individua il piatto, la camera e lo schermo. L’AMS è il sistema automatico di alimentazione delle bobine.</p>
+<p>Segui il filo dalla bobina alla testina e individua il piatto, la camera e lo schermo.</p>
 <div class="line">${select('ams','Come alimenti il filamento?',['Da verificare','Bobina esterna','AMS 2 Pro'])}</div><div id="feed"></div>
 <p>Prima di caricare leggi l’etichetta della bobina. Segna il tipo, la marca e il colore nella scheda di C1. Se non hai ancora visto la macchina, lascia la scelta su «Da verificare».</p>
 <p>Sullo schermo verifica il materiale caricato e l’assenza di allarmi. Per la calibrazione segui la procedura del manuale e i messaggi della macchina. Lascia libero il volume di movimento.</p>
 ${shot('Vista frontale della testina a riposo e percorso dalla bobina, senza persone o schermi leggibili.')}
-<h3>Come arriva il file</h3><p>Il PC prepara il lavoro in Bambu Studio. Scegli un canale autorizzato per inviarlo. La rete locale (LAN) e il servizio online del produttore (cloud) comportano flussi di dati diversi. Verifica nella configurazione quali funzioni restano disponibili in modalità solo LAN. Usa supporti fisici solo se previsti dal manuale. Non inviare modelli riservati al cloud. L’app Bambu Handy non sostituisce il presidio.</p>
-<p class="small">Bambu Lab · ${link(official,'Volumi di stampa')} · ${link(extrusion,'Estrusori')} · ${link(tpu,'Guida TPU')}</p>`}
+
+<h2>Come arriva il file alla macchina</h2>
+<p>Il PC prepara il lavoro in Bambu Studio e lo invia alla stampante in rete. Le strade sono due, con flussi di dati diversi.</p>
+${table(['Modalità','Come funziona','Che cosa comporta'],[
+ ['Cloud','Il file passa dai server del produttore. Funzionano l’app Bambu Handy, il controllo da remoto e la cronologia delle stampe.','Comodo, ma i modelli escono dalla rete locale. Non inviare modelli riservati.'],
+ ['Solo LAN (LAN Only)','Si attiva dalle impostazioni di rete della stampante. Il PC parla con la macchina nella rete locale.','Si disattivano le funzioni cloud, l’app Bambu Handy e la cronologia delle stampe.']
+])}
+<p>Quale modalità usare lo decide chi gestisce la macchina e la rete. Nessuna delle due sostituisce il presidio. L’app sul telefono permette di guardare, non di intervenire in sicurezza.</p>
+
+<h2>Manutenzione: che cosa tenere d’occhio</h2>
+<p>Non sarai tu a fare la manutenzione ordinaria, ma conoscerne il ritmo aiuta a capire quando segnalare.</p>
+${table(['Attività','Frequenza indicata dal costruttore'],[
+ ['Filtro a carboni attivi','Circa ogni 1.440 ore di stampa, prima se molto contaminato'],
+ ['Pulizia degli assi X e Y','Ogni mese con più di 5 ore di stampa al giorno, ogni 2 mesi con 1–5 ore al giorno'],
+ ['Lente della videocamera','Ogni 6 mesi, prima se si stampano materiali volatili']
+])}
+
+<h2>Tre casi da ragionare</h2>
+${caso(1,'Nella stessa giornata vuoi stampare un piedino in TPU generico e un fermacavo in PLA. La macchina ha l’AMS 2 Pro.',`<p>Il fermacavo può usare il PLA dall’AMS. Il TPU generico non passa dall’AMS: va caricato dalla bobina esterna sul principale. Pianifica le due stampe una dopo l’altra e controlla ogni volta l’associazione nello slicer.</p>`)}
+${caso(2,'Un modello largo 250 mm ha bisogno di supporti in un secondo materiale.',`<p>Con due ugelli la larghezza utile è 235,5 mm. Prova a ruotarlo di 90° se la profondità del pezzo lo consente. Altrimenti stampa modello e supporti con il solo principale e lo stesso materiale.</p>`)}
+${caso(3,'Un collega vuole seguire la stampa dal telefono, ma la stampante è in modalità solo LAN.',`<p>In solo LAN l’app Bambu Handy non funziona: è una conseguenza della scelta, non un guasto. Chi avvia la stampa resta presente fino alla fine, come previsto.</p>`)}
+${todo('x2d',['So indicare l’ugello principale e quello ausiliario.','So quale ugello usare per PLA, PETG e TPU.','So calcolare se un pezzo entra nella zona comune ai due ugelli.','So che cosa cambia fra cloud e solo LAN.'])}
+<p class="small">Bambu Lab · ${link(official,'Presentazione e volumi di stampa')} · ${link(extrusion,'Estrusori')} · ${link(tpu,'Guida TPU')} · ${link('https://wiki.bambulab.com/en/ams-2-pro/manual/drying-function','Essiccazione AMS 2 Pro')} · ${link('https://wiki.bambulab.com/en/x2d/maintenance/periodic-maintenance','Manutenzione periodica')}</p>`}
 function showNozzle(right){
  $('nozzle').innerHTML=right?'<b>Ausiliario · 235,5 × 256 × 256 mm</b><br>Ad esempio per i supporti. Per il TPU scegli il sinistro.':'<b>Principale · 256 × 256 × 260 mm</b><br>Estrusione diretta. Usa questo per il primo fermacavo.';
  ['left','right'].forEach((a,i)=>document.querySelector('[data-act="'+a+'"]').setAttribute('aria-pressed',String(!!i===right)))
