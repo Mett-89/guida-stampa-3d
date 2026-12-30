@@ -288,7 +288,7 @@ const laboratori=[
  ['Leggi 4,9, 5,0 e 5,1 mm sullo stesso cavo. Quale valore usi qui?','5,1 mm, dopo aver verificato la lettura','La media in ogni caso','4,9 mm','Per far passare il tratto più largo si parte dalla massima misura attendibile.'],
  ['Cavo di 5,1 mm e gioco di 0,3 mm per lato. Quanto è larga la gola?','5,7 mm','5,4 mm','4,5 mm','La gola comprende 0,3 mm a sinistra e 0,3 mm a destra.'],
  ['Il cavo misura 5 mm e la gola stampata 5,3 mm. Quale gioco totale rimane?','0,3 mm','0,15 mm','0,6 mm','Il gioco totale è la differenza fra le misure effettive.'],
- ['Quale parametro cambi per confrontare i tre provini?','Solo il gioco laterale','Il materiale per ciascuna prova','Il profilo e il diametro del cavo','Con un solo cambiamento è più semplice interpretare la prova.'],
+ ['Le tre gole escono tutte circa 0,15 mm più strette del disegno. Che cosa indica?','Uno scostamento sistematico di cui tenere conto nel progetto','Un errore di lettura casuale','Che il cavo si è ristretto','Si ripete con lo stesso materiale e profilo: si può compensare in partenza.'],
  ['Il provino entra forzando e segna la guaina. Come procedi?','Smetto di forzare e provo una gola più larga','Stringo il cavo con il calibro','Riduco ancora il gioco','Un fermacavo aperto deve guidare il filo senza danneggiare la guaina.']
  ]},
  {id:14,titolo:'Diagnosi dei difetti',sintesi:'Riconosci sei difetti da un disegno e prepara una prova di controllo.',tempo:'30 min',
@@ -311,6 +311,33 @@ function giochi(){
  return `<h2>Misura, tolleranza e gioco</h2>
  <p>Per un cavo da 5 mm disegni una gola larga 5,4 mm. Il <b>gioco totale</b> previsto è 0,4 mm. Se il cavo è centrato restano 0,2 mm per lato. La <b>tolleranza</b> indica invece di quanto può variare una quota rispetto al valore previsto.</p>
  <p>Se la gola finita misura 5,25 mm, lo scostamento dal disegno è −0,15 mm e il gioco totale effettivo è 0,25 mm. Il pezzo può ancora funzionare. Per capirlo serve una prova sul cavo reale.</p>
+ ${table(['Termine','Significato','Nell’esempio'],[
+  ['Quota nominale','La misura scritta nel disegno.','Gola 5,4 mm'],
+  ['Scostamento','Differenza fra misura reale e nominale.','5,25 − 5,4 = −0,15 mm'],
+  ['Tolleranza','Intervallo entro cui la quota è accettabile.','Per esempio da 5,2 a 5,6 mm'],
+  ['Gioco','Spazio libero fra due parti accoppiate, positivo.','5,25 − 5,0 = 0,25 mm totali'],
+  ['Interferenza','Il contrario del gioco: una parte è più grande della sede.','Cavo da 5,4 in gola da 5,25: entra solo forzando']
+ ])}
+
+ <h2>Perché i vuoti stampati escono più stretti</h2>
+ <p>Nella stampa FDM le gole, i fori e le fessure tendono a risultare un po’ più piccoli del disegno. Le cause sono note e si sommano.</p>
+ ${list([
+  '<b>La traccia si allarga.</b> La plastica esce schiacciata fra ugello e strato sotto e si espande un poco ai lati. Sul contorno di un vuoto, l’espansione va verso l’interno.',
+  '<b>Gli angoli interni si arrotondano.</b> L’ugello è tondo e non può tracciare uno spigolo interno vivo: negli angoli resta un piccolo raggio di materiale.',
+  '<b>Il primo strato si allarga.</b> Più schiacciato degli altri, sporge leggermente: una gola che comincia dal piatto è più stretta in basso.',
+  '<b>Il materiale si ritira raffreddando.</b> L’effetto cambia con il materiale e con la forma del pezzo.'
+ ])}
+ <p>Per questo non esiste un gioco valido sempre. Dipende da macchina, materiale, profilo e orientamento. Il metodo corretto è misurare, stampare provini e scegliere sul risultato.</p>
+
+ <h2>Usare il calibro</h2>
+ <p>Il calibro a corsoio ha tre parti di misura: i <b>becchi esterni</b>, per spessori e diametri, i <b>becchi interni</b>, piccoli e rivolti all’esterno, per fori e gole, e l’<b>asta di profondità</b> che esce dal fondo. Quelli digitali leggono di solito al centesimo di millimetro. Quelli a nonio, a seconda del modello, al ventesimo o al cinquantesimo.</p>
+ ${list([
+  'Pulisci i becchi e azzera lo strumento a becchi chiusi.',
+  'Appoggia i becchi perpendicolari al pezzo. Una misura storta legge un valore più grande.',
+  'Non stringere: su una guaina morbida o un pezzo di plastica la pressione cambia la misura.',
+  'Ripeti tre letture in punti diversi. Se una si discosta dalle altre, ripetila prima di usarla.'
+ ])}
+
  <h2>In pratica</h2>
  <p>Azzera il calibro con i becchi chiusi e puliti. Usa i becchi esterni, appoggiali perpendicolarmente al filo senza stringere la guaina. Misura il tratto da guidare in tre punti, ruotando il cavo. Ripeti le letture anomale.</p>
  <section class="laboratorio" aria-label="Confronto fra i tre provini">
@@ -323,12 +350,26 @@ function giochi(){
  <div class="line">${act('gioco-stl','Scarica il provino','main','save')}${act('gioco-usa','Usa in C1-bis','','arrow')}</div>
  <p class="small">Ogni STL contiene un solo provino lungo 12 mm, con fondo e pareti di 2 mm. In C1-bis verranno copiate solo le quote del cavo e del gioco. Controlla che il resto del progetto sia coerente.</p>
  </section>
+ <p>I provini sono corti apposta. Con la gola di 5,5 mm, la sezione del provino B è di circa 9,5 × 7,1 mm meno il canale: circa 39 mm². Su 12 mm di lunghezza fanno meno di mezzo centimetro cubo di plastica, meno di un grammo. Tre provini costano pochi centesimi e pochi minuti, molto meno di tre fermacavi interi da riprovare.</p>
+
  <h2>Quale funziona meglio?</h2>${warning()}
  <p>Dopo le verifiche di sicurezza, prova i tre campioni con la stessa bobina, lo stesso profilo e il canale rivolto verso l’alto. Tienili in ordine A, B, C. A pezzi freddi, misura la larghezza interna con i becchi piccoli del calibro. Se i becchi non entrano liberamente, registra soltanto l’esito funzionale.</p>
  <p>Annota il risultato di ogni campione. Scegli la gola più stretta che accoglie il cavo senza forzare, lasciando lo spazio richiesto dall’uso.</p>
+ ${esempio('leggere i tre provini',`<p>Cavo di riferimento 5,1 mm. Gole di progetto 5,3, 5,5 e 5,7 mm. Gole misurate 5,15, 5,33 e 5,52 mm.</p>
+ ${table(['Provino','Scostamento dal disegno','Gioco totale reale','Prova sul cavo'],[
+  ['A','5,15 − 5,3 = −0,15 mm','0,05 mm','Forza e segna'],
+  ['B','5,33 − 5,5 = −0,17 mm','0,23 mm','Scorre bene'],
+  ['C','5,52 − 5,7 = −0,18 mm','0,42 mm','Troppo largo']
+ ])}
+ <p>La scelta è B: la gola più stretta che lavora bene. C’è però un’informazione in più. Tutte e tre le gole escono circa 0,15–0,18 mm più strette del disegno: è uno <b>scostamento sistematico</b> di questa macchina con questo materiale e profilo. Nei progetti successivi, a parità di condizioni, puoi tenerne conto fin dall’inizio.</p>`)}
  ${['A','B','C'].map((t,i)=>`<h3>Provino ${t} <span class="meta" id="nom${i}"></span></h3><div class="split">${num('reale'+i,'Gola misurata (mm)','',0.1,40)}${select('prova'+i,'Prova sul cavo',['Da provare','Forza o segna','Scorre bene','Troppo largo'])}</div><div class="small" id="eff${i}"></div>`).join('')}
  <div id="sceltaGioco" aria-live="polite"></div>
  ${area('noteGiochi','Bobina, orientamento e cosa riprovare')}
+
+ <h2>Tre casi da ragionare</h2>
+ ${caso(1,'Tutti e tre i provini sono troppo stretti: nessuno accoglie il cavo senza forzare.',`<p>Sposta l’intera serie: aumenta il gioco centrale di un passo, per esempio da 0,2 a 0,3 mm, e ristampa tre nuovi provini senza cambiare profilo o bobina. Verifica anche le tre letture del cavo: una misura presa stringendo la guaina porta a gole troppo strette.</p>`)}
+ ${caso(2,'Il provino B va bene, ma lo hai stampato in PLA. Il fermacavo definitivo lo vuoi in PETG.',`<p>Il risultato vale per il materiale e il profilo della prova. Con il PETG lo scostamento può essere diverso. Ristampa almeno il provino scelto e uno vicino nel nuovo materiale prima del pezzo definitivo.</p>`)}
+ ${caso(3,'Per allargare la gola di 0,2 mm pensi di scalare il fermacavo del 104%.',`<p>Scalando cambiano anche pareti, fondo e lunghezza, e la gola cresce di 5,5 × 0,04 = 0,22 mm solo per coincidenza. Modifica la sola quota della gola nel modello su misura del modulo 5, con «Usa in C1-bis».</p>`)}
  ${source('https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135','Prusa · tolleranze, orientamento e prove di accoppiamento')}`
 }
 function datiGiochi(){
@@ -1685,7 +1726,7 @@ for(const lab of laboratori){
  const i=lab.id;
  lessons[i]=lab.corpo;goal[i]=lab.obiettivo;mistakes[i]=lab.errore;quiz[i]=lab.domande
 }
-const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:1,14:1};
+const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:2,14:1};
 // Quando le domande di un quiz cambiano, le risposte salvate non valgono più. Si conserva il miglior risultato.
 const versioneQuiz=i=>VERSIONI_QUIZ[i]||1;
 function migraQuiz(s){
