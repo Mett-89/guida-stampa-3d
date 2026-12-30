@@ -1518,6 +1518,12 @@ ${table(['Fase','Che cosa vedi','Che cosa fai tu'],[
  ['Fine','La testina si allontana, i riscaldatori si spengono, le ventole possono continuare.','Attendi il raffreddamento indicato prima di toccare.']
 ])}
 <p>La durata indicata dall’anteprima non comprende la preparazione iniziale né il raffreddamento. Per un pezzo da 25 minuti metti in conto almeno un’ora di presenza alla prima prova.</p>
+${figura('0 0 560 196','Barra delle fasi di una stampa: preparazione, primo strato, crescita, fine e raffreddamento. La durata dell’anteprima copre solo primo strato e crescita; la presenza richiesta copre tutte le fasi.',`
+<rect x="20" y="76" width="130" height="34" rx="6" fill="#cfe0d8"/><rect x="150" y="76" width="60" height="34" fill="#db6735"/><rect x="210" y="76" width="200" height="34" fill="#147669"/><rect x="410" y="76" width="130" height="34" rx="6" fill="#dbe7f2"/>
+<g font-family="Segoe UI,Arial" font-size="13" font-weight="700" text-anchor="middle"><text x="85" y="98" fill="#173f39">Preparazione</text><text x="180" y="98" fill="#fff">1° strato</text><text x="310" y="98" fill="#fff">Crescita</text><text x="475" y="98" fill="#173f39">Fine</text></g>
+<g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f" text-anchor="middle"><text x="85" y="128">riscaldamento</text><text x="85" y="143">e controlli</text><text x="180" y="128">osserva</text><text x="310" y="128">controlla senza aprire</text><text x="475" y="128">raffreddamento</text><text x="475" y="143">prima di toccare</text></g>
+<path d="M150 64V54H410V64" stroke="#08665c" stroke-width="2" fill="none"/><text x="280" y="44" text-anchor="middle" ${FT} font-size="14">durata nell’anteprima · es. 25 min</text>
+<path d="M20 158V168H540V158" stroke="#b63b1b" stroke-width="2" fill="none"/><text x="280" y="188" text-anchor="middle" ${FT} font-size="14" fill="#b63b1b">presenza alla prima prova · almeno 1 h</text>`,'Lunghezze delle fasi indicative. Preparazione e raffreddamento non compaiono nella stima dello slicer ma richiedono comunque presenza.')}
 
 <h2>Leggere il primo strato</h2>
 <p>Gran parte degli insuccessi si vede nei primi minuti. Per questo il primo strato merita uno sguardo attento, attraverso lo sportello chiuso.</p>
@@ -1527,6 +1533,14 @@ ${table(['Che cosa vedi','Che cosa significa','Che cosa fai'],[
  ['Plastica trascinata, accumuli attorno all’ugello, tracce strappate.','La traccia non resta dove viene deposta.','Ferma subito dal comando. Segnala gli accumuli sull’ugello senza toccarli.'],
  ['Un angolo che si stacca dopo alcuni strati.','Sollevamento per ritiro (warping) o adesione debole.','Se il pezzo è stabile osserva; se si muove, ferma. Annota lo strato.']
 ])}
+${figura('0 0 560 214','Tre primi strati visti in sezione: tracce schiacciate e unite in una superficie continua; tracce tonde e separate perché l’ugello è troppo alto o il piatto non aderisce; plastica trascinata e accumulata attorno all’ugello.',`
+${[10,196,382].map(x=>`<path d="M${x} 150H${x+168}" stroke="#22574f" stroke-width="4"/>`).join('')}
+<g fill="#db6735">${[0,1,2,3].map(k=>`<rect x="${26+k*34}" y="134" width="36" height="15" rx="7"/>`).join('')}</g><path d="M136 100h26l-6 26h-14z" fill="#8a9b95"/>
+<g fill="#db6735">${[[214,138],[244,138],[276,132],[306,138]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</g><path d="M318 80h26l-6 26h-14z" fill="#8a9b95"/><path d="M331 108V128" stroke="#b63b1b" stroke-width="1.4" stroke-dasharray="3 3"/>
+<path d="M404 148q20-10 34-2t30-6" stroke="#db6735" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M482 92h26l-6 26h-14z" fill="#8a9b95"/><path d="M478 116q-10 10 6 18 20 6 28-6 6-12-8-16-14-6-26 4z" fill="#db6735"/><path d="M520 140q14-14 30-8" stroke="#db6735" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M82 52l8 8 16-18" stroke="#08665c" stroke-width="5" fill="none"/><path d="M276 40l13 22h-26z" fill="#e0a21b"/><text x="276" y="59" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#173f39">!</text><path d="M458 42l16 16M474 42l-16 16" stroke="#b63b1b" stroke-width="5"/>
+<g ${FT} font-size="14" text-anchor="middle"><text x="94" y="178">Superficie continua</text><text x="280" y="178">Linee tonde e separate</text><text x="466" y="178">Plastica trascinata</text></g>
+<g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f" text-anchor="middle"><text x="94" y="198">prosegui e controlla</text><text x="280" y="198">ferma, raffredda, verifica</text><text x="466" y="198">ferma subito dal comando</text></g>`,'Sezioni schematiche e ingrandite. Nel caso centrale la linea tratteggiata indica la distanza eccessiva fra ugello e piatto.')}
 <p>Le stampanti Bambu Lab eseguono controlli automatici che riducono gli errori di distanza fra ugello e piatto. Quali passaggi esegua la X2D lo verificherai sul manuale. Le cause più frequenti di un primo strato difettoso restano tre: piatto sporco o con impronte di dita, profilo del piatto diverso da quello montato, materiale sbagliato nel profilo.</p>
 
 <h2>In pratica</h2>${list([
@@ -1544,8 +1558,18 @@ ${list([
  '<b>Misure.</b> Con il calibro misura la larghezza della gola in due punti e lo spessore di una parete. Confronta con il progetto.',
  '<b>Funzione.</b> Appoggia il cavo senza forzare. Deve entrare, restare guidato e potersi togliere senza segnare la guaina.'
 ])}
+${figura('0 0 560 236','Sezione del fermacavo vista due volte. A sinistra i becchi interni del calibro misurano la larghezza della gola e una freccia indica lo spessore della parete. A destra il cavo appoggiato nella gola, con poco spazio ai lati.',`
+${[40,320].map(x=>`<path d="M${x} 180h132v-99h-28v71h-76v-71h-28z" fill="#147669"/>`).join('')}
+<path d="M68 30V118h8V44h60v74h8V30z" fill="#9aa9a4"/><path d="M60 22h96v10H60z" fill="#7a8f87"/>
+<g stroke="#b63b1b" stroke-width="2"><path d="M40 196H68M40 190v12M68 190v12"/></g>
+<circle cx="386" cy="115.5" r="35.7" fill="#262b2a"/><circle cx="386" cy="115.5" r="27" fill="#3d4744"/>
+<g ${FT} font-size="14"><text x="176" y="74">Misure</text><text x="176" y="92" font-weight="400">gola in due punti</text><text x="176" y="110" font-weight="400">e una parete</text><text x="456" y="74">Funzione</text><text x="456" y="92" font-weight="400">il cavo entra</text><text x="456" y="110" font-weight="400">senza forzare</text><text x="30" y="226" font-weight="400" font-size="13">spessore della parete</text></g>`,'Prima di misurare controlla la forma: base piana, pareti dritte e canale aperto per tutta la lunghezza, come nell’anteprima.')}
 ${esempio('una voce del diario che serve davvero',`<p><b>Poco utile:</b> «Fermacavo stampato, quasi bene.»</p>
 <p><b>Utile:</b> «11/01, C1 da MakerWorld, PLA base nero, profilo standard 0,2 mm, ugello principale. Stampa riuscita in 26 minuti contro 24 stimati. Gola progetto 5,4 mm, misurata 5,25 mm. Il cavo da 5,1 mm entra ma sfrega. Prossima prova: gioco 0,3 mm per lato, nient’altro cambiato.»</p>
+${figura('0 0 560 238','Due sezioni ingrandite del cavo nella gola. Prova 1: gola misurata 5,25 mm, gioco totale 0,15 mm, il cavo sfrega. Prova 2: gola di progetto 5,7 mm, 0,3 mm per lato.',`
+${[[40,157.5,'#b63b1b'],[320,171,'#e0a21b']].map(([x,g,c])=>`<rect x="${x}" y="40" width="20" height="170" fill="#147669"/><rect x="${x+20+g}" y="40" width="20" height="170" fill="#147669"/><rect x="${x}" y="190" width="${g+40}" height="20" fill="#147669"/><circle cx="${x+20+g/2}" cy="113.5" r="76.5" fill="#262b2a"/><circle cx="${x+20+g/2}" cy="113.5" r="60" fill="#3d4744"/><rect x="${x+20}" y="60" width="${(g-153)/2}" height="110" fill="${c}" opacity=".8"/><rect x="${x+20+g-(g-153)/2}" y="60" width="${(g-153)/2}" height="110" fill="${c}" opacity=".8"/>`).join('')}
+<g ${FT} font-size="14"><text x="40" y="22">Prova 1 · gola 5,25 mm</text><text x="320" y="22">Prova 2 · gola 5,7 mm</text></g>
+<g font-family="Segoe UI,Arial" font-size="13" fill="#38564f"><text x="40" y="230">cavo 5,1 mm · gioco totale 0,15 mm</text><text x="320" y="230">0,3 mm per lato, nient’altro cambiato</text></g>`,'Scala circa 30:1. In colore lo spazio libero ai lati del cavo: nella prova 1 è appena visibile, per questo il cavo sfrega.')}
 ${list(['Data, file, materiale e profilo permettono di ripetere la prova.','Le misure trasformano «quasi bene» in un numero: 5,25 − 5,1 = 0,15 mm di gioco totale, poco.','Una sola modifica per la volta successiva rende leggibile il confronto.'])}`)}
 
 <h2>Che cosa vedi?</h2><div class="line">${go('m14','Identifica il difetto con i disegni','main','right')}</div>${details('Angolo sollevato o pezzo che si sposta','<p>Il sollevamento degli angoli (warping) riduce l’adesione. Ferma la prova se il pezzo è instabile. A freddo verifica la pulizia secondo le istruzioni del piatto, la faccia di appoggio e il profilo selezionato.</p>')}
