@@ -1143,7 +1143,64 @@ function showNozzle(right){
 }
 function updateFeed(){$('feed').innerHTML=box('Percorso del filo',val('ams')==='AMS 2 Pro'?'Controlla come l’AMS è collegato alla X2D e quale ugello alimenta. Verifica che il vano scelto contenga il PLA previsto e che sia associato al principale nell’anteprima. Se l’associazione non corrisponde, fermati e controlla lo schema di collegamento del produttore. Non far passare il TPU generico nell’AMS. Anche per la variante «TPU for AMS» verifica il sistema specifico e seleziona il principale.':val('ams')==='Bobina esterna'?'Segui lo schema del produttore fino all’ingresso del principale. Carica dal comando della macchina e verifica che la bobina ruoti senza impedimenti.':'Per ora lavora in anteprima. Con la bobina esterna segui il percorso verso il principale. Con AMS 2 Pro identifica il vano e abbina la bobina al materiale nello slicer. Seleziona una delle due opzioni qui sopra per approfondire.')}
 
-function studio(){return `<h2>In pratica</h2>${list([
+function studio(){return `<p>Bambu Studio è lo slicer della X2D: il programma in cui apri il modello, lo appoggi sul piatto, scegli materiale e profilo e controlli i percorsi prima di stampare. MakerWorld è la libreria di modelli collegata, da cui scaricherai il primo fermacavo. In questa sessione lavori solo al PC. L’obiettivo è un file C1-fermacavo.3mf controllato e pronto per la prova dell’11 gennaio.</p>
+
+<h2>Com’è organizzato Bambu Studio</h2>
+<p>La finestra ha due schede principali in alto. In <b>Prepara</b> (Prepare) sistemi i modelli sul piatto e scegli le impostazioni. In <b>Anteprima</b> (Preview) vedi il risultato del calcolo, strato per strato. Nella colonna a sinistra trovi tre gruppi di impostazioni, da controllare sempre in quest’ordine.</p>
+${table(['Gruppo','Che cosa indica','Errore tipico'],[
+ ['Stampante','Modello di macchina e diametro dell’ugello. Determina volume, temperature massime e percorsi.','Lasciare un’altra stampante, per esempio una X1, dopo aver aperto un file scaricato.'],
+ ['Filamento','Il profilo della bobina caricata: temperature, velocità di estrusione, raffreddamento.','Usare il profilo di un PLA seta per un PLA base, o di un PLA per un PETG.'],
+ ['Processo','Altezza dello strato, pareti, riempimento, supporti, velocità. Il «come» della stampa.','Cambiare più parametri insieme e non sapere quale ha prodotto l’effetto.']
+])}
+<p>Accanto c’è il tipo di piatto. Deve corrispondere alla superficie montata sulla macchina, perché da essa dipendono temperatura e adesione del primo strato. Sopra il piatto virtuale trovi la barra degli strumenti: sposta, ruota, scala, appoggia su una faccia, disponi. Ogni oggetto compare anche in un elenco, dove puoi modificare le impostazioni di un singolo pezzo.</p>
+
+<h2>I formati dei file</h2>
+${table(['Formato','Che cosa contiene','Quando lo usi'],[
+ ['STL','Solo la superficie, descritta da triangoli. Non dichiara l’unità di misura: per convenzione si legge in millimetri.','Il formato più diffuso per scambiare modelli. Lo slicer aggiunge tutto il resto.'],
+ ['3MF','Un contenitore: geometria, colori, piatti, posizione degli oggetti e impostazioni di stampa.','Per salvare il tuo progetto in Bambu Studio e per i modelli di MakerWorld con profilo incluso.'],
+ ['STEP','Un solido CAD esatto, con superfici matematiche e non triangoli.','Per continuare a modificare il pezzo in FreeCAD o in un altro CAD.']
+])}
+${esempio('un modello in scala sbagliata',`<p>Scarichi un fermacavo che l’autore dichiara lungo 30 mm. In Bambu Studio compare lungo 1,18 mm.</p>
+${list(['Il rapporto è 30 ÷ 1,18 ≈ 25,4: il numero dei millimetri in un pollice.','Il file è stato salvato in pollici e letto come millimetri. Alcuni slicer propongono la conversione al momento dell’importazione.','Se lo correggi a mano, scala del 2.540%. Poi misura di nuovo una quota nota.'])}
+<p>Se invece il fattore non è 25,4 né 10, che corrisponde a centimetri letti come millimetri, il problema non è l’unità. Rileggi la pagina del modello prima di scalare.</p>`)}
+
+<h2>MakerWorld: scegliere un modello</h2>
+<p>Su MakerWorld molti modelli hanno uno o più <b>profili di stampa</b> preparati dall’autore o da altri utenti, con orientamento e impostazioni già pronti. Sono un buon punto di partenza, a una condizione: il profilo è pensato per la stampante e il materiale di chi l’ha creato. Quando apri un 3MF di un’altra macchina, Bambu Studio può chiederti se aprirlo come progetto o importare solo la geometria. In entrambi i casi ricontrolla stampante, ugello, piatto e filamento.</p>
+<p>Per un primo pezzo preferisci un oggetto con queste caratteristiche:</p>
+${list(['un solo pezzo, senza viti, molle o parti da incastrare;','una faccia piana grande da appoggiare sul piatto;','nessuna parte sospesa che richieda supporti;','dimensioni piccole, per una stampa di pochi grammi e meno di un’ora;','commenti e foto di stampe riuscite da parte di altri utenti.'])}
+<h3>La licenza</h3>
+<p>Scaricare un modello non significa poterne fare qualsiasi cosa. Molti autori usano licenze Creative Commons, composte da sigle che si combinano.</p>
+${table(['Sigla','Significato'],[
+ ['BY','Devi citare l’autore.'],
+ ['NC','Uso non commerciale: niente vendita di stampe o di file.'],
+ ['SA','Se distribuisci una versione modificata, devi usare la stessa licenza.'],
+ ['ND','Puoi condividere il file, ma non versioni modificate.']
+])}
+<p>Altri modelli hanno licenze proprie della piattaforma. Leggi sempre la voce indicata nella pagina e annota autore, titolo e indirizzo. Stampare per uso personale è quasi sempre ammesso. Pubblicare una tua variante dipende dalla licenza.</p>
+
+<h2>Orientare il pezzo</h2>
+<p>L’orientamento decide quali superfici poggiano sul piatto, dove servono supporti e in quale direzione il pezzo è più resistente. Lo strumento «Appoggia su faccia» (Lay on face) permette di cliccare la faccia che vuoi sul piatto: lo slicer ruota il modello di conseguenza.</p>
+${esempio('tre modi di appoggiare il fermacavo a U',`${table(['Orientamento','Che cosa succede','Giudizio'],[
+ ['Base sul piatto, gola in alto','Tutta la base aderisce. Le pareti crescono in verticale. Nessuna parte sospesa.','La scelta giusta per C1.'],
+ ['Gola verso il piatto','La parte superiore deve scavalcare il canale con un ponte. L’appoggio si riduce alle due pareti.','Possibile, ma peggiora la superficie interna e l’aderenza.'],
+ ['Sul fianco','Appoggio su una faccia stretta. Una parete sporge nel vuoto e chiede supporti.','Da evitare per questo pezzo.']
+])}<p>Il laboratorio del modulo 7 permette di ruotare la sezione e vedere il primo tratto sospeso.</p>`)}
+
+<h2>Leggere l’anteprima</h2>
+<p>Dopo il calcolo (Slice plate) l’Anteprima mostra i percorsi colorati per tipo: parete esterna, parete interna, riempimento, superfici piene, supporti. A destra un cursore verticale scorre gli strati. Uno orizzontale, in basso, segue l’ugello dentro lo strato scelto. In un riquadro trovi il peso del filamento e la durata stimata.</p>
+<p>Controlla almeno questi punti, nell’ordine:</p>
+${list([
+ '<b>Primo strato.</b> Porta il cursore in fondo. La base deve essere una campitura continua, senza isole staccate.',
+ '<b>Pareti.</b> Sali di qualche strato. Le pareti devono partire dalla base, senza tratti che iniziano nel vuoto.',
+ '<b>Parti sottili.</b> Un dettaglio più sottile della larghezza della traccia può sparire. Se in anteprima manca, mancherà anche nel pezzo.',
+ '<b>Supporti.</b> Se compaiono dove non te li aspetti, ricontrolla l’orientamento prima di toglierli.',
+ '<b>Ultimo strato.</b> In cima la superficie deve essere chiusa e il canale libero per tutta la lunghezza.'
+])}
+${esempio('dalla stima al piano di lavoro',`<p>L’anteprima indica 18 g di PLA e 1 h 20 min. La bobina costa 20 € per 1.000 g.</p>
+${list(['Costo del materiale: 18 ÷ 1.000 × 20 = 0,36 €.','Avvio alle 9:15: fine prevista alle 10:35.','Aggiungi il raffreddamento e la rimozione: tieni libera la mattina fino alle 11 circa.'])}
+<p>Il calcolatore «Costo e durata» della guida fa lo stesso conto. Non include l’energia elettrica né gli scarti di una prova fallita.</p>`)}
+
+<h2>In pratica</h2>${list([
  '<b>Installa Bambu Studio.</b> Apri la '+link('https://bambulab.com/en/download/studio','pagina ufficiale')+' dal PC, scegli il tuo sistema e avvia il programma. Nella selezione delle stampanti cerca X2D. Se non compare, verifica la versione e gli aggiornamenti dei profili. Non sostituirla con una X1.',
  '<b>Scegli il pezzo.</b> Su '+link('https://makerworld.com/','MakerWorld')+' cerca «cable guide» o «fermacavo». Preferisci un oggetto singolo con base piana e canale aperto, senza viti o molle. Leggi la licenza prima di modificarlo e annota autore e pagina.',
  '<b>Controlla la scala.</b> Misura il diametro esterno del cavo senza comprimerlo. Scarica il modello in 3MF o STL. Aprilo in Bambu Studio e confronta le misure con quelle riportate dall’autore. Se importi un progetto 3MF, ricontrolla tutte le impostazioni ereditate.',
@@ -1153,8 +1210,14 @@ function studio(){return `<h2>In pratica</h2>${list([
 ])}
 ${scalaLab()}
 ${field('modello','Titolo, autore e licenza del modello scelto')}<br>${field('pagina','Pagina del modello su MakerWorld','','url')}
-${todo('studio',['Il canale accoglie il cavo e la base poggia per intero sul piatto.','Ho controllato il primo strato e la chiusura delle pareti.','Ho salvato e riaperto il progetto C1 in formato 3MF.'])}
-${project(0)}${go('calcolo','Calcola il costo','','calc')}`}
+
+<h2>Tre casi da ragionare</h2>
+${caso(1,'Il fermacavo scaricato ha una gola da 5 mm. Il tuo cavo misura 6,2 mm.',`<p>Scalare tutto del 124% porterebbe la gola a 6,2 mm ma senza gioco, e ingrandirebbe anche pareti e base. Meglio un modello con la gola giusta, oppure il fermacavo su misura del modulo 5, dove decidi gola e gioco separatamente. Se scali comunque, calcola sulla misura con il gioco, per esempio 6,6 ÷ 5 = 132%, e controlla le pareti in anteprima.</p>`)}
+${caso(2,'Apri il 3MF di MakerWorld e la stima indica 4 ore per un pezzo da 20 g.',`<p>Una durata così lunga per pochi grammi fa pensare a impostazioni ereditate: strati molto sottili, velocità ridotte, un’altra stampante. Controlla stampante, ugello e processo. Prova con un profilo standard della X2D e confronta la nuova stima.</p>`)}
+${caso(3,'Un modello ti piace, ma la licenza è CC BY-NC-ND. Vorresti allargare la gola e condividere la tua versione.',`<p>Puoi stamparlo per uso personale e citare l’autore. ND vieta di distribuire versioni modificate: la tua variante resta per te. In alternativa disegna da zero il tuo fermacavo, come nel modulo 5.</p>`)}
+${todo('studio',['Il canale accoglie il cavo e la base poggia per intero sul piatto.','Ho controllato il primo strato e la chiusura delle pareti.','Ho salvato e riaperto il progetto C1 in formato 3MF.','Ho annotato autore, licenza e pagina del modello.'])}
+${project(0)}${go('calcolo','Calcola il costo','','calc')}
+<p class="small">Riferimenti · ${link('https://bambulab.com/en/download/studio','Bambu Studio')} · ${link('https://makerworld.com/','MakerWorld')} · ${link('https://creativecommons.org/licenses/?lang=it','Licenze Creative Commons')}</p>`}
 function firstPrint(){return `${warning()}<p>Prima dell’11 gennaio 2027 limitati alla lettura. Usa il manuale della tua configurazione e verifica le regole del luogo in cui ti trovi. Se manca un controllo, rimanda l’avvio.</p>
 <h2>In pratica</h2>${list([
  '<b>Riapri C1.</b> Confronta il file con la macchina davanti a te. Se cambiano bobina, ugello o piatto, aggiorna il profilo e rifai l’anteprima.',
