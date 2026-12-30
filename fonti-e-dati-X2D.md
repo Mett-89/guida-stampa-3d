@@ -140,6 +140,7 @@ I file in `audio/` sono generati con Google NotebookLM (Audio Overview, formato 
 | 3 · Bambu Studio e MakerWorld | `audio/modulo-3.m4a` | 21 min |
 | 4 · Prima stampa guidata | `audio/modulo-4.m4a` | 27 min |
 | 5 · Claude 3D Builds | `audio/modulo-5.m4a` | 15 min |
+| 6 · Materiali | `audio/modulo-6.m4a` | 17 min |
 
 ## 9. Simulazioni ed esercizi
 
