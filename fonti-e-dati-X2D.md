@@ -135,6 +135,7 @@ I file in `audio/` sono generati con Google NotebookLM (Audio Overview, formato 
 | Modulo | File | Durata |
 |---|---|---|
 | 0 · Sicurezza | `audio/modulo-0.m4a` | 15 min |
+| 1 · Come funziona la FDM | `audio/modulo-1.m4a` | 15 min |
 
 ## 9. Simulazioni ed esercizi
 
