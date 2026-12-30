@@ -1293,22 +1293,72 @@ const materials=[
  ['Supporti','PVA, BVOH o a distacco','Sostengono zone sospese. I solubili temono l’umidità.','Verifica abbinamento col modello e sistema di alimentazione.']
 ];
 function matTable(){const f=val('filtro','Tutti');return table(['Famiglia','Varianti','Quando si usa','Controllo X2D'],materials.filter((r,i)=>f==='Tutti'||(f==='Per gli esercizi'?i<3:i>=3)))}
-function materialLesson(){return `<h2>In pratica</h2><h3>Quale materiale?</h3>${chooser()}
+function materialLesson(){return `<p>I filamenti FDM sono <b>termoplastici</b>: materiali che si ammorbidiscono con il calore e tornano rigidi raffreddandosi, senza cambiare natura. Per questo si possono fondere nell’ugello e depositare strato dopo strato. Ogni famiglia ha però un comportamento diverso al calore, all’acqua, agli urti e alla flessione. Scegliere il materiale significa partire dall’uso dell’oggetto, non dal colore o dal prezzo della bobina.</p>
+
+<h2>Tre numeri per capire un filamento</h2>
+${list([
+ '<b>Temperatura dell’ugello.</b> L’intervallo in cui il materiale scorre bene. È scritta sull’etichetta della bobina e nel profilo dello slicer. Troppo bassa: la plastica non si fonde a sufficienza e le tracce aderiscono male. Troppo alta: fili, colature e materiale degradato.',
+ '<b>Temperatura del piatto.</b> Serve a tenere aderente il primo strato. Dipende dal materiale e dalla superficie montata.',
+ '<b>Temperatura di deformazione sotto carico</b> (HDT). È una prova di laboratorio: una barretta del materiale, caricata in modo standard, viene scaldata fino a quando si flette di una quantità prefissata. Dà un’idea di quando un pezzo comincia a cedere al calore. Non è la temperatura di fusione.'
+])}
+${esempio('il PLA e il cruscotto',`<p>Nella tabella Bambu Lab il PLA ha una temperatura di deformazione di 57 °C, il PETG HF di 69 °C, entrambe misurate a 0,45 MPa.</p>
+${list(['Un supporto per telefono in PLA sulla scrivania resta ben sotto i 57 °C: nessun problema.','Lo stesso supporto in un’auto parcheggiata al sole d’estate può superare quelle temperature: il PLA si piega e il PETG è al limite.','Per l’auto servono materiali più resistenti al calore, come ASA o ABS, che però escono dagli esercizi di questa guida.'])}
+<p>Il valore di laboratorio non sostituisce una prova. Un pezzo sottile e caricato cede prima di uno massiccio e scarico.</p>`)}
+
+<h2>I tre materiali degli esercizi</h2>
+<h3>PLA</h3>
+<p>L’acido polilattico è il materiale con cui quasi tutti cominciano. Si stampa a temperature contenute, si ritira poco raffreddandosi, aderisce facilmente al piatto ed emette meno odore di altri materiali. Produce superfici precise e dettagli nitidi. Esiste in molte varianti: base, opaco, seta, con cariche di legno o metallo, PLA+. Ogni variante può richiedere un profilo diverso.</p>
+<p>I limiti sono il calore, il sole diretto e la fragilità: sotto un colpo secco tende a rompersi invece di piegarsi. È la scelta giusta per fermacavi, organizer, etichette, prototipi e oggetti decorativi da interno.</p>
+<h3>PETG</h3>
+<p>Il PETG è un poliestere modificato con glicole, parente della plastica delle bottiglie. Rispetto al PLA è più tenace, resiste meglio al calore e all’acqua e si flette un poco prima di rompersi. In cambio è più incline a lasciare fili sottili fra le parti e può aderire troppo a certe superfici del piatto. Per questo le istruzioni indicano, per alcune superfici, uno strato separatore. Assorbe umidità dall’aria più del PLA.</p>
+<p>È adatto a portasapone, contenitori per il bagno, piccoli oggetti da balcone riparati dal sole, parti che devono sopportare urti leggeri. La variante HF della tabella è pensata per flussi elevati e ha un profilo dedicato.</p>
+<h3>TPU</h3>
+<p>Il poliuretano termoplastico è flessibile come la gomma. Si usa per piedini antiscivolo, paracolpi, guarnizioni morbide, cinturini. La durezza si esprime in gradi <b>Shore A</b>: più alto il numero, più rigido il materiale. Un 95A si piega con le dita ma resta consistente. Un 85A è sensibilmente più cedevole.</p>
+<p>Il filo morbido si piega facilmente durante l’alimentazione. Per questo sulla X2D va sul principale, con l’estrusore vicino all’ugello. I gradi più morbidi richiedono anche un ugello più grande di 0,4 mm, secondo la guida del costruttore. Il TPU generico non passa dall’AMS: si usa dalla bobina esterna. Esiste una variante «TPU for AMS», da verificare con il sistema presente. È molto sensibile all’umidità.</p>
+
+<h2>In pratica</h2><h3>Quale materiale?</h3>
+<p>Rispondi per un solo oggetto. Prova con un fermacavo, un portasapone e un piedino antiscivolo.</p>${chooser()}
+
 <h2>Confronta le famiglie</h2>${select('filtro','Mostra materiali',['Tutti','Per gli esercizi','Per approfondire'])}<div id="matTable">${matTable()}</div>
 <p>Per i materiali avanzati verifica sul manuale la compatibilità della variante, la filtrazione, la ventilazione e le regole del luogo di lavoro. Un nome nella tabella non è un’autorizzazione all’uso.</p>
+
 <h2>Come leggere un profilo</h2><p>Intervalli indicativi Bambu Lab per le varianti elencate e il <b>piatto PEI liscio</b>. Con un piatto diverso cambiano anche le condizioni di adesione. Usa sempre il profilo esatto della bobina e della superficie.</p>
 ${table(['Filamento','Ugello','PEI liscio','Dato di confronto'],[['PLA','190–230 °C','55–65 °C','Può deformarsi già a 50–60 °C.'],['PETG HF','230–260 °C','60–80 °C','Maggiore resistenza al calore rispetto al PLA della tabella.'],['TPU 95A HF','220–240 °C','30–45 °C','95A indica durezza Shore, non temperatura.']])}
 ${source(filament,'Bambu Filament Guide · tabella comparativa (PDF)')}
+<p>Un intervallo ampio non significa che ogni valore va bene allo stesso modo. Il profilo del produttore sceglie un punto preciso in base alla velocità di stampa: più la testina è veloce, più calore serve per fondere il materiale in tempo. Se un pezzo non riesce, prima di toccare la temperatura controlla che profilo, bobina e piatto corrispondano e che il filo sia asciutto.</p>
+
+<h2>Umidità: il nemico invisibile</h2>
+<p>Molti filamenti assorbono l’acqua presente nell’aria: si dicono <b>igroscopici</b>. Quando il filo umido passa nell’ugello caldo, l’acqua bolle. I segni tipici sono piccoli scoppiettii, bollicine sulla superficie, fili più abbondanti del solito, pareti ruvide e pezzi più fragili. PETG e TPU sono più sensibili del PLA, che però con il tempo si infragilisce anch’esso.</p>
+${list([
+ '<b>Conservazione.</b> Le bobine aperte vanno in un sacchetto o contenitore chiuso con essiccante. L’essiccante mantiene asciutto un materiale già asciutto, ma non asciuga un filo umido.',
+ '<b>Essiccazione.</b> Si fa in un essiccatore o in un sistema compatibile, con temperatura e durata indicate per quella variante. L’AMS 2 Pro può asciugare fino a 65 °C, se l’ambiente supera i 25 °C. Per il PLA il costruttore indica 45–55 °C per 6–8 ore.',
+ '<b>Un forno di casa</b> non è un essiccatore: la temperatura reale può oscillare molto e ammorbidire la bobina. Usa solo apparecchi adatti.'
+])}
+${esempio('riconoscere una bobina umida',`<p>Un portasapone in PETG esce con fili fra le pareti e una superficie opaca e ruvida. La stessa bobina, un mese prima, dava pezzi lucidi.</p>
+${list(['Profilo, piatto e modello sono gli stessi della stampa riuscita: le impostazioni non sono la causa più probabile.','La bobina è rimasta aperta sul supporto per settimane: l’umidità diventa l’ipotesi principale.','Prova: asciuga la bobina secondo la sua scheda e ristampa lo stesso piccolo provino. Se il difetto sparisce, la causa era l’umidità.'])}
+<p>Cambia una cosa sola per prova. Se insieme all’essiccazione alzassi anche la temperatura, non sapresti quale dei due interventi ha funzionato.</p>`)}
+
+<h2>Leggere l’etichetta della bobina</h2>
+<p>Prima di caricare una bobina, cerca sull’etichetta o sulla scheda tecnica: tipo e variante esatta, diametro del filo (1,75 mm per la X2D) con la tolleranza dichiarata, peso netto del materiale senza la bobina vuota, intervalli di temperatura, istruzioni di essiccazione e data o lotto di produzione. Annota tipo, marca e colore nella scheda del progetto: se un pezzo riesce, saprai ripeterlo.</p>
+${esempio('quanto costa davvero un pezzo',`<p>Valori di esempio: PLA a 20 € per 1.000 g netti, PETG a 22 €, TPU a 30 €. Un piedino pesa 6 g, un portasapone 45 g.</p>
+${list(['Piedino in TPU: 6 ÷ 1.000 × 30 = 0,18 €. Per quattro piedini 0,72 €.','Portasapone in PETG: 45 ÷ 1.000 × 22 ≈ 0,99 €.','Lo stesso portasapone in PLA costerebbe 0,90 €: la differenza di prezzo è minima, quella di comportamento in bagno no.'])}
+<p>Sul costo di un singolo oggetto il materiale pesa poco. Pesano di più le prove fallite e il tempo. Una scelta corretta del materiale fa risparmiare soprattutto ristampe.</p>`)}
+
 <h3>Prima di caricare</h3>${list([
  'Abbina bobina e scheda tecnica. PLA seta e opaco possono richiedere profili diversi. Con PETG e TPU controlla le istruzioni per il distacco dal piatto e l’eventuale strato separatore.',
  'Cerca sulla scheda di sicurezza i pericoli, le precauzioni di manipolazione, la ventilazione e le condizioni di conservazione. Leggi i dati della variante reale anche per esposizione a sole, acqua o calore.',
- 'Richiudi le bobine in contenitori asciutti con essiccante. Per PETG e TPU controlla se serve essiccazione prima dell’uso. Applica tempo e temperatura indicati dal produttore con un dispositivo compatibile. L’essiccante mantiene asciutto il materiale già trattato.',
+ 'Richiudi le bobine in contenitori asciutti con essiccante. Per PETG e TPU controlla se serve essiccazione prima dell’uso. Applica tempo e temperatura indicati dal produttore con un dispositivo compatibile.',
  'Per il TPU usa solo il principale. La variante per AMS va distinta dal TPU generico. Verifica la durezza e il diametro richiesto nella '+link(tpu,'guida specifica della X2D')+'.'
 ])}
-${box('Limiti del primo progetto','Evita oggetti destinati al contatto con alimenti. La sola composizione del filamento non basta a dimostrare l’idoneità del pezzo finito. I caricati abrasivi consumano gli ugelli.','warn')}
-${source('https://blog.bambulab.com/introducing-bambu-lab-pla-pure-a-filament-made-for-printing-where-you-live/','Bambu Lab · limiti della dichiarazione sul materiale')}
-<div class="line">${go('calcolo','Calcola il costo al kg e al pezzo','','calc')}</div>`}
+${box('Limiti del primo progetto','Evita oggetti destinati al contatto con alimenti. La sola composizione del filamento non basta a dimostrare l’idoneità del pezzo finito: contano anche le fessure fra gli strati, dove restano residui difficili da pulire, gli additivi e i coloranti. I caricati abrasivi consumano gli ugelli.','warn')}
 
+<h2>Tre casi da ragionare</h2>
+${caso(1,'Vuoi stampare un vasetto portapenne per la scrivania, una ciotola per le crocchette del gatto e una protezione morbida per lo spigolo di un tavolo.',`<p>Portapenne: PLA, interno asciutto e rigido. Ciotola: è un contatto con alimenti, escluso dagli esercizi, anche se il materiale fosse dichiarato idoneo. Protezione per lo spigolo: TPU, sul principale, con un grado di durezza adatto a ammortizzare senza staccarsi.</p>`)}
+${caso(2,'Una bobina di PLA seta rimasta aperta tre mesi produce pezzi che si spezzano appena li pieghi.',`<p>Il PLA umido o invecchiato si infragilisce. Prova ad asciugarlo con le indicazioni della sua scheda e ristampa un provino. Se non migliora, usa la bobina solo per oggetti decorativi o per prove, e conserva meglio le prossime.</p>`)}
+${caso(3,'Il gancio di un asciugamano in PLA, in bagno vicino alla doccia, dopo qualche mese si è piegato.',`<p>Il gancio regge un carico continuo in un ambiente caldo e umido: le condizioni peggiori per il PLA. Ristampalo in PETG, con le tracce orientate lungo la curva come visto nel modulo 1, e valuta pareti più spesse.</p>`)}
+${source('https://blog.bambulab.com/introducing-bambu-lab-pla-pure-a-filament-made-for-printing-where-you-live/','Bambu Lab · limiti della dichiarazione sul materiale')}
+<p class="small">Altri riferimenti · ${link('https://wiki.bambulab.com/en/ams-2-pro/manual/drying-function','Essiccazione con AMS 2 Pro')} · ${link('https://help.prusa3d.com/it/article/essiccare-il-filamento_332086','Prusa · essiccare il filamento')}</p>
+<div class="line">${go('calcolo','Calcola il costo al kg e al pezzo','','calc')}</div>`}
 function params(){return `<h2>In pratica</h2><p>Apri C1 in Bambu Studio. Parti dal profilo del filamento. Conferma l’ugello principale e l’orientamento con la gola aperta verso l’alto. A ogni modifica ricalcola il piatto.</p>
 ${list([
  '<b>Prova A · riferimento.</b> Registra le impostazioni del profilo e il totale dell’anteprima. Le pareti sono i contorni esterni. Il riempimento interno (infill) è la struttura fra i contorni.',
