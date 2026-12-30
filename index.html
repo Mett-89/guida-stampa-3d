@@ -330,6 +330,15 @@ function giochi(){
  ])}
  <p>Per questo non esiste un gioco valido sempre. Dipende da macchina, materiale, profilo e orientamento. Il metodo corretto è misurare, stampare provini e scegliere sul risultato.</p>
 
+ <h2>Fori verticali e fori orizzontali</h2>
+ <p>Lo stesso foro non esce uguale in tutte le direzioni. Un foro con l’asse verticale, perpendicolare al piatto, è formato da tanti anelli sovrapposti: se il profilo è adatto risulta tondo, solo un po’ più stretto del disegno. Un foro con l’asse orizzontale, invece, si costruisce strato dopo strato come un arco. La parte bassa e i fianchi vengono bene. La parte alta è una sporgenza: le prime tracce del tetto poggiano sul vuoto e tendono a cedere, e il foro esce leggermente schiacciato in alto.</p>
+ ${list([
+  '<b>Se puoi, orienta il pezzo</b> in modo che i fori importanti abbiano l’asse verticale.',
+  '<b>Se il foro deve restare orizzontale</b>, nel modello puoi dargli una sommità a punta, a forma di goccia: le pareti salgono inclinate e non serve sostenere il tetto.',
+  '<b>Il provino va stampato come il pezzo.</b> Un gioco provato con il canale rivolto verso l’alto non vale per un canale stampato di fianco.'
+ ])}
+ <p>Lo stesso vale per le gole del fermacavo. Per questo il laboratorio chiede di stampare i tre provini con il canale verso l’alto, come sarà il pezzo finale.</p>
+
  <h2>Usare il calibro</h2>
  <p>Il calibro a corsoio ha tre parti di misura: i <b>becchi esterni</b>, per spessori e diametri, i <b>becchi interni</b>, piccoli e rivolti all’esterno, per fori e gole, e l’<b>asta di profondità</b> che esce dal fondo. Quelli digitali leggono di solito al centesimo di millimetro. Quelli a nonio, a seconda del modello, al ventesimo o al cinquantesimo.</p>
  ${list([
@@ -363,6 +372,20 @@ function giochi(){
   ['C','5,52 − 5,7 = −0,18 mm','0,42 mm','Troppo largo']
  ])}
  <p>La scelta è B: la gola più stretta che lavora bene. C’è però un’informazione in più. Tutte e tre le gole escono circa 0,15–0,18 mm più strette del disegno: è uno <b>scostamento sistematico</b> di questa macchina con questo materiale e profilo. Nei progetti successivi, a parità di condizioni, puoi tenerne conto fin dall’inizio.</p>`)}
+ <h2>Una scheda dei giochi da riusare</h2>
+ <p>Il risultato di una serie di provini vale più del singolo pezzo. Se lo annoti bene, la prossima volta parti da un valore già provato e stampi un solo provino di conferma invece di tre.</p>
+ ${table(['Voce','Esempio'],[
+  ['Data e macchina','30/12, X2D, ugello principale da 0,4 mm'],
+  ['Materiale','PLA della bobina in uso, aperta da due settimane'],
+  ['Profilo','Profilo standard da 0,2 mm, nessuna modifica'],
+  ['Orientamento','Canale rivolto verso l’alto'],
+  ['Quote','Gole di progetto 5,3 / 5,5 / 5,7 mm; misurate 5,15 / 5,33 / 5,52 mm'],
+  ['Scelta','Gioco di 0,2 mm per lato: scorre senza forzare'],
+  ['Scostamento','Circa −0,15 / −0,18 mm su gole di questa misura']
+ ])}
+ <p>Tieni separate le schede per materiale e per tipo di accoppiamento. Un cavo che deve scorrere, un coperchio che deve restare chiuso a pressione e un perno che deve ruotare chiedono giochi diversi. Ognuno va provato una volta con il suo provino.</p>
+ <p>Quando cambi bobina dello stesso tipo, di solito basta un provino di conferma. Quando cambi materiale, profilo o orientamento, rifai la serie completa: il valore annotato vale solo nelle condizioni in cui è stato misurato.</p>
+
  ${['A','B','C'].map((t,i)=>`<h3>Provino ${t} <span class="meta" id="nom${i}"></span></h3><div class="split">${num('reale'+i,'Gola misurata (mm)','',0.1,40)}${select('prova'+i,'Prova sul cavo',['Da provare','Forza o segna','Scorre bene','Troppo largo'])}</div><div class="small" id="eff${i}"></div>`).join('')}
  <div id="sceltaGioco" aria-live="polite"></div>
  ${area('noteGiochi','Bobina, orientamento e cosa riprovare')}
