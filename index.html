@@ -1807,6 +1807,19 @@ ${table(['Parametro','Che cosa regola','Effetto tipico'],[
  ['Tesa (brim)','Un bordo sottile attorno al primo strato.','Più aderenza per pezzi piccoli, alti o con angoli che si sollevano.'],
  ['Cucitura (seam)','Il punto dove ogni perimetro comincia e finisce.','Una piccola linea verticale visibile: si può spostare sul retro.']
 ])}
+${figura('0 72 560 206','Sezione di un pezzo a fungo con i parametri indicati: strati di altezza costante, pareti, riempimento, strati pieni sotto e sopra, la parte sporgente sostenuta da supporti, la tesa attorno alla base e la cucitura su un fianco.',`
+<defs><clipPath id="clipFungo"><rect x="160" y="148" width="120" height="84"/></clipPath></defs>
+<path d="M60 262H500" stroke="#22574f" stroke-width="4"/>
+<rect x="110" y="254" width="220" height="7" rx="2" fill="#e8b04a"/>
+<rect x="150" y="140" width="140" height="114" fill="#f7faf8"/><g clip-path="url(#clipFungo)" stroke="#8a3b5c" stroke-width="2">${Array.from({length:12},(_,k)=>`<path d="M${100+k*22} 232L${184+k*22} 148M${100+k*22} 148L${184+k*22} 232"/>`).join('')}</g>
+<rect x="150" y="140" width="10" height="114" fill="#db6735"/><rect x="280" y="140" width="10" height="114" fill="#db6735"/>
+<rect x="160" y="232" width="120" height="22" fill="#147669"/>
+<rect x="150" y="100" width="270" height="40" fill="#147669"/><rect x="150" y="100" width="270" height="40" fill="none" stroke="#db6735" stroke-width="5"/>
+<g fill="#b9c4c0">${[300,318,336,354,372,390,408].map(x=>`<rect x="${x}" y="142" width="8" height="112"/>`).join('')}</g>
+<g stroke="#ffffff" stroke-width=".8" opacity=".55">${Array.from({length:19},(_,k)=>`<path d="M150 ${108+k*8}H290"/>`).join('')}</g>
+<path d="M145 104V254" stroke="#b63b1b" stroke-width="3" stroke-dasharray="4 4"/>
+<g stroke="#305d51" stroke-width="1.3" fill="none"><path d="M118 132H143M118 172H155M118 200H200M118 243H190M118 98L128 144M430 112H420M430 200H410M430 250H330"/><path d="M128 140h6v8h-6"/></g>
+<g ${FT} font-size="13.5"><text x="6" y="88">Altezza dello</text><text x="6" y="104">strato · 1 fetta</text><text x="6" y="136">Cucitura</text><text x="6" y="176">Pareti</text><text x="6" y="204">Riempimento</text><text x="6" y="247">Strati pieni sotto</text><text x="434" y="108">Strati pieni</text><text x="434" y="124">sopra</text><text x="434" y="204">Supporti</text><text x="434" y="254">Tesa (brim)</text></g>`,'Schema in sezione, non in scala. Le linee bianche sottili indicano gli strati; in rosso la cucitura, il punto dove ogni perimetro inizia e finisce.')}
 <p>Temperature, raffreddamento e velocità di estrusione appartengono al profilo del filamento: per ora non toccarli. Velocità e accelerazioni sono già calibrate dal produttore per la macchina.</p>
 
 <h3>Altezza dello strato</h3>
@@ -1820,10 +1833,18 @@ ${table(['Variante','Calcolo semplificato','Volume','Peso'],[
  ['3 pareti, 15%','Guscio da 1,26 mm per lato. L’area interna scende a circa 306 mm².','circa 3,22 cm³','circa 4,0 g (+17%)'],
  ['2 pareti, 30%','Il riempimento raddoppia da circa 0,93 a 1,85 cm³.','circa 3,68 cm³','circa 4,6 g (+34%)']
 ])}
+${figura('0 0 560 260','Tre cubi di 20 mm visti in sezione orizzontale: due pareti con riempimento al 15%, tre pareti con 15%, due pareti con 30%. Sotto, barre del peso: 3,4 g, 4,0 g e 4,6 g.',`
+${[[2,36,'3,4 g','',3.4],[3,36,'4,0 g','+17%',4.0],[2,18,'4,6 g','+34%',4.6]].map(([w,s,g,d,v],k)=>{const x=30+k*180,y=40,L=130,t=w*2.73;return `<defs><clipPath id="clipCubo${k}"><rect x="${x+t}" y="${y+t}" width="${L-2*t}" height="${L-2*t}"/></clipPath></defs><rect x="${x}" y="${y}" width="${L}" height="${L}" fill="#f7faf8"/><g clip-path="url(#clipCubo${k})" stroke="#8a3b5c" stroke-width="2">${Array.from({length:Math.ceil(2*L/s)+2},(_,j)=>`<path d="M${x-L+j*s} ${y+L}L${x+j*s} ${y}M${x-L+j*s} ${y}L${x+j*s} ${y+L}"/>`).join('')}</g>${Array.from({length:w},(_,j)=>`<rect x="${x+j*2.73+1.3}" y="${y+j*2.73+1.3}" width="${L-2*j*2.73-2.6}" height="${L-2*j*2.73-2.6}" fill="none" stroke="#db6735" stroke-width="2.6"/>`).join('')}<rect x="${x}" y="${y+L+26}" width="${v*28}" height="14" rx="7" fill="#147669"/><text x="${x+v*28+6}" y="${y+L+38}" ${FT} font-size="14">${g}</text><text x="${x}" y="${y+L+62}" font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#b63b1b">${d}</text>`}).join('')}
+<g ${FT} font-size="14"><text x="30" y="24">2 pareti · 15%</text><text x="210" y="24">3 pareti · 15%</text><text x="390" y="24">2 pareti · 30%</text></g>`,'Sezioni in scala del cubo di 20 mm. Una parete in più aggiunge materiale proprio sul guscio, dove si concentrano urti e pressioni; il riempimento doppio irrigidisce soprattutto l’interno.')}
 <p>Raddoppiare il riempimento costa il doppio del materiale in più rispetto a una parete aggiuntiva, ma irrigidisce soprattutto l’interno. Per resistere a urti e pressioni sui fianchi, la parete in più rende di più. Sono stime geometriche: i numeri dello slicer saranno un po’ diversi, ma il confronto regge.</p>`)}
 
 <h3>Supporti: normali o ad albero</h3>
 <p>Bambu Studio propone supporti <b>normali</b>, che crescono in verticale come colonne sotto la zona sospesa, e supporti <b>ad albero</b> (tree), che salgono con pochi rami e si allargano solo vicino al pezzo. Gli alberi usano spesso meno materiale e si staccano meglio dalle superfici curve. In entrambi i casi il primo tentativo resta lo stesso: cambiare orientamento per non averne bisogno. Il laboratorio qui sotto mostra perché il fermacavo non ne richiede, se appoggiato sulla base.</p>
+${figura('0 0 560 214','Due pezzi uguali con una mensola sporgente. A sinistra supporti normali, colonne verticali fitte sotto tutta la mensola. A destra un supporto ad albero che sale con un tronco e si apre in pochi rami sotto la mensola.',`
+${[20,300].map(x=>`<path d="M${x} 186H${x+240}" stroke="#22574f" stroke-width="4"/><rect x="${x+20}" y="40" width="44" height="146" fill="#147669"/><rect x="${x+20}" y="40" width="200" height="28" fill="#147669"/>`).join('')}
+<g fill="#b9c4c0">${Array.from({length:12},(_,k)=>`<rect x="${72+k*13}" y="70" width="8" height="116"/>`).join('')}</g>
+<g stroke="#9aa9a4" stroke-linecap="round" fill="none"><path d="M460 186V128" stroke-width="10"/><path d="M460 130L392 72M460 130L436 72M460 130L484 72M460 130L512 72" stroke-width="5"/></g>
+<g ${FT} font-size="14" text-anchor="middle"><text x="140" y="208">Supporti normali</text><text x="420" y="208">Supporti ad albero</text></g>`,'Gli alberi toccano il pezzo in pochi punti e di solito usano meno materiale. Prima di sceglierli prova a orientare il pezzo per non averne bisogno.')}
 
 <h2>Che cosa cambiare per ottenere che cosa</h2>
 ${table(['Vuoi…','Prova a cambiare','Prezzo da pagare'],[
@@ -1844,6 +1865,10 @@ ${list([
 ])}
 ${esempio('come leggere il confronto',`<p>Valori ipotetici per un fermacavo: A 6,2 g in 24 minuti; B, con strati più sottili, 6,3 g in 41 minuti; C, con una parete in più, 6,9 g in 27 minuti.</p>
 ${list(['B costa 17 minuti in più (+71%) quasi senza cambiare il peso: il tempo dipende dal numero di strati, il materiale no.','C aggiunge 0,7 g (+11%) e 3 minuti: con pareti da 2 mm, una parete in più sostituisce in buona parte il riempimento.','Per un fermacavo da scrivania A basta. C ha senso se il pezzo dovrà essere spostato e urtato spesso.'])}
+${figura('0 0 560 196','Confronto fra tre varianti del fermacavo. Tempo: A 24 minuti, B 41, C 27. Peso: A 6,2 g, B 6,3 g, C 6,9 g.',`
+<g ${FT} font-size="14"><text x="120" y="22">Tempo</text><text x="370" y="22">Peso</text></g>
+${[['A','riferimento',24,6.2],['B','strati più sottili',41,6.3],['C','una parete in più',27,6.9]].map(([n,d,m,g],k)=>{const y=44+k*48;return `<text x="10" y="${y+14}" font-family="Segoe UI,Arial" font-size="15" font-weight="700" fill="#173f39">${n}</text><text x="10" y="${y+31}" font-family="Segoe UI,Arial" font-size="11.5" fill="#38564f">${d}</text><rect x="120" y="${y}" width="${m*4.4}" height="18" rx="9" fill="${k===1?'#c5431e':'#147669'}"/><text x="${126+m*4.4}" y="${y+14}" font-family="Segoe UI,Arial" font-size="13" font-weight="600" fill="#173f39">${m} min</text><rect x="370" y="${y}" width="${g*20}" height="18" rx="9" fill="${k===2?'#c5431e':'#147669'}"/><text x="${376+g*20}" y="${y+14}" font-family="Segoe UI,Arial" font-size="13" font-weight="600" fill="#173f39">${String(g).replace('.',',')} g</text>`}).join('')}
+<path d="M120 34V180M370 34V180" stroke="#1b5549" stroke-width="1.5"/>`,'Valori ipotetici. B allunga molto il tempo senza cambiare il peso; C aggiunge poco materiale e pochi minuti.')}
 <p>I tuoi numeri saranno diversi. Conta il ragionamento: che cosa cambia, di quanto, e se ne vale la pena per l’uso dell’oggetto.</p>`)}
 <h3>Registra le stime dello slicer</h3><p class="small">Inserisci minuti totali. Ad esempio, un’ora e dieci minuti corrispondono a 70 minuti.</p>
 ${['A · C1 di riferimento','B · Strati più sottili','C · Una parete in più','C1-bis · Stesso profilo di A'].map((t,i)=>`<h3>${t}</h3><div class="split">${num('g'+i,'Materiale (g)','',0.001)}${num('t'+i,'Durata (min)','',0.01)}</div>${field('var'+i,'Strato, pareti, riempimento e osservazioni')}`).join('')}
