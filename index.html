@@ -1811,7 +1811,7 @@ function quizBody(i){
  ${session>=0&&(i!==0)?check('sessione'+session,'Ho completato la sessione S'+(session+1)):''}
  <div class="line">${next!==null&&passed(0)?go('m'+next,'Continua · '+titles[next]+' '+icon('arrow'),'main'):''}${go('inizio','Torna al percorso','plain')}</div>`
 }
-const PODCAST={0:{file:'audio/modulo-0.m4a',durata:'15 min'},1:{file:'audio/modulo-1.m4a',durata:'15 min'}};
+const PODCAST={0:{file:'audio/modulo-0.m4a',durata:'15 min'},1:{file:'audio/modulo-1.m4a',durata:'15 min'},2:{file:'audio/modulo-2.m4a',durata:'20 min'}};
 function podcastBlock(i){const p=PODCAST[i];if(!p)return '';return '<div class="podcast noprint"><strong>Ascolta il podcast del capitolo · '+p.durata+'</strong><audio controls preload="none" src="'+p.file+'"></audio><p class="small">Conversazione generata con NotebookLM a partire dal testo di questo modulo. Può contenere semplificazioni o imprecisioni: in caso di dubbio vale il testo scritto.</p></div>'}
 function modulePage(i){
  const contenuto=lessons[i]();
