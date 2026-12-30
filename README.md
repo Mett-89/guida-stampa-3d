@@ -9,6 +9,7 @@ Guida interattiva in italiano per chi parte da zero con la stampa 3D a filamento
 - Si apre dal browser, ed è pensata soprattutto per il **tablet**, in verticale e in orizzontale. Funziona anche su telefono e PC.
 - **I progressi si salvano da soli** nel browser del dispositivo: quiz, spunte, progetti, video visti, diario delle stampe. Per portarli su un altro dispositivo si usano i pulsanti «Esporta progressi» e «Importa progressi».
 - **Più utenti sullo stesso dispositivo**, senza password: dalla pagina «Utenti» si aggiunge un nome o un soprannome e ognuno ha il proprio percorso. Per seguire chi studia altrove, si importa il file dei suoi progressi come nuovo utente. Nomi e dati restano nel browser e non vengono inviati a server.
+- **Podcast dei capitoli teorici**, nella cartella `audio/`: conversazioni generate con NotebookLM a partire dal solo testo di ciascun modulo, in italiano. Si ascoltano dal lettore in cima al modulo e si scaricano solo quando si preme play. Possono contenere semplificazioni: in caso di dubbio vale il testo scritto.
 - Su iPad conviene aggiungere la pagina alla schermata Home, dal menu Condividi di Safari. I progressi salvati da Safari e quelli salvati dall'icona sulla Home possono restare separati.
 - All'apertura la pagina non carica nulla da siti esterni. I video di YouTube si caricano solo quando si preme «Guarda il video», dal dominio `youtube-nocookie.com`.
 

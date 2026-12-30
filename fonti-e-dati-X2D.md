@@ -128,7 +128,15 @@ Tutti i video sono stati verificati il 28/12/2026 con l'endpoint oEmbed di YouTu
 | Il piano gratuito di Onshape è solo per uso non commerciale e rende pubblici i documenti | dedotto (da ricontrollare nella fase 2) | [Prezzi Onshape](https://www.onshape.com/en/pricing) |
 | Plugin QGIS DEMto3D: la versione 4.x richiede QGIS 4, la 3.7 funziona con QGIS 3.30-3.99 | dedotto (da ricontrollare nella fase 2) | [DEMto3D 3.7](https://plugins.qgis.org/plugins/DEMto3D/version/3.7/) |
 
-## 8. Simulazioni ed esercizi
+## 8. Podcast dei capitoli
+
+I file in `audio/` sono generati con Google NotebookLM (Audio Overview, formato «deep dive», in italiano). Per ogni podcast l'unica fonte è il testo del modulo così come appare nella guida, estratto il 30/12/2026. Le istruzioni chiedono di non aggiungere dati tecnici assenti dalla fonte, ma l'audio non è stato riascoltato per intero: eventuali scostamenti dal testo vanno segnalati e prevale il testo scritto. Ricodifica in AAC mono a 48 kbps.
+
+| Modulo | File | Durata |
+|---|---|---|
+| 0 · Sicurezza | `audio/modulo-0.m4a` | 15 min |
+
+## 9. Simulazioni ed esercizi
 
 Consultazione del 29/12/2026. Le quote sono esempi geometrici. Gli schemi mostrano i principi di funzionamento e non riproducono il G-code della stampante.
 

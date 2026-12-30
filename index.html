@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#103d39">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Stampa 3D · Guida alla Bambu Lab X2D</title>
 <style>
@@ -203,6 +203,7 @@ pre.codice{background:#173f39;color:#e9f6f0;border-radius:9px;padding:14px 16px;
 .attivo{display:inline-block;font-size:13px;font-weight:650;background:var(--mint);color:#164c42;border-radius:6px;padding:3px 8px}
 @media print{.laboratorio{background:white;padding:0}.labNav button{display:grid}.laboratorio .art{max-height:60mm}}
 .fdm-lab{text-align:left}.fdm-lab #layers{max-width:620px;margin:6px auto}.fdm-lab #height{font-size:15px;color:var(--soft)}.fdm-lab .line{margin:4px 0 16px}.fdm-lab label{gap:0;border-top:1px solid #b5cfc4;padding-top:12px}.fdm-lab #stadio{font-size:15px}.fdm-lab .meta{margin-top:-9px}.fdm-lab #quotaCorrente{font-size:14px}.fdm-lab output{font-weight:650}.fdm-lab .line button{flex:1 1 auto;padding:10px 12px}.fdm-lab #filo-play{min-width:106px}
+.podcast{border:1px solid var(--edge);background:var(--fog);border-radius:10px;padding:12px 16px;margin:0 0 18px}.podcast strong{display:block;color:var(--teal);margin-bottom:8px}.podcast audio{display:block;width:100%;min-height:44px}.podcast p{margin:8px 0 0}
 .rapidi{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px;font-size:15px}
 .rapidi button{padding:9px 13px;color:var(--teal);font-size:14px}
 .quiz .corretta{box-shadow:inset 0 0 0 1px var(--teal);font-weight:600}
@@ -1810,9 +1811,11 @@ function quizBody(i){
  ${session>=0&&(i!==0)?check('sessione'+session,'Ho completato la sessione S'+(session+1)):''}
  <div class="line">${next!==null&&passed(0)?go('m'+next,'Continua · '+titles[next]+' '+icon('arrow'),'main'):''}${go('inizio','Torna al percorso','plain')}</div>`
 }
+const PODCAST={0:{file:'audio/modulo-0.m4a',durata:'15 min'}};
+function podcastBlock(i){const p=PODCAST[i];if(!p)return '';return '<div class="podcast noprint"><strong>Ascolta il podcast del capitolo · '+p.durata+'</strong><audio controls preload="none" src="'+p.file+'"></audio><p class="small">Conversazione generata con NotebookLM a partire dal testo di questo modulo. Può contenere semplificazioni o imprecisioni: in caso di dubbio vale il testo scritto.</p></div>'}
 function modulePage(i){
  const contenuto=lessons[i]();
- return `${i===0&&isChapter(destinazioneDopoQuiz)&&!passed(0)?box('Hai scelto «'+titles[+destinazioneDopoQuiz.slice(1)]+'»','Prima completa la sicurezza. Dopo il quiz potrai aprire direttamente il capitolo richiesto.','tip'):''}<p class="lede">${goal[i]}</p><div class="rapidi noprint">${act('pratica',i===1?'Prova la simulazione':i===2?'Riconosci i componenti':i===3?'Calcola la scala':i===7?'Ruota il pezzo':'In pratica')}${videos[i]?.length?act('video','Video'):''}${act('quiz','Quiz'+(passed(i)?' · superato':''))}</div><div id="lezione">${contenuto}</div>${box('Errori tipici',mistakes[i])}<div id="video">${videoBlock(i)}</div><section class="quiz" id="quiz">${quizBody(i)}</section>`
+ return `${i===0&&isChapter(destinazioneDopoQuiz)&&!passed(0)?box('Hai scelto «'+titles[+destinazioneDopoQuiz.slice(1)]+'»','Prima completa la sicurezza. Dopo il quiz potrai aprire direttamente il capitolo richiesto.','tip'):''}<p class="lede">${goal[i]}</p>${podcastBlock(i)}<div class="rapidi noprint">${act('pratica',i===1?'Prova la simulazione':i===2?'Riconosci i componenti':i===3?'Calcola la scala':i===7?'Ruota il pezzo':'In pratica')}${videos[i]?.length?act('video','Video'):''}${act('quiz','Quiz'+(passed(i)?' · superato':''))}</div><div id="lezione">${contenuto}</div>${box('Errori tipici',mistakes[i])}<div id="video">${videoBlock(i)}</div><section class="quiz" id="quiz">${quizBody(i)}</section>`
 }
 
 const projects=['C1 · Fermacavo da MakerWorld','C1-bis · Fermacavo su misura','C2 · Etichetta in rilievo','C3 · Vaschetta per cassetto'];
