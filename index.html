@@ -1219,6 +1219,28 @@ ${todo('studio',['Il canale accoglie il cavo e la base poggia per intero sul pia
 ${project(0)}${go('calcolo','Calcola il costo','','calc')}
 <p class="small">Riferimenti · ${link('https://bambulab.com/en/download/studio','Bambu Studio')} · ${link('https://makerworld.com/','MakerWorld')} · ${link('https://creativecommons.org/licenses/?lang=it','Licenze Creative Commons')}</p>`}
 function firstPrint(){return `${warning()}<p>Prima dell’11 gennaio 2027 limitati alla lettura. Usa il manuale della tua configurazione e verifica le regole del luogo in cui ti trovi. Se manca un controllo, rimanda l’avvio.</p>
+<p>La prima stampa non serve a ottenere un fermacavo perfetto. Serve a imparare la sequenza completa, dal file alla macchina spenta, con accanto una persona esperta. Leggi questo modulo prima di andare alla stampante e tienilo aperto sul tablet durante la prova. La modalità stampante riassume i controlli in una lista da spuntare.</p>
+
+<h2>Come si svolge una stampa</h2>
+<p>Dal momento in cui confermi l’invio, la macchina attraversa alcune fasi riconoscibili. Sapere che cosa aspettarti aiuta a distinguere il normale dall’anomalo.</p>
+${table(['Fase','Che cosa vedi','Che cosa fai tu'],[
+ ['Preparazione','Ugello e piatto si scaldano. La macchina può eseguire controlli e calibrazioni automatiche, con movimenti e rumori che non sono ancora la stampa.','Lasci libero il volume di lavoro, segui i messaggi sullo schermo, non apri lo sportello.'],
+ ['Primo strato','L’ugello deposita le prime tracce sul piatto, di solito più lentamente.','Osservi con attenzione: è la fase decisiva.'],
+ ['Crescita','Gli strati si sovrappongono. La testina si muove veloce, con cambi di direzione frequenti.','Controlli a intervalli regolari, senza aprire.'],
+ ['Fine','La testina si allontana, i riscaldatori si spengono, le ventole possono continuare.','Attendi il raffreddamento indicato prima di toccare.']
+])}
+<p>La durata indicata dall’anteprima non comprende la preparazione iniziale né il raffreddamento. Per un pezzo da 25 minuti metti in conto almeno un’ora di presenza alla prima prova.</p>
+
+<h2>Leggere il primo strato</h2>
+<p>Gran parte degli insuccessi si vede nei primi minuti. Per questo il primo strato merita uno sguardo attento, attraverso lo sportello chiuso.</p>
+${table(['Che cosa vedi','Che cosa significa','Che cosa fai'],[
+ ['Tracce affiancate, leggermente schiacciate, che formano una superficie continua.','Distanza e adesione corrette.','Prosegui e controlla periodicamente.'],
+ ['Linee tonde e separate, con spazi fra una e l’altra, che si spostano.','Il materiale non aderisce: piatto sporco, profilo del piatto sbagliato o distanza eccessiva.','Ferma, attendi il raffreddamento, controlla superficie e profilo.'],
+ ['Plastica trascinata, accumuli attorno all’ugello, tracce strappate.','La traccia non resta dove viene deposta.','Ferma subito dal comando. Segnala gli accumuli sull’ugello senza toccarli.'],
+ ['Un angolo che si stacca dopo alcuni strati.','Sollevamento per ritiro (warping) o adesione debole.','Se il pezzo è stabile osserva; se si muove, ferma. Annota lo strato.']
+])}
+<p>Le stampanti Bambu Lab eseguono controlli automatici che riducono gli errori di distanza fra ugello e piatto. Quali passaggi esegua la X2D lo verificherai sul manuale. Le cause più frequenti di un primo strato difettoso restano tre: piatto sporco o con impronte di dita, profilo del piatto diverso da quello montato, materiale sbagliato nel profilo.</p>
+
 <h2>In pratica</h2>${list([
  '<b>Riapri C1.</b> Confronta il file con la macchina davanti a te. Se cambiano bobina, ugello o piatto, aggiorna il profilo e rifai l’anteprima.',
  '<b>Prepara la postazione.</b> Segui i controlli in modalità stampante. Carica il PLA sul principale con la procedura del costruttore. Conferma che il filo sia disponibile e che la macchina sia pronta.',
@@ -1226,9 +1248,26 @@ function firstPrint(){return `${warning()}<p>Prima dell’11 gennaio 2027 limita
  '<b>Osserva il pezzo.</b> Le tracce della base devono restare aderenti e affiancate. Davanti a un distacco interrompi dal comando previsto, attendi l’arresto e il raffreddamento, poi controlla piatto e orientamento.',
  '<b>Rimuovi e prova.</b> Attendi il raffreddamento prescritto. Rimuovi il pezzo secondo le istruzioni della superficie. Verifica i bordi e prova il cavo senza forzare. Completa lo spegnimento, annota l’esito e una sola modifica per la prova successiva.'
 ])}<div class="line">${go('macchina','Modalità stampante','main','printer')}${go('progetti','Registra l’esito','','folder')}</div>
+
+<h2>Valutare il pezzo</h2>
+<p>A pezzo freddo guarda tre aspetti, in quest’ordine.</p>
+${list([
+ '<b>Forma.</b> Base piana, pareti dritte, canale aperto per tutta la lunghezza. Confronta con l’anteprima: ciò che manca nel pezzo ma c’era nell’anteprima indica un problema di stampa, ciò che mancava già nell’anteprima un problema di modello o di profilo.',
+ '<b>Misure.</b> Con il calibro misura la larghezza della gola in due punti e lo spessore di una parete. Confronta con il progetto.',
+ '<b>Funzione.</b> Appoggia il cavo senza forzare. Deve entrare, restare guidato e potersi togliere senza segnare la guaina.'
+])}
+${esempio('una voce del diario che serve davvero',`<p><b>Poco utile:</b> «Fermacavo stampato, quasi bene.»</p>
+<p><b>Utile:</b> «11/01, C1 da MakerWorld, PLA base nero, profilo standard 0,2 mm, ugello principale. Stampa riuscita in 26 minuti contro 24 stimati. Gola progetto 5,4 mm, misurata 5,25 mm. Il cavo da 5,1 mm entra ma sfrega. Prossima prova: gioco 0,3 mm per lato, nient’altro cambiato.»</p>
+${list(['Data, file, materiale e profilo permettono di ripetere la prova.','Le misure trasformano «quasi bene» in un numero: 5,25 − 5,1 = 0,15 mm di gioco totale, poco.','Una sola modifica per la volta successiva rende leggibile il confronto.'])}`)}
+
 <h2>Che cosa vedi?</h2><div class="line">${go('m14','Identifica il difetto con i disegni','main','right')}</div>${details('Angolo sollevato o pezzo che si sposta','<p>Il sollevamento degli angoli (warping) riduce l’adesione. Ferma la prova se il pezzo è instabile. A freddo verifica la pulizia secondo le istruzioni del piatto, la faccia di appoggio e il profilo selezionato.</p>')}
 ${details('Righe separate o plastica trascinata al primo strato','<p>Se il primo strato non aderisce, interrompi la stampa. Ricontrolla sul manuale il posizionamento del piatto e la calibrazione prevista. Non intervenire sull’ugello caldo.</p>')}
 ${details('Fili sottili fra le pareti','<p>I fili fra parti separate (stringing) possono dipendere dall’umidità o dal profilo. Verifica prima la bobina e il profilo. Se il materiale si accumula sulla testina, ferma la prova e segui il manuale.</p>')}
+
+<h2>Tre casi da ragionare</h2>
+${caso(1,'Dopo l’invio la macchina si muove e fa rumore per alcuni minuti, ma non deposita ancora plastica.',`<p>Con ogni probabilità sta eseguendo riscaldamento e controlli preliminari. Non è un guasto. Segui i messaggi sullo schermo e attendi. Se compare un errore, leggilo e chiedi alla persona esperta prima di riprovare.</p>`)}
+${caso(2,'Il fermacavo è uscito bene, ma lo stacchi dal piatto ancora tiepido e si piega leggermente.',`<p>Il PLA tiepido è ancora morbido. Ristampalo e attendi il raffreddamento indicato. Su un piatto flessibile, a pezzo freddo, basta piegare leggermente la lamina perché si stacchi.</p>`)}
+${caso(3,'Il cavo entra a forza e segna la guaina. La gola misurata è 5,2 mm, il cavo 5,1 mm.',`<p>Il gioco totale reale è 0,1 mm: troppo poco. Non scalare tutto il pezzo. Aumenta il gioco nel modello su misura (modulo 5) o stampa i provini del laboratorio 10 per trovare il valore giusto con il tuo materiale.</p>`)}
 ${shot('Primo strato continuo, eventuale angolo sollevato e fermacavo finito accanto al calibro.') }${emergency()}`}
 function builds(){return `${box('Funzione in beta · 29/12/2026','Controlla la '+link(ai,'guida ufficiale di Claude')+' e la disponibilità sul tuo account. Se non hai accesso, usa qui sotto il modello locale. La prova di stampa è ancora da fare.','tip')}
 <p>3D Builds crea un modello modificabile in una finestra di Claude. Descrivi a parole l’oggetto, eventualmente con una foto o uno schizzo, e Claude costruisce un solido che puoi misurare, sezionare, correggere ed esportare per lo slicer. Lo storico delle versioni resta nel progetto, così puoi tornare indietro se una modifica peggiora il risultato.</p>
