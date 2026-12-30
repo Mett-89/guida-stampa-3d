@@ -127,7 +127,7 @@ legend{font-weight:650;padding:0 0 6px;max-width:100%}
 iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:var(--ink)}
 table{border-collapse:collapse;width:100%;text-align:left;font-size:16px;margin-block:15px}
 td,th{border-bottom:1px solid var(--edge);padding:12px 9px;vertical-align:top}
-th{background:var(--fog);color:#224c44}
+th{background:var(--fog);color:#224c44;overflow-wrap:normal}
 td:first-child{font-weight:600;overflow-wrap:normal;min-width:8.5em}
 dl div{padding:15px 0;border-bottom:1px solid var(--edge)}
 dt{font-weight:700;color:var(--teal)}dd{margin:3px 0 0}
@@ -199,7 +199,7 @@ td[data-th]::before{content:attr(data-th) ' · ';font-size:14px;color:var(--soft
 pre.codice{background:#173f39;color:#e9f6f0;border-radius:9px;padding:14px 16px;overflow-x:auto;font:15px/1.5 Consolas,'Courier New',monospace;margin:14px 0}
 #utente{font-size:13px;color:var(--ink);gap:6px;max-width:190px}
 #utente span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.utenti td{vertical-align:middle}.utenti .line{margin:0}
+.utenti td{vertical-align:middle}.utenti .line{margin:0;flex-wrap:nowrap}.utenti button{white-space:nowrap;overflow-wrap:normal}
 .attivo{display:inline-block;font-size:13px;font-weight:650;background:var(--mint);color:#164c42;border-radius:6px;padding:3px 8px}
 @media print{.laboratorio{background:white;padding:0}.labNav button{display:grid}.laboratorio .art{max-height:60mm}}
 .fdm-lab{text-align:left}.fdm-lab #layers{max-width:620px;margin:6px auto}.fdm-lab #height{font-size:15px;color:var(--soft)}.fdm-lab .line{margin:4px 0 16px}.fdm-lab label{gap:0;border-top:1px solid #b5cfc4;padding-top:12px}.fdm-lab #stadio{font-size:15px}.fdm-lab .meta{margin-top:-9px}.fdm-lab #quotaCorrente{font-size:14px}.fdm-lab output{font-weight:650}.fdm-lab .line button{flex:1 1 auto;padding:10px 12px}.fdm-lab #filo-play{min-width:106px}
@@ -558,11 +558,29 @@ function vascaSTL({w,d,h,s,f}){
 }
 const order=[0,1,2,3,6,5,7,8,4,...laboratori.map(l=>l.id)];
 const isChapter=id=>typeof id==='string'&&/^m\d+$/.test(id)&&order.includes(+id.slice(1));
-const tools=[['progetti','folder','Progetti e diario'],['materiali','drop','Quale materiale?'],['calcolo','calc','Costo e durata'],['glossario','book','Glossario'],['dati','save','I miei progressi']];
+const tools=[['progetti','folder','Progetti e diario'],['materiali','drop','Quale materiale?'],['calcolo','calc','Costo e durata'],['glossario','book','Glossario'],['utenti','user','Utenti'],['dati','save','I miei progressi']];
 const routes=['inizio','macchina',...tools.map(t=>t[0]),...order.map(i=>'m'+i)];
 function go(id,txt,cl='',ico=''){return '<button class="'+cl+'" data-go="'+id+'">'+(ico?icon(ico):'')+txt+'</button>'}
 function act(id,txt,cl='',ico=''){return '<button class="'+cl+'" data-act="'+id+'">'+(ico?icon(ico):'')+txt+'</button>'}
-const key='gs3d:percorso:1';
+// Profili locali senza password. Il primo usa la chiave storica, così i progressi già salvati restano validi.
+const indiceProfili='gs3d:profili';
+const chiaveProfilo=id=>id==='p1'?'gs3d:percorso:1':'gs3d:percorso:1:'+id;
+let profili={versione:1,attivo:'p1',elenco:[{id:'p1',nome:'Profilo 1',creato:Date.now(),aggiornato:0}]},key=chiaveProfilo('p1');
+function profiliValidi(o){
+ const obj=v=>v&&Object.getPrototypeOf(v)===Object.prototype;
+ if(!obj(o)||o.versione!==1||!Array.isArray(o.elenco)||!o.elenco.length||o.elenco.length>20)return false;
+ const ids=new Set();
+ for(const u of o.elenco){
+  if(!obj(u)||typeof u.id!=='string'||!/^p\d{1,6}$/.test(u.id)||ids.has(u.id)||typeof u.nome!=='string'||!u.nome.trim()||u.nome.length>40||!Number.isFinite(u.creato)||!Number.isFinite(u.aggiornato))return false;
+  ids.add(u.id)
+ }
+ return ids.has(o.attivo)
+}
+const profilo=()=>profili.elenco.find(u=>u.id===profili.attivo);
+function salvaProfili(){try{localStorage.setItem(indiceProfili,JSON.stringify(profili));return true}catch{return false}}
+const nomePulito=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,40);
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'utente';
+const stessoNome=(a,b)=>a.toLocaleLowerCase('it')===b.toLocaleLowerCase('it');
 const initial=()=>({versione:1,creato:Date.now(),esportato:0,punto:'m0',posizione:0,campi:{},quiz:{},diario:[],fase:0});
 let state=initial(),page='inizio',available=true,savedAt=0,toastTimer,scrollTimer,wake=null;
 let destinazioneDopoQuiz=null;
@@ -578,12 +596,14 @@ function toast(msg){$('toast').textContent=msg;clearTimeout(toastTimer);toastTim
 function storageStatus(){
  const txt=available?'Progressi salvati':'Salvataggio non disponibile';
  $('saved').innerHTML=icon(available?'ok':'alert')+'<span class="wide">'+txt+(savedAt&&Date.now()-savedAt<60000?' · ora':'')+'</span>';
- $('saved').setAttribute('aria-label',txt+'. Apri i miei progressi');$('saved').classList.toggle('bad',!available);
+ $('saved').setAttribute('aria-label',txt+'. Apri i miei progressi');
+ const u=profilo(),chip=$('utente');
+ if(u){chip.hidden=false;chip.innerHTML=icon('user')+'<span class="wide">'+esc(u.nome)+'</span>';chip.setAttribute('aria-label','Utente attivo: '+u.nome+'. Cambia utente')}$('saved').classList.toggle('bad',!available);
  $('alert').innerHTML=!available?'I progressi restano solo in questa scheda. '+go('dati','Esporta una copia','plain'):
  Date.now()-Math.max(state.creato,state.esportato)>604800000?'È passata una settimana. '+act('export','Esporta progressi','plain'):'';
 }
 function save(){
- if(available){try{localStorage.setItem(key,JSON.stringify(state));savedAt=Date.now()}catch{available=false}}
+ if(available){try{localStorage.setItem(key,JSON.stringify(state));savedAt=Date.now();const u=profilo();if(u){u.aggiornato=savedAt;salvaProfili()}}catch{available=false}}
  storageStatus()
 }
 const val=(k,d='')=>state.campi[k]??d;
@@ -661,6 +681,7 @@ function home(){
  <p>Impara a usare la Bambu Lab X2D. In sei sessioni prepari due modelli da confrontare alla prima stampa.</p>
  ${start?go('m0','Inizia dalla sicurezza '+icon('arrow'),'hot'):act('resume','Riprendi da dove eri '+icon('arrow'),'hot')}
  <span class="trail">${start?'4 h 45 – 5 h · Teoria e PC':('Riparti da '+(titles[+resume.slice(1)]||'Sicurezza'))}</span></div>${cover()}</section>
+ <div class="line">${icon('user')}<span>Utente · <b>${esc(profilo().nome)}</b></span>${go('utenti','Cambia o aggiungi','plain','right')}</div>
  <div class="spread"><h2>Il mio percorso</h2><span class="meta" style="align-self:end;margin-bottom:16px" id="sessionCount"></span></div>
  <p class="meta">29 dicembre 2026 – 10 gennaio 2027 · Spunta una sessione quando hai finito l’esercizio. La barra in alto conta i quiz superati nei moduli da 0 a 7.</p>
  <div class="agenda">${sessions.map(([t,d,time,ids],i)=>`<div class="session ${ids.includes(next)?'next':''}"><button data-go="m${ids.find(n=>!passed(n))??ids[0]}"><span class="code">S${i+1}</span><span><strong>${t}</strong><small>${d}</small></span><span class="time">${time} min</span>${icon(locked('m'+ids[0])?'lock':'right')}</button>${check('sessione'+i,'','','Sessione '+(i+1)+' completata')}</div>`).join('')}</div>
@@ -1403,7 +1424,7 @@ async function awake(){
 }
 document.addEventListener('visibilitychange',awake);
 function deviceHelp(){return '<p>Il salvataggio vale per questo browser, dispositivo e indirizzo. Per cambiare dispositivo esporta il file JSON e importalo nell’altro browser. Conservane una copia periodica. Non c’è sincronizzazione automatica.</p><p>Su iPad, da Safari scegli Condividi → Aggiungi alla schermata Home. I dati dell’icona Home e quelli di Safari possono restare separati. Esporta prima di cambiare.</p>'}
-function dataPage(){return `${deviceHelp()}<h2>Trasferisci i progressi</h2><p>Il file include risposte, spunte, progetti, video segnati, diario e punto di lettura. Contiene anche le tue note. Conservalo in un luogo privato.</p>
+function dataPage(){return `<p class="meta">Utente attivo · <b>${esc(profilo().nome)}</b> · ${go('utenti','Gestisci gli utenti','plain','right')}</p>${deviceHelp()}<h2>Trasferisci i progressi</h2><p>Il file include risposte, spunte, progetti, video segnati, diario e punto di lettura. Contiene anche le tue note. Conservalo in un luogo privato.</p>
  <div class="line">${act('export','Esporta progressi','main','save')}${act('import','Importa progressi')}</div>
  <input id="upload" type="file" accept=".json,application/json" hidden><div id="fileStatus" role="status"></div>
  <p class="meta" id="lastExport">${state.esportato?'Ultima esportazione · '+date(state.esportato):'Nessuna esportazione ancora eseguita.'}</p>
@@ -1414,7 +1435,7 @@ function download(name,data,type='application/json'){
 }
 function exportState(backup=false){
  const name=backup?'copia-prima-importazione':'progressi-stampa-3d';
- const now=Date.now();download(localDate()+'-'+name+'-'+now+'.json',JSON.stringify({...state,esportato:backup?state.esportato:now},null,2));
+ const now=Date.now(),nome=profilo().nome;download(localDate()+'-'+name+'-'+slug(nome)+'-'+now+'.json',JSON.stringify({...state,esportato:backup?state.esportato:now,profilo:{nome}},null,2));
  if(!backup){state.esportato=now;save();if($('lastExport'))$('lastExport').textContent='Esportazione richiesta · '+date(now);toast('Controlla il file JSON nei download.')}
 }
 async function importState(file){
@@ -1433,6 +1454,88 @@ async function importState(file){
    available=true;state=data;save();render('inizio');toast('Progressi importati.')
   }
  }catch{status.textContent='File non valido o oltre 5 MB. Seleziona un JSON esportato dalla guida. I progressi sono invariati.'}
+}
+function leggiStato(id){
+ if(id===profili.attivo)return state;
+ try{const raw=localStorage.getItem(chiaveProfilo(id));if(raw===null)return initial();const d=JSON.parse(raw);return valid(d)?d:null}catch{return null}
+}
+function sintesi(s){
+ const ok=i=>(s.quiz[i]?.migliore||0)>=4;
+ return {moduli:[0,1,2,3,4,5,6,7].filter(ok).length,lab:laboratori.filter(l=>ok(l.id)).length,sessioni:sessions.filter((_,i)=>s.campi['sessione'+i]===true).length}
+}
+function caricaStato(){
+ available=true;state=initial();
+ try{const raw=localStorage.getItem(key);if(raw!==null){const d=JSON.parse(raw);if(!valid(d))throw Error();state=d}else save()}catch{available=false}
+}
+function usaProfilo(id){
+ if(id===profili.attivo||!profili.elenco.some(u=>u.id===id))return;
+ position();save();
+ profili.attivo=id;salvaProfili();key=chiaveProfilo(id);caricaStato();destinazioneDopoQuiz=null;
+ navigate('inizio');toast('Ora studi come '+profilo().nome+'.')
+}
+function nuovoProfilo(nome,dati=null){
+ if(profili.elenco.length>=20){toast('Su questo dispositivo puoi avere al massimo 20 utenti.');return null}
+ const id='p'+(Math.max(...profili.elenco.map(u=>+u.id.slice(1)))+1),ora=Date.now();
+ try{localStorage.setItem(chiaveProfilo(id),JSON.stringify(dati||initial()))}catch{toast('Spazio o permessi insufficienti. Nessun utente aggiunto.');return null}
+ profili.elenco.push({id,nome,creato:ora,aggiornato:dati?(dati.esportato||ora):ora});salvaProfili();return id
+}
+function eliminaProfilo(id){
+ const u=profili.elenco.find(x=>x.id===id);if(!u||profili.elenco.length<2)return;
+ if(!confirm('Eliminare «'+u.nome+'» e tutti i suoi progressi su questo dispositivo? Prima verrà scaricata una copia.'))return;
+ const s=leggiStato(id);
+ if(s)download(localDate()+'-copia-'+slug(u.nome)+'.json',JSON.stringify({...s,profilo:{nome:u.nome}},null,2));
+ try{localStorage.removeItem(chiaveProfilo(id))}catch{}
+ profili.elenco=profili.elenco.filter(x=>x.id!==id);
+ if(id===profili.attivo){profili.attivo=profili.elenco[0].id;key=chiaveProfilo(profili.attivo);caricaStato()}
+ salvaProfili();render('utenti');toast('Utente eliminato. Controlla la copia nei download.')
+}
+async function importaUtente(file){
+ if(!file)return;
+ let d;
+ try{if(file.size>5000000)throw Error();d=JSON.parse(await file.text());if(!valid(d))throw Error()}
+ catch{toast('File non valido o oltre 5 MB. Seleziona un JSON esportato dalla guida.');return}
+ const nome=nomePulito(d.profilo?.nome)||'Utente importato',uguale=profili.elenco.find(u=>stessoNome(u.nome,nome));
+ if(!uguale){if(nuovoProfilo(nome,d)){render('utenti');toast('Aggiunto l’utente '+nome+'.')}return}
+ if(uguale.id===profili.attivo){toast('Il file ha il nome dell’utente attivo. Per sostituire i tuoi progressi usa «I miei progressi».');return}
+ if(!confirm('Aggiornare i progressi di «'+uguale.nome+'» con questo file? I dati attuali di quell’utente saranno sostituiti.'))return;
+ try{localStorage.setItem(chiaveProfilo(uguale.id),JSON.stringify(d))}catch{toast('Spazio o permessi insufficienti. Dati invariati.');return}
+ uguale.aggiornato=d.esportato||Date.now();salvaProfili();render('utenti');toast('Progressi di '+uguale.nome+' aggiornati.')
+}
+function azioneUtente(a){
+ if(a==='utente-nuovo'){
+  const nome=nomePulito($('nuovoNome').value);
+  if(!nome){toast('Scrivi un nome o un soprannome.');$('nuovoNome').focus();return}
+  if(profili.elenco.some(u=>stessoNome(u.nome,nome))){toast('Esiste già un utente con questo nome.');return}
+  const id=nuovoProfilo(nome);if(id)usaProfilo(id);return
+ }
+ if(a==='utente-rinomina'){
+  const nome=nomePulito($('nomeUtente').value);
+  if(!nome){toast('Il nome non può restare vuoto.');return}
+  if(profili.elenco.some(u=>u.id!==profili.attivo&&stessoNome(u.nome,nome))){toast('Esiste già un utente con questo nome.');return}
+  profilo().nome=nome;salvaProfili();render('utenti');toast('Nome aggiornato.');return
+ }
+ if(a==='utente-importa'){$('uploadUtente').click();return}
+ if(a.startsWith('utente-usa-')){usaProfilo(a.slice(11));return}
+ if(a.startsWith('utente-elimina-'))eliminaProfilo(a.slice(15))
+}
+function usersPage(){
+ const righe=profili.elenco.map(u=>{
+  const s=leggiStato(u.id),r=s&&sintesi(s),att=u.id===profili.attivo;
+  return [esc(u.nome)+(att?' <span class="attivo">Attivo</span>':''),r?r.moduli+' su 8':'Dati non leggibili',r?r.lab+' su '+laboratori.length:'—',r?r.sessioni+' su 6':'—',u.aggiornato?date(u.aggiornato):'—',
+   '<div class="line">'+(att?'':act('utente-usa-'+u.id,'Usa','main'))+(profili.elenco.length>1?act('utente-elimina-'+u.id,'Elimina','plain'):'')+'</div>']
+ });
+ return `<p class="lede">Ogni utente ha il proprio percorso. Quiz, spunte, progetti e diario restano separati. Scegli chi sta studiando prima di cominciare.</p>
+ ${box('Nessuna password','Chiunque usi questo browser può aprire, modificare o eliminare i profili. Nomi e progressi restano su questo dispositivo e la guida non li invia a nessun server. Basta un nome o un soprannome.')}
+ <div class="utenti">${table(['Utente','Moduli','Laboratori','Sessioni','Ultimo salvataggio','Azioni'],righe)}</div>
+ <h2>Aggiungi un utente</h2>
+ <div class="split"><label class="field">Nome o soprannome<input id="nuovoNome" maxlength="40" autocomplete="off" enterkeyhint="done"></label><div style="align-self:end">${act('utente-nuovo','Aggiungi e usa','main','user')}</div></div>
+ <h2>Rinomina l’utente attivo</h2>
+ <div class="split"><label class="field">Nome<input id="nomeUtente" maxlength="40" autocomplete="off" value="${esc(profilo().nome)}"></label><div style="align-self:end">${act('utente-rinomina','Salva il nome')}</div></div>
+ <h2>Segui i progressi di altre persone</h2>
+ <p>Chi studia su un altro dispositivo esporta il proprio file da «I miei progressi» e te lo invia. Importalo qui e comparirà nella tabella come nuovo utente. Se esiste già un utente con lo stesso nome, la guida chiede se aggiornarlo. Così segui l’avanzamento di un gruppo senza account né server.</p>
+ <div class="line">${act('utente-importa','Importa come utente','','save')}${go('dati','Esporta i miei progressi','plain','right')}</div>
+ <input id="uploadUtente" type="file" accept=".json,application/json" hidden>
+ <p class="small">Il file contiene anche le note e il diario della persona. Conservalo in un luogo privato e cancellalo quando non serve più.</p>`
 }
 function csv(){
  const quote=s=>'"'+(/^[\s]*[=+\-@]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
@@ -1480,7 +1583,7 @@ function render(id,top=0){
  nav();storageStatus();
  const title=isMod?titles[i]:id==='macchina'?'Modalità stampante':tools.find(t=>t[0]===id)?.[2]||'Il mio percorso';
  document.title=title+' · Stampa 3D con la X2D';
- const pages={macchina:machine,progetti:projectsPage,calcolo:calc,glossario:glossary,dati:dataPage,materiali:()=>chooser()+'<div class="line">'+go('m6','Apri la tabella dei materiali','plain','right')+'</div>'};
+ const pages={macchina:machine,progetti:projectsPage,calcolo:calc,glossario:glossary,dati:dataPage,utenti:usersPage,materiali:()=>chooser()+'<div class="line">'+go('m6','Apri la tabella dei materiali','plain','right')+'</div>'};
  const label=isMod?'Modulo '+i+(i>=9?' · Laboratorio':i===8?' · Facoltativo':i===4?' · Prova pratica':' · Sessione S'+(sessions.findIndex(r=>r[3].includes(i))+1)):'Strumenti';
  $('page').innerHTML=id==='inizio'?home():`<article class="topic"><div class="crumb">${go('inizio','Il mio percorso','plain')}${icon('right')}${label}</div><h1 tabindex="-1">${title}</h1>${isMod?modulePage(i):pages[id]()}</article>`;
  refresh();if($('nozzle')){showNozzle(val('lato')==='destro');parteX2D()};if($('search'))filterGloss();awake();
@@ -1512,7 +1615,8 @@ document.addEventListener('input',e=>{
  const i=+page.slice(1);state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';$('quizState').textContent=state.quiz[i].r.filter(x=>x>=0).length+' risposte su 5';save()
  }
 });
-document.addEventListener('change',e=>{if(e.target.id==='upload'){importState(e.target.files[0]);e.target.value=''}});
+document.addEventListener('change',e=>{if(e.target.id==='upload'){importState(e.target.files[0]);e.target.value=''}if(e.target.id==='uploadUtente'){importaUtente(e.target.files[0]);e.target.value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nuovoNome')azioneUtente('utente-nuovo');if(e.key==='Enter'&&e.target.id==='nomeUtente')azioneUtente('utente-rinomina')});
 function grade(retry){
  const i=+page.slice(1),q=state.quiz[i];
  if(!q||q.r.includes(-1)){
@@ -1533,6 +1637,7 @@ document.addEventListener('click',async e=>{
  }
  if(b.dataset.go){navigate(b.dataset.go);return}
  const a=b.dataset.act;if(!a)return;
+ if(a.startsWith('utente-')){azioneUtente(a);return}
  if(a.startsWith('parte-')){parteX2D(a.slice(6));return}
  if(/^(sintomo-|verifica-|diagnosi-)/.test(a)){azioneDiagnosi(a);return}
  if(a?.startsWith('prevedi-')){state.campi.previsione=a.slice(-1);rispostaFilo();save();return}
@@ -1596,7 +1701,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('posFilo
 let toClose=[];
 window.addEventListener('beforeprint',()=>{toClose=[...document.querySelectorAll('details:not([open])')];toClose.forEach(el=>el.open=true)});
 window.addEventListener('afterprint',()=>toClose.forEach(el=>el.open=false));
-try{const raw=localStorage.getItem(key);if(raw!==null){const data=JSON.parse(raw);if(!valid(data))throw Error();state=data}else save()}catch{available=false}
+try{const raw=localStorage.getItem(indiceProfili);if(raw!==null){const d=JSON.parse(raw);if(profiliValidi(d))profili=d}else salvaProfili()}catch{}
+key=chiaveProfilo(profili.attivo);caricaStato();
 $('menu').innerHTML=icon('menu');
 const inizio=location.hash.slice(1)||'inizio';
 if('scrollRestoration' in history)history.scrollRestoration='manual';
