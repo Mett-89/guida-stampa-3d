@@ -1587,63 +1587,74 @@ function videoBlock(i){return videos[i]?.length?`<h2>Video di approfondimento</h
 // Domanda, risposta, due alternative, motivazione. L’ordine delle scelte è stabile anche dopo il ripristino.
 const quiz=[
 [
- ['L’aspirazione prevista è ferma. Che cosa fai?','Rimando la stampa','Uso solo PLA','Riduco il tempo di stampa','Il materiale e la durata non sostituiscono il controllo delle emissioni.'],
- ['Una traccia si solleva mentre la testina si muove.','Fermo la stampa dal comando e attendo condizioni sicure','Premo la traccia con il dito','La tengo giù con una spatola','Utensili e mani devono restare fuori dalla zona in movimento.'],
- ['Vedi fumo. Qual è la priorità?','Allontanare le persone, dare l’allarme e chiamare il 112 al sicuro','Fotografare il guasto','Aprire la camera per guardare','La sicurezza delle persone precede la verifica tecnica.'],
- ['Quando puoi staccare il pezzo?','Dopo arresto e raffreddamento secondo il manuale','Quando appare il 100%','Appena finisce l’ultimo strato','Il piano può restare caldo anche a lavoro concluso.'],
- ['Il quiz superato basta per usare una macchina condivisa?','Servono formazione pratica e autorizzazioni previste','Sì, per piccoli oggetti','Sì, se la macchina ha una videocamera','Il quiz serve a controllare le conoscenze teoriche.']
+ ['L’aspirazione prevista per il locale è ferma. Che cosa fai?','Rimando la stampa','Stampo solo PLA, che emette meno','Tengo aperto lo sportello per controllare','Il filtro della macchina non sostituisce la ventilazione del locale.'],
+ ['La stampante lavora 6 ore al giorno, 5 giorni alla settimana, 48 settimane l’anno. Ogni quanto si cambia il filtro a carboni da 1.440 ore?','Circa ogni anno','Circa ogni tre anni','Circa ogni mese','6 × 5 × 48 = 1.440 ore di stampa all’anno.'],
+ ['Quale sezione della scheda di sicurezza indica da che temperatura il materiale si decompone?','La 10, stabilità e reattività','La 2, identificazione dei pericoli','La 7, manipolazione e immagazzinamento','La sezione 10 descrive decomposizione e prodotti che si possono liberare.'],
+ ['L’anteprima indica 3 h 40 min. Sono le 15:00 e devi uscire alle 18:00.','Non la avvio e la riprogrammo','La avvio e la seguo dalla telecamera','La avvio e la fermo quando esco','Finirebbe alle 18:40, raffreddamento escluso. La telecamera non sostituisce il presidio.'],
+ ['Vedi fumo uscire dalla macchina. Qual è la priorità?','Allontanare le persone, dare l’allarme e chiamare il 112 al sicuro','Aprire lo sportello per capire la causa','Fotografare il guasto per segnalarlo','La sicurezza delle persone precede qualsiasi verifica tecnica.']
 ],[
- ['Che cosa fa lo slicer?','Calcola i percorsi per strati','Asciuga il filamento','Misura il piatto reale','Lo slicer traduce la geometria in percorsi.'],
- ['Quanti strati uniformi da 0,2 mm servono per 4 mm?','20','8','40','Dividi 4 per 0,2.'],
- ['Dove si deposita la prima traccia del modello senza supporti?','Sul piatto','Sulla bobina','Dentro il tubo','La prima traccia deve aderire alla superficie di stampa.'],
- ['Che cosa spinge il filo?','L’estrusore','Il piatto','Il filtro','Il meccanismo di trascinamento alimenta la zona calda.'],
- ['A parità di altezza, cosa cambia dimezzando lo strato?','Raddoppia il numero di strati uniformi','Raddoppia il peso','Si dimezza l’altezza del pezzo','Si modifica la suddivisione verticale del modello.']
+ ['Quanti strati servono per un cubo alto 20 mm con strato da 0,2 mm?','100','40','200','20 ÷ 0,2 = 100 strati.'],
+ ['Una stampa richiede 60 g di PLA da 1,75 mm. Circa quanti metri di filo consuma?','Circa 20 m','Circa 60 m','Circa 2 m','Un metro di filo PLA pesa circa 3 g: 60 ÷ 3 = 20 m.'],
+ ['Parete inclinata di 45° dalla verticale, strato 0,2 mm, traccia 0,42 mm. Quanta traccia resta in appoggio?','Circa metà, 0,22 mm','Tutta la traccia','Quasi niente, 0,02 mm','Lo spostamento per strato è 0,2 × tan 45° = 0,2 mm: restano 0,42 − 0,2 = 0,22 mm.'],
+ ['Perché non usi il G-code preparato per la stampante di un amico?','Contiene movimenti e temperature di quella macchina','È scritto in un’altra lingua','Contiene solo i colori del modello','Si riparte dal modello e si rifà lo slicing con il profilo della X2D.'],
+ ['Una mensolina a L dovrà reggere un piccolo peso. Come la appoggi sul piatto?','Sdraiata, con le tracce lungo la L','In piedi, per occupare meno spazio','È indifferente','In piedi il carico tende a separare gli strati proprio nell’angolo.']
 ],[
- ['Qual è l’ugello principale visto di fronte?','Sinistro','Destro','Dipende dal colore','Il principale è collegato all’estrusione diretta.'],
- ['Quale ugello scegli qui per il TPU?','Solo il principale','Solo l’ausiliario','Uno qualsiasi','Il percorso diretto è quello previsto per il flessibile in questa guida.'],
- ['Quanto spazio raggiungono entrambi gli ugelli?','235,5 × 256 × 256 mm','256 × 256 × 260 mm','260 × 260 × 260 mm','La zona comune è più piccola del volume del principale.'],
- ['A cosa serve l’AMS?','Alimentare automaticamente il filamento','Estrarre i fumi','Calcolare gli strati','L’AMS gestisce le bobine compatibili.'],
- ['Come tratti un modello riservato?','Verifico i canali locali autorizzati','Lo carico online con un nome diverso','Lo invio tramite link pubblico','Cambiare il nome non protegge la geometria del modello.']
+ ['Quale ugello usi per il TPU sulla X2D?','Il principale, a sinistra','L’ausiliario, a destra','Uno qualsiasi dei due','L’estrusione diretta del principale controlla bene il filo morbido.'],
+ ['Vaschetta 240 × 180 mm con supporti in un secondo materiale sull’ausiliario. Come procedi?','La ruoto di 90° per stare nei 235,5 mm comuni','La scalo al 95%','Non si può stampare','Ruotata occupa 180 mm in X e 240 in Y, dentro la zona comune ai due ugelli.'],
+ ['Hai una bobina di TPU generico e l’AMS 2 Pro. Dove la carichi?','Sulla bobina esterna, verso il principale','Nell’AMS, dopo averla asciugata','Nell’AMS, sull’ausiliario','Il TPU generico non passa dall’AMS. Solo la variante «TPU for AMS» è prevista.'],
+ ['Che cosa smette di funzionare in modalità solo LAN?','App Bambu Handy, funzioni cloud e cronologia','La stampa inviata da Bambu Studio in rete locale','Lo schermo della stampante','La rete locale resta attiva: si disattivano i servizi online del produttore.'],
+ ['Perché l’estrusione diretta è adatta ai filamenti morbidi?','Il tratto fra la spinta e l’ugello è breve','Scalda il filo a temperature più alte','Usa sempre un ugello più grande','In un tubo lungo il filo morbido si comprime come una molla.']
 ],[
- ['Che cosa ricontrolli aprendo un 3MF scaricato?','Macchina, ugello, piatto e materiale','Solo il colore','Solo la durata','Il progetto può contenere impostazioni di un’altra stampante.'],
- ['Come orienti un canale a U?','Base sul piatto, gola in alto','In bilico su un bordo','Con l’apertura sul piatto','L’apertura verso l’alto evita di coprire il vuoto.'],
- ['Dove leggi grammi e durata stimati?','In anteprima dopo lo slicing','Nella licenza del file','Nel nome del modello','Il calcolo dipende dal profilo scelto.'],
- ['Una gola da 5 mm scalata al 110% diventa…','5,5 mm','5,1 mm','6 mm','Moltiplica 5 per 1,10.'],
- ['Prima di ridistribuire una modifica cosa controlli?','La licenza dell’autore','Le dimensioni della bobina','Il numero di download','Le condizioni di riuso variano da modello a modello.']
+ ['Un fermacavo dichiarato di 30 mm compare lungo 1,18 mm. Che cosa è successo?','Era in pollici: scalo del 2.540%','Era in centimetri: scalo del 1.000%','Il modello è difettoso','30 ÷ 1,18 ≈ 25,4, i millimetri in un pollice.'],
+ ['Che cosa contiene un 3MF in più rispetto a un STL?','Colori, piatti e impostazioni di stampa','La cronologia completa del CAD','Il G-code già pronto per ogni stampante','L’STL descrive solo la superficie. Il 3MF è un contenitore di progetto.'],
+ ['Un modello ha licenza CC BY-NC. Puoi vendere le stampe?','No, NC vieta l’uso commerciale','Sì, se citi l’autore','Sì, se modifichi il modello','BY chiede di citare l’autore, NC esclude l’uso commerciale.'],
+ ['Come orienti il fermacavo a U sul piatto?','Base sul piatto, gola in alto','Gola rivolta verso il piatto','Appoggiato sul fianco','Tutta la base aderisce e nessuna parte resta sospesa.'],
+ ['L’anteprima indica 18 g di PLA. La bobina costa 20 € per 1.000 g. Quanto costa il materiale?','0,36 €','3,60 €','0,18 €','18 ÷ 1.000 × 20 = 0,36 €.']
 ],[
- ['Il piatto montato è diverso dal profilo.','Correggo il profilo e ricalcolo','Proseguo ugualmente','Cambio solo il colore','Il profilo influenza l’adesione.'],
- ['Che cosa osservi nei primi strati?','Tracce affiancate e aderenti','Solo il tempo residuo','La finitura superiore','La base condiziona la stabilità del pezzo.'],
- ['Il pezzo si muove sul piatto.','Interrompo e attendo l’arresto','Lo tengo con le dita','Aumento la velocità','Un pezzo libero può interferire con la testina.'],
- ['Che cosa indica lo stringing?','Fili fra parti separate','Base più ampia','Fori nel piatto','Verifica profilo e umidità della bobina.'],
- ['Come valuti C1?','Provo il cavo senza forzare e registro l’esito','Controllo solo il colore','Lo provo sul piatto ancora caldo','La prova funzionale va fatta a freddo.']
+ ['Dopo l’invio la macchina si muove e fa rumore, ma non deposita plastica.','Probabilmente si scalda ed esegue i controlli: seguo i messaggi','La fermo, è un guasto','Apro lo sportello per controllare','La preparazione precede il primo strato e non è ancora la stampa.'],
+ ['Al primo strato vedi linee tonde, separate, che si spostano.','Adesione insufficiente: fermo e controllo piatto e profilo','È normale nei primi minuti','Aumento la velocità','Le tracce corrette sono affiancate, schiacciate e ferme.'],
+ ['Il piatto montato è diverso da quello del profilo.','Correggo il profilo e rifaccio l’anteprima','Proseguo ugualmente','Cambio solo il colore del filamento','Dal tipo di piatto dipendono temperatura e adesione.'],
+ ['La gola stampata misura 5,25 mm, il cavo 5,1 mm. Qual è il gioco totale reale?','0,15 mm','0,30 mm','0,075 mm','5,25 − 5,1 = 0,15 mm, da dividere fra i due lati.'],
+ ['Quale voce del diario aiuta a migliorare la prova successiva?','File, materiale, profilo, misure e una modifica da provare','«Fermacavo quasi bene»','Solo la data della stampa','Con dati ripetibili e una modifica alla volta il confronto è leggibile.']
 ],[
- ['Che cosa rende verificabile la richiesta?','Quote, funzione, materiale e vincoli','Solo un aggettivo','Una foto senza scala','Una misura reale consente il confronto.'],
- ['Quanto deve misurare la gola con cavo da 5 mm e gioco 0,2 mm per lato?','5,4 mm','5,2 mm','4,8 mm','Aggiungi due volte il gioco.'],
- ['Che cosa dimostra una simulazione?','Una stima da verificare','La sicurezza garantita del pezzo','La resistenza esatta di ogni strato','Le condizioni di stampa influenzano il risultato.'],
- ['Che cosa esporti per continuare un solido in FreeCAD?','STEP','Un’immagine','Il solo G-code','Lo STEP conserva la geometria del solido senza cronologia.'],
- ['Dopo aver esportato il 3MF cosa fai?','Controllo misure e strati nello slicer','Lo mando subito in stampa','Elimino il modello originale','Controlla sempre scala, orientamento e profilo.']
+ ['Che cosa rende verificabile una richiesta a 3D Builds?','Funzione, misure, gioco, produzione e controlli','Un aggettivo come «robusto» o «carino»','Una foto senza riferimento di scala','Ogni dato si può poi controllare con Measure o Section.'],
+ ['Letture 4,9, 5,0 e 5,1 mm, gioco 0,2 mm per lato. Quanto è larga la gola?','5,5 mm','5,4 mm','5,2 mm','Si parte dalla lettura maggiore: 5,1 + 2 × 0,2 = 5,5 mm.'],
+ ['Il primo modello ha la gola stretta e gli spigoli vivi. Come procedi?','Correggo prima la gola, poi gli spigoli, verificando ogni volta','Chiedo tutte le modifiche insieme','Ricomincio da capo con una nuova richiesta','Una modifica per volta permette di capire l’effetto di ciascuna.'],
+ ['Devi condividere un pezzo riservato. Quale formato scegli?','STL o 3MF, perché lo STEP può conservare parti eliminate','Sempre STEP','Il file del progetto con la cronologia','La guida di Claude segnala i dati residui nello STEP.'],
+ ['Lo stress test dice che il supporto di una mensola per libri regge. Che cosa concludi?','È una stima: per un pezzo portante serve una verifica esperta','Il pezzo è sicuro','Basta raddoppiare il riempimento','Le simulazioni non considerano giunti, urti e debolezza fra gli strati.']
 ],[
- ['Portasapone soggetto a spruzzi, al riparo dal sole?','PETG con drenaggio','PLA vicino al termosifone','Supporto solubile','Un PETG adatto è un punto di partenza per un oggetto rigido esposto a spruzzi.'],
- ['Piedino morbido per un oggetto leggero?','TPU sul principale','PLA seta','TPU generico sull’ausiliario','Il TPU è flessibile. Verifica il grado.'],
- ['Fermacavo rigido su scrivania asciutta?','PLA base','PVA solubile','Serve sempre nylon','Il PLA è adatto al primo esercizio in interno.'],
- ['Pezzo per un’auto al sole?','Verifico temperature reali e proprietà','Scelgo PLA solo per il colore','Basta aumentare il riempimento','L’infill non elimina la deformazione termica.'],
- ['Quale informazione serve prima di essiccare una bobina?','Tempo e temperatura della specifica variante','Solo il colore','La larghezza del pezzo','Ogni formulazione richiede condizioni appropriate.']
+ ['Il PLA della tabella ha una temperatura di deformazione di 57 °C. Lo usi per un supporto in auto al sole?','No, rischia di deformarsi: serve un materiale più resistente al calore','Sì, con il riempimento al 100%','Sì, se il filamento è bianco','Un’auto al sole d’estate può superare quella temperatura.'],
+ ['Portasapone soggetto a spruzzi, al riparo dal sole?','PETG con fori di drenaggio','PLA seta','TPU 85A','Il PETG è un buon punto di partenza per un oggetto rigido esposto all’acqua.'],
+ ['Che cosa indica la sigla 95A su una bobina di TPU?','La durezza Shore','La temperatura dell’ugello','Il diametro del filo','Più alto il numero, più rigido il materiale.'],
+ ['Una bobina rimasta aperta per settimane dà bollicine, scoppiettii e più fili. Che cosa fai?','Asciugo la bobina e ristampo lo stesso provino','Alzo subito la temperatura dell’ugello','Cambio profilo e piatto insieme','L’umidità è l’ipotesi principale. Cambia una sola cosa per prova.'],
+ ['Vuoi stampare una ciotola per le crocchette del gatto.','La escludo: è un contatto con alimenti','La stampo in PETG','La stampo in PLA e la lavo bene','La composizione del filamento non basta a dimostrare l’idoneità del pezzo.']
 ],[
- ['Come isoli l’effetto dell’altezza di strato?','Cambio solo quel parametro','Cambio anche ugello e profilo','Riduco la scala del pezzo','Una variabile per volta rende leggibile il confronto.'],
- ['Che cosa sono le pareti?','I perimetri del pezzo','Il riempimento centrale','Le basi dei supporti','I contorni definiscono i gusci esterni.'],
- ['Perché il riempimento cambia poco il peso di una parete sottile?','Può restare poco spazio fra i perimetri','Lo slicer ignora la plastica','Il colore compensa il peso','Controlla lo spazio interno in anteprima.'],
- ['Che cosa fanno i supporti?','Sostengono zone sospese','Aumentano il volume di stampa','Asciugano la bobina','Vanno previsti in base a geometria e orientamento.'],
- ['Come confronti il consumo di due orientamenti?','Leggo il totale con supporti e scarti','Uso solo l’altezza','Uso solo i minuti','L’anteprima tiene conto dei percorsi aggiuntivi.']
+ ['Vuoi un fermacavo più robusto sui fianchi con poco materiale in più.','Aggiungo una parete','Porto il riempimento dal 15 al 30%','Abbasso l’altezza dello strato','Una parete in più rinforza il guscio, dove si concentra lo sforzo.'],
+ ['La superficie superiore mostra buchi e il reticolo in trasparenza.','Aggiungo strati pieni sopra','Tolgo una parete','Attivo i supporti ad albero','Gli strati pieni superiori devono coprire il riempimento.'],
+ ['Che cosa ottieni abbassando lo strato su un fermacavo a pareti verticali?','Molto più tempo e poca differenza estetica','Un pezzo molto più robusto','Meno materiale','Gli strati sottili convengono su superfici curve o inclinate.'],
+ ['Un’etichetta lunga e sottile si solleva agli angoli.','Provo una tesa (brim)','Sposto la cucitura sul retro','Cambio il motivo del riempimento','La tesa aumenta la superficie di contatto del primo strato.'],
+ ['Come confronti le prove A, B e C?','Cambio un solo parametro per prova partendo da A','Cambio tutto e tengo il risultato migliore','Confronto solo il colore dei pezzi','Una variabile per volta rende leggibile il confronto.']
 ],[
- ['Dove collochi il testo in rilievo?','Sulla faccia superiore','Nel vuoto sopra la base','Fuori dal piatto','Il testo deve unirsi al corpo.'],
- ['Quanto è alta una base da 2 mm con rilievo da 1 mm?','3 mm','2 mm','1 mm','Le due altezze si sommano.'],
- ['Che cosa usi per centrare la parola?','Allineamento','Velocità','Essiccazione','Allinea le forme prima di raggrupparle.'],
- ['Quando ha senso cambiare colore?','Al primo strato delle lettere','A metà della base per forza','Dopo la fine','Controlla la quota in anteprima.'],
- ['Come verifichi lettere troppo sottili?','Scorro i percorsi nell’anteprima','Aumento il prezzo della bobina','Cambio il nome al file','Se parti del testo spariscono, ingrandisci i tratti.']
+ ['Che cosa fa una forma impostata come foro, raggruppata con un solido?','Toglie materiale dove lo tocca','Aggiunge materiale trasparente','Crea un supporto provvisorio','Raggruppa applica i fori ai solidi selezionati.'],
+ ['Cilindro di 12 mm con foro centrale di 4,5 mm. Quanto è spessa la parete?','3,75 mm','7,5 mm','4,5 mm','(12 − 4,5) ÷ 2 = 3,75 mm.'],
+ ['Base alta 2 mm, strato 0,2 mm. In quale strato iniziano le lettere?','Nell’undicesimo','Nel decimo','Nel secondo','La base occupa 2 ÷ 0,2 = 10 strati.'],
+ ['Con un ugello da 0,4 mm, quale tratto minimo serve per due contorni affiancati?','Circa 0,85 mm','Circa 0,2 mm','Circa 0,4 mm','2 × 0,42 ≈ 0,85 mm.'],
+ ['In anteprima la base c’è, ma le lettere mancano. Che cosa controlli?','Che il testo tocchi la base e sia raggruppato','La temperatura dell’ugello','Il colore della bobina','Un testo sospeso non si unisce alla base.']
 ]];
 for(const lab of laboratori){
  const i=lab.id;
  lessons[i]=lab.corpo;goal[i]=lab.obiettivo;mistakes[i]=lab.errore;quiz[i]=lab.domande
+}
+const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:1,10:1,14:1};
+// Quando le domande di un quiz cambiano, le risposte salvate non valgono più. Si conserva il miglior risultato.
+const versioneQuiz=i=>VERSIONI_QUIZ[i]||1;
+function migraQuiz(s){
+ let cambiato=false;
+ if(!s.quizV||Object.getPrototypeOf(s.quizV)!==Object.prototype){s.quizV={};cambiato=true}
+ for(const k of Object.keys(s.quiz)){
+  if((s.quizV[k]??1)!==versioneQuiz(+k)){s.quiz[k].r=Array(5).fill(-1);s.quiz[k].valutato=false;s.quizV[k]=versioneQuiz(+k);cambiato=true}
+ }
+ return cambiato
 }
 function correct(i,j){return (i*2+[1,2,0,2,1][j])%3}
 function score(i,q){return q.r.filter((x,j)=>x===correct(i,j)).length}
@@ -1756,7 +1767,7 @@ async function importState(file){
   $('cancelImport').onclick=()=>status.replaceChildren();
   $('confirmImport').onclick=()=>{
    try{localStorage.setItem(key,JSON.stringify(data))}catch{status.textContent='Spazio o permessi insufficienti. I dati attuali sono invariati.';return}
-   available=true;state=data;save();render('inizio');toast('Progressi importati.')
+   available=true;state=data;migraQuiz(state);save();render('inizio');toast('Progressi importati.')
   }
  }catch{status.textContent='File non valido o oltre 5 MB. Seleziona un JSON esportato dalla guida. I progressi sono invariati.'}
 }
@@ -1770,7 +1781,7 @@ function sintesi(s){
 }
 function caricaStato(){
  available=true;state=initial();
- try{const raw=localStorage.getItem(key);if(raw!==null){const d=JSON.parse(raw);if(!valid(d))throw Error();state=d}else save()}catch{available=false}
+ try{const raw=localStorage.getItem(key);if(raw!==null){const d=JSON.parse(raw);if(!valid(d))throw Error();state=d;if(migraQuiz(state))save()}else save()}catch{available=false}
 }
 function usaProfilo(id){
  if(id===profili.attivo||!profili.elenco.some(u=>u.id===id))return;
@@ -1917,7 +1928,7 @@ document.addEventListener('input',e=>{
  if(k==='filtro')$('matTable').innerHTML=matTable();
  refresh();save()
  }else if(j!==undefined){
- const i=+page.slice(1);state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};state.quiz[i].r[+j]=+el.value;$('score').textContent='';$('quizState').textContent=state.quiz[i].r.filter(x=>x>=0).length+' risposte su 5';save()
+ const i=+page.slice(1);state.quiz[i]??={r:Array(5).fill(-1),valutato:false,migliore:0};(state.quizV??={})[i]=versioneQuiz(i);state.quiz[i].r[+j]=+el.value;$('score').textContent='';$('quizState').textContent=state.quiz[i].r.filter(x=>x>=0).length+' risposte su 5';save()
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='upload'){importState(e.target.files[0]);e.target.value=''}if(e.target.id==='uploadUtente'){importaUtente(e.target.files[0]);e.target.value=''}});
