@@ -138,6 +138,7 @@ I file in `audio/` sono generati con Google NotebookLM (Audio Overview, formato 
 | 1 · Come funziona la FDM | `audio/modulo-1.m4a` | 15 min |
 | 2 · Conoscere la X2D | `audio/modulo-2.m4a` | 20 min |
 | 3 · Bambu Studio e MakerWorld | `audio/modulo-3.m4a` | 21 min |
+| 4 · Prima stampa guidata | `audio/modulo-4.m4a` | 27 min |
 
 ## 9. Simulazioni ed esercizi
 
