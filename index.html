@@ -1523,9 +1523,54 @@ function deltas(){
  const diff=(v,b)=>Number.isFinite(v+b)?(v>b?'+':'')+fmt(v-b):'Da compilare';
  $('delta').innerHTML=table(['Confronto','Differenza in g','Differenza in minuti'],['B − A','C − A','C1-bis − A'].map((s,i)=>[s,...raw[i+1].map((n,j)=>diff(n,raw[0][j]))]))
 }
-function tinkercad(){return `<h2>In pratica</h2><p>Apri ${link('https://www.tinkercad.com/learn/designs','Tinkercad')} e crea un nuovo progetto 3D. Per questa prova scegli una parola breve, per esempio «CAVI».</p>
+function tinkercad(){return `<p>Tinkercad è un programma di modellazione 3D gratuito che funziona nel browser: serve solo un account. Si costruisce combinando forme semplici, come cubi, cilindri e testi, che si sommano o si sottraggono. Non ha la precisione parametrica di FreeCAD, ma per etichette, distanziali, piccoli contenitori e supporti è spesso il modo più rapido per passare da un’idea a un file. Questo modulo è facoltativo: lo usi per realizzare C2, un’etichetta in rilievo per un cassetto.</p>
+
+<h2>L’idea di base: solidi e fori</h2>
+<p>In Tinkercad ogni forma può essere un <b>solido</b> o un <b>foro</b>. Un solido aggiunge materiale. Un foro, mostrato trasparente e a righe, toglie materiale a ciò che tocca. Il comando <b>Raggruppa</b> (Group) unisce le forme selezionate in un oggetto solo e applica i fori.</p>
+${esempio('un distanziale forato',`${list([
+ 'Trascina un cilindro solido: diametro 12 mm, altezza 8 mm.',
+ 'Trascina un cilindro e trasformalo in foro: diametro 4,5 mm, altezza 10 mm, più alto del primo perché attraversi tutto.',
+ 'Seleziona entrambi e allineali al centro, sia in larghezza sia in profondità.',
+ 'Raggruppa: ottieni un anello con un foro passante di 4,5 mm e una parete di (12 − 4,5) ÷ 2 = 3,75 mm.'
+])}<p>Se il foro fosse alto quanto il cilindro, con le facce esattamente sovrapposte, potrebbe restare una pellicola sottilissima. Farlo un po’ più alto evita il problema.</p>`)}
+
+<h2>L’interfaccia in breve</h2>
+${table(['Elemento','Che cosa fa'],[
+ ['Piano di lavoro','La griglia su cui appoggi le forme, come il piatto della stampante.'],
+ ['Pannello delle forme','A destra: forme di base, testo, e la scelta fra solido e foro.'],
+ ['Maniglie','I quadratini sulla forma: trascinandoli cambi le dimensioni. Cliccando sul numero puoi scrivere il valore esatto.'],
+ ['Cubo di visualizzazione','In alto a sinistra: ruota la vista o passa a vista frontale, laterale e dall’alto.'],
+ ['Allinea (Align)','Centra o allinea i bordi di più forme selezionate.'],
+ ['Piano di lavoro locale (Workplane)','Sposta temporaneamente la griglia su una faccia, per esempio sopra la base, così le nuove forme ci si appoggiano.'],
+ ['Righello (Ruler)','Mostra le distanze dal punto scelto e permette di inserire posizioni esatte.'],
+ ['Passo della griglia','In basso a destra: di quanto si spostano le forme a ogni trascinamento. Per pezzi piccoli conviene un passo fine.']
+])}
+
+<h2>Progettare un testo che si stampi bene</h2>
+<p>Un testo in rilievo è fatto di tratti sottili. Se un tratto è più stretto di quanto l’ugello riesca a depositare, nell’anteprima sparisce o diventa una linea irregolare.</p>
+${esempio('quanto devono essere spessi i tratti',`${list([
+ 'Con un ugello da 0,4 mm la traccia è larga circa 0,42 mm.',
+ 'Perché una lettera abbia due contorni affiancati servono almeno 2 × 0,42 ≈ 0,85 mm di tratto.',
+ 'Con un carattere alto 8 mm i tratti di molti caratteri normali sono intorno a 1 mm: vanno bene.',
+ 'Con un carattere alto 4 mm i tratti scendono sotto 0,5 mm: in anteprima alcune lettere spariranno. Usa un carattere più grande o in grassetto.'
+])}<p>Valuta la leggibilità sull’anteprima di Bambu Studio, non sullo schermo di Tinkercad: il modello mostra la forma ideale, l’anteprima mostra quello che la macchina riuscirà a depositare.</p>`)}
+${esempio('il cambio di colore alle lettere',`<p>Base alta 2 mm, lettere in rilievo di 1 mm, strato di 0,2 mm.</p>
+${list(['La base occupa 2 ÷ 0,2 = 10 strati.','Le lettere cominciano all’undicesimo strato, alla quota di 2,0–2,2 mm.','Il rilievo occupa 1 ÷ 0,2 = 5 strati: le lettere finiscono a 3 mm, l’altezza totale.','In anteprima, nel cursore degli strati, il cambio di colore va inserito all’inizio dell’undicesimo strato.'])}
+<p>Con un solo colore il conto serve comunque: ti dice in quale strato controllare che le lettere partano attaccate alla base.</p>`)}
+
+<h2>In pratica</h2><p>Apri ${link('https://www.tinkercad.com/learn/designs','Tinkercad')} e crea un nuovo progetto 3D. Per questa prova scegli una parola breve, per esempio «CAVI».</p>
 ${list(['Trascina un parallelepipedo sul piano di lavoro. Imposta come esempio 60 × 20 × 2 mm.','Porta il piano di lavoro sulla faccia superiore. Aggiungi un testo solido, riduci le dimensioni fino a lasciare un margine su tutti i bordi e imposta 1 mm di rilievo.','Centra il testo sulla base usando l’allineamento. Verifica il contatto in vista laterale, poi raggruppa i solidi.','Esporta la selezione in STL. In Bambu Studio controlla l’ingombro complessivo di 60 × 20 × 3 mm e guarda dove iniziano le lettere.','Usa un solo colore per il provino. Con un AMS configurato, come esercizio facoltativo, prova in anteprima un cambio colore al primo strato delle lettere e controlla le assegnazioni.'])}
-${todo('c2',['Nell’anteprima vedo il fondo pieno e il testo unito.','Ho salvato C2-etichetta.3mf.'])}${project(2)}`}
+<p>Per montare l’etichetta puoi aggiungere sul retro due fori per un biadesivo sottile, oppure lasciare il retro piano. Evita fori passanti piccoli vicino al testo: indeboliscono una base già sottile.</p>
+
+<h2>Dopo Tinkercad</h2>
+<p>Tinkercad è adatto finché il pezzo si descrive con forme semplici e poche misure. Quando devi cambiare spesso una quota e vuoi che il resto si adatti da solo, come la vaschetta del laboratorio 9, passa a FreeCAD. Quando vuoi descrivere il pezzo a parole e verificarlo con sezioni e misure, usa Claude 3D Builds del modulo 5. I tre strumenti esportano tutti file che Bambu Studio apre allo stesso modo.</p>
+
+<h2>Tre casi da ragionare</h2>
+${caso(1,'Nell’anteprima la base è corretta, ma le lettere non compaiono: al loro posto c’è il vuoto.',`<p>Il testo probabilmente è sospeso: non tocca la base o è stato esportato separato. In Tinkercad controlla in vista laterale che il testo appoggi sulla base o vi entri di pochi decimi, poi raggruppa ed esporta di nuovo.</p>`)}
+${caso(2,'L’etichetta stampata si legge male: le lettere «e» e «a» sono chiuse.',`<p>Gli spazi interni delle lettere sono troppo piccoli rispetto alla traccia. Ingrandisci il testo o scegli un carattere con forme più aperte. Controlla in anteprima prima di ristampare.</p>`)}
+${caso(3,'Il distanziale con foro da 4,5 mm non entra sulla vite da 4 mm.',`<p>I fori stampati tendono a uscire più stretti del disegno, perché le tracce si allargano un poco verso l’interno. Misura il foro reale con il calibro, aumenta il diametro di qualche decimo e ristampa un provino corto prima del pezzo intero.</p>`)}
+${todo('c2',['Nell’anteprima vedo il fondo pieno e il testo unito.','Ho salvato C2-etichetta.3mf.'])}${project(2)}
+<p class="small">Riferimenti · ${link('https://www.tinkercad.com/learn/designs','Tinkercad · lezioni introduttive')} · ${link('https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135','Prusa · progettare per la stampa 3D')}</p>`}
 const lessons=[safety,fdm,x2d,studio,firstPrint,builds,materialLesson,params,tinkercad];
 const videos=[
  [],
