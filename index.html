@@ -276,9 +276,9 @@ const laboratori=[
  errore:'Se la tasca è profonda quanto il pezzo, il fondo scompare. In sezione verifica il fondo e lo spessore di entrambe le pareti prima di esportare.',corpo:cad,
  domande:[
  ['Quanto è larga la vaschetta con spazio di 90 mm e margine di 1 mm su ogni lato?','88 mm','89 mm','92 mm','Sottrai due volte il margine.'],
- ['Quale operazione trasforma il rettangolo chiuso in un blocco?','Estrusione (Pad)','Tasca (Pocket)','Allineamento della vista','L’estrusione aggiunge materiale lungo una direzione.'],
  ['Blocco alto 24 mm e fondo da 2 mm. Quanto è profonda la tasca?','22 mm','20 mm','24 mm','La profondità è l’altezza esterna meno lo spessore del fondo.'],
- ['Dopo aver allargato solo il rettangolo esterno cosa controlli?','Lo spessore rimasto sulle pareti','La velocità della stampante','Il colore della bobina','Se il rettangolo interno non segue quello esterno, cambiano gli spessori.'],
+ ['Che cosa indica uno schizzo completamente vincolato?','Ogni linea ha posizione e misure definite','Lo schizzo è già stato esportato in STL','Lo schizzo ha almeno una quota','Una linea che si sposta ancora trascinandola indica un vincolo mancante.'],
+ ['Vaschetta 90 × 60 × 24 mm con pareti e fondo di 2 mm. Qual è la capacità interna?','Circa 106 cm³','Circa 130 cm³','Circa 24 cm³','86 × 56 × 22 ≈ 105.950 mm³, cioè circa 106 cm³.'],
  ['Quale file conservi per modificare i vincoli in FreeCAD?','Il progetto FCStd','Solo il file STL','Una foto della vaschetta','Il progetto conserva schizzi e operazioni modificabili.']
  ]},
  {id:10,titolo:'Misure e giochi',sintesi:'Confronta tre provini e trasferisci il gioco scelto al fermacavo.',tempo:'25 min',
@@ -462,6 +462,27 @@ function cad(){
  return `<h2>Dal rettangolo al solido</h2>
  <p>Un disegno quotato indica quanto deve misurare un oggetto. In FreeCAD puoi fare in modo che le quote guidino direttamente la forma. Se hai già disegnato in 2D, il passaggio nuovo è decidere cosa deve restare fisso quando cambi una dimensione.</p>
  <p>Per esempio, quando allarghi una vaschetta vuoi mantenere lo stesso spessore delle pareti. Il contorno esterno e quello interno dovranno quindi crescere insieme. È il principio del <b>modello parametrico</b>.</p>
+
+ <h2>Parametrico o a mesh?</h2>
+ <p>Un file STL, o un modello di Tinkercad esportato, descrive una superficie fatta di triangoli. Puoi scalarla o deformarla, ma non sa quali misure contano. Un modello parametrico conserva invece la <b>storia delle operazioni</b>: uno schizzo con le sue quote, un’estrusione di una certa altezza, una tasca di una certa profondità. Se cambi una quota, FreeCAD ricalcola le operazioni nell’ordine e il pezzo si aggiorna.</p>
+ ${table(['Aspetto','Mesh (STL)','Parametrico (FreeCAD)'],[
+  ['Che cosa contiene','Triangoli della superficie','Schizzi, quote, vincoli e operazioni'],
+  ['Cambiare una misura','Scala o deforma tutto','Modifica solo la quota scelta'],
+  ['Spessori','Cambiano se scali','Restano quelli impostati'],
+  ['Quando conviene','Stampare un modello finito','Progettare pezzi da adattare e riprovare']
+ ])}
+
+ <h2>Schizzi e vincoli</h2>
+ <p>Uno schizzo è un disegno 2D su un piano. Le linee tracciate a mano libera sono solo una prima approssimazione: diventano precise con i <b>vincoli</b>. Ce ne sono di due tipi.</p>
+ ${list([
+  '<b>Vincoli geometrici.</b> Orizzontale, verticale, coincidente, simmetrico, parallelo. Dicono come le linee stanno fra loro, senza numeri.',
+  '<b>Vincoli dimensionali.</b> Lunghezze, distanze, raggi. Sono le quote del disegno.'
+ ])}
+ <p>Quando ogni linea ha posizione e misura definite, lo schizzo è <b>completamente vincolato</b> e FreeCAD lo segnala. Una linea che si sposta ancora trascinandola indica un vincolo mancante: con una modifica successiva potrebbe muoversi in modo imprevisto. Centrare il rettangolo sull’origine con un vincolo di simmetria è un buon modo per ancorarlo.</p>
+ ${esempio('le misure della vaschetta di partenza',`<p>Vano libero nel cassetto 92 × 62 mm, margine 1 mm per lato, altezza 24 mm, pareti e fondo 2 mm.</p>
+ ${list(['Esterno: 92 − 2 × 1 = 90 mm e 62 − 2 × 1 = 60 mm. Vaschetta 90 × 60 × 24 mm.','Interno: 90 − 2 × 2 = 86 mm e 60 − 2 × 2 = 56 mm.','Profondità della tasca: 24 − 2 = 22 mm.','Capacità: 86 × 56 × 22 ≈ 105.950 mm³, cioè circa 106 cm³.','Plastica, se il guscio fosse pieno: 90 × 60 × 24 − 105.950 ≈ 23.650 mm³. Con il PLA, al massimo circa 29 g.'])}
+ <p>Sono gli stessi numeri del configuratore qui sotto con i valori di esempio.</p>`)}
+
  <h2>In pratica</h2>
  <p>Misura la larghezza e la profondità dello spazio disponibile in più punti e usa i valori minori. Scegli un’altezza che lasci libero il movimento del cassetto. Inizia dai valori di esempio, poi inserisci le tue misure.</p>
  <section class="laboratorio" aria-label="Configuratore della vaschetta">
@@ -483,6 +504,25 @@ function cad(){
  '<b>Modifica controllata.</b> Cambia una quota del primo schizzo e controlla che cosa è rimasto fermo. Se hai inserito due valori indipendenti, aggiorna anche il secondo rettangolo. Per legarli usa un’espressione nella quota interna, pari alla corrispondente dimensione esterna meno due volte la parete.',
  '<b>Esportazione.</b> Conserva il progetto FCStd. Seleziona il risultato finale del corpo, esportalo come STL e controlla nello slicer il fondo, le pareti e l’apertura. Confronta le dimensioni con il file della guida.'
  ])}
+
+ <h2>Le espressioni: far dipendere una quota da un’altra</h2>
+ <p>Nelle caselle delle quote di FreeCAD puoi scrivere un’espressione invece di un numero, cominciando con il segno uguale. La quota interna diventa così «larghezza esterna meno due pareti» e si aggiorna da sola. Per un pezzo con molte misure conviene raccoglierle in un foglio di calcolo (Spreadsheet) dentro il progetto, dare un nome a ogni cella, per esempio <i>parete</i> o <i>vano_x</i>, e richiamarle nelle quote.</p>
+ ${esempio('due vaschette affiancate nello stesso cassetto',`<p>Vuoi dividere il vano di 92 mm in due vaschette uguali, affiancate.</p>
+ ${list(['Ogni vaschetta dispone di 92 ÷ 2 = 46 mm di vano.','Con margine di 1 mm per lato, ciascuna è larga 46 − 2 = 44 mm. Fra le due resta un gioco totale di 2 mm.','Interno: 44 − 2 × 2 = 40 mm.','In un modello con le espressioni cambi solo il vano da 92 a 46 mm: larghezza esterna e interna si aggiornano da sole.'])}
+ <p>Senza espressioni dovresti correggere a mano due quote e, se ne dimentichi una, le pareti cambierebbero spessore.</p>`)}
+
+ <h2>Progettare pensando alla stampa</h2>
+ ${list([
+  '<b>Pareti.</b> 2 mm corrispondono a circa quattro-cinque tracce da 0,42 mm: abbastanza per una vaschetta rigida. Sotto 1,2 mm il pezzo diventa fragile e alcune zone possono restare sottili.',
+  '<b>Fondo.</b> Stampato sul piatto, è la parte più regolare. Uno smusso di mezzo millimetro sul bordo inferiore esterno aiuta a compensare il primo strato che tende ad allargarsi.',
+  '<b>Raccordi interni.</b> Un raggio fra fondo e pareti interne rende la vaschetta più facile da pulire e più resistente agli angoli. In FreeCAD si aggiunge con Raccordo (Fillet) dopo la tasca.',
+  '<b>Orientamento.</b> Fondo sul piatto, apertura in alto: nessun supporto, pareti verticali.'
+ ])}
+
+ <h2>Tre casi da ragionare</h2>
+ ${caso(1,'Hai allargato la vaschetta di 10 mm cambiando la quota esterna, ma la parete sinistra ora è spessa 7 mm.',`<p>Il rettangolo interno non dipendeva da quello esterno: è rimasto fermo e la differenza si è scaricata su una parete. Lega la quota interna con un’espressione, oppure centra entrambi i rettangoli sull’origine con vincoli di simmetria.</p>`)}
+ ${caso(2,'Dopo la tasca, in anteprima la vaschetta non ha fondo.',`<p>La tasca è profonda quanto il pezzo o è impostata come taglio passante. Imposta la profondità a altezza meno fondo, 22 mm nell’esempio, e controlla in sezione prima di esportare.</p>`)}
+ ${caso(3,'Il cassetto ha il fondo leggermente curvo e la vaschetta balla.',`<p>Misura la freccia, cioè di quanto il fondo si abbassa al centro. Se è minima, quattro piedini sottili agli angoli appoggiano meglio di un fondo piano intero. Si aggiungono con una piccola estrusione dalla faccia inferiore.</p>`)}
  ${todo('cad',['Ho controllato che il rettangolo sia vincolato.','La tasca lascia il fondo previsto.','Ho confrontato i due modelli in anteprima.'])}
  ${project(3)}<p class="small">Fonti · FreeCAD, ${link('https://www.freecad.org/news/tutorial-on-view-parameters/','quote nello schizzo')} e ${link('https://www.freecad.org/news/tutorial-multiple-operations-from-a-single-sketch/','operazioni di estrusione e tasca')}.</p>`
 }
@@ -1645,7 +1685,7 @@ for(const lab of laboratori){
  const i=lab.id;
  lessons[i]=lab.corpo;goal[i]=lab.obiettivo;mistakes[i]=lab.errore;quiz[i]=lab.domande
 }
-const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:1,10:1,14:1};
+const VERSIONI_QUIZ={0:2,1:2,2:2,3:2,4:2,5:2,6:2,7:2,8:2,9:2,10:1,14:1};
 // Quando le domande di un quiz cambiano, le risposte salvate non valgono più. Si conserva il miglior risultato.
 const versioneQuiz=i=>VERSIONI_QUIZ[i]||1;
 function migraQuiz(s){
