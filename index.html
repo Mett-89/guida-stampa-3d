@@ -1417,18 +1417,68 @@ ${caso(3,'Il gancio di un asciugamano in PLA, in bagno vicino alla doccia, dopo 
 ${source('https://blog.bambulab.com/introducing-bambu-lab-pla-pure-a-filament-made-for-printing-where-you-live/','Bambu Lab · limiti della dichiarazione sul materiale')}
 <p class="small">Altri riferimenti · ${link('https://wiki.bambulab.com/en/ams-2-pro/manual/drying-function','Essiccazione con AMS 2 Pro')} · ${link('https://help.prusa3d.com/it/article/essiccare-il-filamento_332086','Prusa · essiccare il filamento')}</p>
 <div class="line">${go('calcolo','Calcola il costo al kg e al pezzo','','calc')}</div>`}
-function params(){return `<h2>In pratica</h2><p>Apri C1 in Bambu Studio. Parti dal profilo del filamento. Conferma l’ugello principale e l’orientamento con la gola aperta verso l’alto. A ogni modifica ricalcola il piatto.</p>
+function params(){return `<p>Un profilo di processo raccoglie decine di impostazioni, ma per i primi progetti ne contano poche. Questo modulo spiega che cosa fa ciascuna, quanto pesa su tempo, materiale e resistenza, e come confrontarle in modo ordinato con il file di C1. Il principio resta quello visto nei moduli precedenti: parti dal profilo del produttore e cambia una sola cosa per volta.</p>
+
+<h2>I parametri che contano davvero</h2>
+${table(['Parametro','Che cosa regola','Effetto tipico'],[
+ ['Altezza dello strato','Lo spessore di ogni fetta.','Più sottile: superfici inclinate più lisce, stampa più lunga.'],
+ ['Pareti (perimetri)','Quanti contorni affiancati formano il bordo.','Più pareti: pezzo più robusto sui fianchi, più materiale.'],
+ ['Strati pieni sopra e sotto','Quanti strati compatti chiudono il pezzo.','Troppo pochi: la superficie superiore mostra buchi o il reticolo sottostante.'],
+ ['Riempimento: percentuale','Quanto volume interno è occupato.','Più alto: pezzo più pesante e rigido, stampa più lunga.'],
+ ['Riempimento: motivo','La forma del reticolo, per esempio a griglia o giroide.','Cambia resistenza nelle varie direzioni e aspetto in controluce.'],
+ ['Supporti','Strutture provvisorie sotto le parti sospese.','Più materiale e tempo, segni sulle superfici di contatto.'],
+ ['Tesa (brim)','Un bordo sottile attorno al primo strato.','Più aderenza per pezzi piccoli, alti o con angoli che si sollevano.'],
+ ['Cucitura (seam)','Il punto dove ogni perimetro comincia e finisce.','Una piccola linea verticale visibile: si può spostare sul retro.']
+])}
+<p>Temperature, raffreddamento e velocità di estrusione appartengono al profilo del filamento: per ora non toccarli. Velocità e accelerazioni sono già calibrate dal produttore per la macchina.</p>
+
+<h3>Altezza dello strato</h3>
+<p>È il parametro con l’effetto più visibile sulla superficie e sui tempi. Con strati più sottili i gradini delle superfici inclinate si riducono, come calcolato nel modulo 1. Il numero di strati però aumenta nella stessa proporzione. Su un pezzo fatto soprattutto di pareti verticali, come il fermacavo, la differenza estetica è piccola, mentre il tempo cresce molto. Gli strati sottili convengono su cupole, scritte in rilievo, curve dolci.</p>
+
+<h3>Pareti o riempimento?</h3>
+<p>Quando un pezzo deve essere più robusto, la tentazione è alzare il riempimento. Spesso conviene invece aggiungere una parete: lo sforzo si concentra sul guscio esterno, e una parete in più rinforza proprio quella zona. Il riempimento serve soprattutto a sostenere le superfici superiori e a irrigidire l’interno.</p>
+${esempio('una parete in più o il doppio del riempimento?',`<p>Riprendi il cubo di 20 mm del modulo 1: 2 pareti, riempimento al 15%, circa 2,75 cm³ di PLA, cioè 3,4 g.</p>
+${table(['Variante','Calcolo semplificato','Volume','Peso'],[
+ ['Riferimento','2 pareti, 15%','circa 2,75 cm³','circa 3,4 g'],
+ ['3 pareti, 15%','Guscio da 1,26 mm per lato. L’area interna scende a circa 306 mm².','circa 3,22 cm³','circa 4,0 g (+17%)'],
+ ['2 pareti, 30%','Il riempimento raddoppia da circa 0,93 a 1,85 cm³.','circa 3,68 cm³','circa 4,6 g (+34%)']
+])}
+<p>Raddoppiare il riempimento costa il doppio del materiale in più rispetto a una parete aggiuntiva, ma irrigidisce soprattutto l’interno. Per resistere a urti e pressioni sui fianchi, la parete in più rende di più. Sono stime geometriche: i numeri dello slicer saranno un po’ diversi, ma il confronto regge.</p>`)}
+
+<h3>Supporti: normali o ad albero</h3>
+<p>Bambu Studio propone supporti <b>normali</b>, che crescono in verticale come colonne sotto la zona sospesa, e supporti <b>ad albero</b> (tree), che salgono con pochi rami e si allargano solo vicino al pezzo. Gli alberi usano spesso meno materiale e si staccano meglio dalle superfici curve. In entrambi i casi il primo tentativo resta lo stesso: cambiare orientamento per non averne bisogno. Il laboratorio qui sotto mostra perché il fermacavo non ne richiede, se appoggiato sulla base.</p>
+
+<h2>Che cosa cambiare per ottenere che cosa</h2>
+${table(['Vuoi…','Prova a cambiare','Prezzo da pagare'],[
+ ['Superfici curve più lisce','Altezza dello strato più bassa','Più tempo'],
+ ['Un pezzo più robusto sui fianchi','Una parete in più','Un po’ più di materiale e tempo'],
+ ['Un pezzo più leggero e veloce','Riempimento più basso, se non regge carichi','Minore rigidità interna'],
+ ['Una superficie superiore senza buchi','Uno o due strati pieni in più sopra','Poco tempo in più'],
+ ['Meno angoli sollevati','Una tesa (brim)','Un bordo da togliere a pezzo freddo'],
+ ['Una cucitura meno visibile','Posizione della cucitura sul retro','Nessuno, se il retro non si vede']
+])}
+
+<h2>In pratica</h2><p>Apri C1 in Bambu Studio. Parti dal profilo del filamento. Conferma l’ugello principale e l’orientamento con la gola aperta verso l’alto. A ogni modifica ricalcola il piatto.</p>
 ${list([
  '<b>Prova A · riferimento.</b> Registra le impostazioni del profilo e il totale dell’anteprima. Le pareti sono i contorni esterni. Il riempimento interno (infill) è la struttura fra i contorni.',
  '<b>Prova B · strati.</b> Scegli un’altezza di strato inferiore fra quelle compatibili. Mantieni le altre impostazioni di A. Osserva i gradini sulle superfici inclinate.',
  '<b>Prova C · pareti.</b> Riparti da A, aumenta di una unità i perimetri e controlla se nelle pareti sottili resta spazio per il riempimento.',
  '<b>Variante C1-bis.</b> Con le impostazioni di A, confronta il modello su misura. Verifica che il canale sia aperto lungo tutta la lunghezza.'
 ])}
+${esempio('come leggere il confronto',`<p>Valori ipotetici per un fermacavo: A 6,2 g in 24 minuti; B, con strati più sottili, 6,3 g in 41 minuti; C, con una parete in più, 6,9 g in 27 minuti.</p>
+${list(['B costa 17 minuti in più (+71%) quasi senza cambiare il peso: il tempo dipende dal numero di strati, il materiale no.','C aggiunge 0,7 g (+11%) e 3 minuti: con pareti da 2 mm, una parete in più sostituisce in buona parte il riempimento.','Per un fermacavo da scrivania A basta. C ha senso se il pezzo dovrà essere spostato e urtato spesso.'])}
+<p>I tuoi numeri saranno diversi. Conta il ragionamento: che cosa cambia, di quanto, e se ne vale la pena per l’uso dell’oggetto.</p>`)}
 <h3>Registra le stime dello slicer</h3><p class="small">Inserisci minuti totali. Ad esempio, un’ora e dieci minuti corrispondono a 70 minuti.</p>
 ${['A · C1 di riferimento','B · Strati più sottili','C · Una parete in più','C1-bis · Stesso profilo di A'].map((t,i)=>`<h3>${t}</h3><div class="split">${num('g'+i,'Materiale (g)','',0.001)}${num('t'+i,'Durata (min)','',0.01)}</div>${field('var'+i,'Strato, pareti, riempimento e osservazioni')}`).join('')}
 <div id="delta" aria-live="polite"></div>${laboratorioPosa()}<p>Ruota temporaneamente il modello con l’apertura in basso. Nell’anteprima cerca il primo strato che deve scavalcare il vuoto. I supporti aggiungono materiale sotto le parti sospese. Le superfici di contatto possono richiedere rifinitura. Ripristina la posizione iniziale prima di salvare.</p>
 <p>Per valutare il riempimento fai un’altra anteprima modificando solo la percentuale. Se il peso cambia poco, guarda quanto volume interno rimane fra le pareti. Con due ugelli verifica lo spazio comune di 235,5 × 256 × 256 mm. Con TPU usa solo il principale.</p>
-<div class="line">${go('calcolo','Calcola costo e ora di fine','','calc')}</div>`}
+
+<h2>Tre casi da ragionare</h2>
+${caso(1,'La superficie superiore di una vaschetta mostra il reticolo del riempimento in trasparenza e qualche piccolo buco.',`<p>Gli strati pieni superiori non bastano a coprire il riempimento. Aggiungi uno o due strati pieni sopra, senza toccare altro, e confronta. Alzare il riempimento aiuterebbe anche, ma con più materiale e senza capire quale fosse il problema.</p>`)}
+${caso(2,'Un’etichetta lunga e sottile si solleva agli angoli durante la stampa.',`<p>Pezzo con poca area di contatto e angoli lontani dal centro: prova una tesa (brim), lasciando invariato il resto. Controlla prima anche piatto e pulizia, come visto nel modulo 4. Dopo la stampa, togli la tesa a pezzo freddo.</p>`)}
+${caso(3,'Per avere un fermacavo «più bello» hai abbassato lo strato, alzato il riempimento e aggiunto due pareti. La stampa è triplicata e il pezzo non sembra diverso.',`<p>Su un pezzo piccolo a pareti verticali questi parametri incidono poco sull’aspetto. Torna al profilo A e cambia una cosa alla volta, guardando l’anteprima. Spesso conta di più l’orientamento, o la posizione della cucitura.</p>`)}
+<div class="line">${go('calcolo','Calcola costo e ora di fine','','calc')}</div>
+<p class="small">Riferimenti · ${link('https://help.prusa3d.com/it/article/layer-e-perimetri_1748','Prusa · layer e perimetri')} · ${link('https://help.prusa3d.com/it/article/riempimento_42','Prusa · riempimento')} · ${link('https://help.prusa3d.com/it/article/materiale-di-supporto_1698','Prusa · supporti')}</p>`}
 function deltas(){
  const raw=[0,1,2,3].map(i=>[readNum('g'+i),readNum('t'+i)]);
  const diff=(v,b)=>Number.isFinite(v+b)?(v>b?'+':'')+fmt(v-b):'Da compilare';
