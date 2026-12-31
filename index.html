@@ -320,6 +320,11 @@ function giochi(){
   ['Interferenza','Il contrario del gioco: una parte è più grande della sede.','Cavo da 5,4 in gola da 5,25: entra solo forzando']
  ])}
 
+${figura('0 0 560 262','Tre sezioni di un fermacavo. Disegno: gola di 5,4 mm e cavo di 5 mm, gioco 0,4 mm. Pezzo reale: gola di 5,25 mm, scostamento −0,15 mm, gioco 0,25 mm. Interferenza: cavo di 5,4 mm più largo della gola, entra solo forzando.',`
+<defs><clipPath id="pareteInterf"><path d="M380 70H404V180H380zM516 70H540V180H516z"/></clipPath></defs>
+${[[20,124,50,'Disegno'],[200,112,50,'Pezzo reale'],[380,112,62,'Interferenza']].map(([x,w,r,t],k)=>{const c=x+80;return `<path d="M${x} 70H${c-w/2}V180H${c+w/2}V70H${x+160}V210H${x}Z" fill="#db6735"/>${k===1?`<path d="M${c-62} 70V180H${c+62}V70" fill="none" stroke="#173f39" stroke-width="1.5" stroke-dasharray="5 4"/>`:''}<circle cx="${c}" cy="${180-r}" r="${r}" fill="#147669" opacity="${k===2?.85:1}"/><circle cx="${c}" cy="${180-r}" r="${r*.45}" fill="#a8d5c6"/><text x="${x}" y="40" ${FT} font-size="14">${t}</text>`}).join('')}
+<circle cx="460" cy="118" r="62" fill="#b63b1b" clip-path="url(#pareteInterf)"/>
+<g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f"><text x="20" y="232">gola 5,4 · cavo 5,0</text><text x="20" y="250" font-weight="700" fill="#08665c">gioco 0,4 mm</text><text x="200" y="232">gola 5,25 (tratteggio: 5,4)</text><text x="200" y="250" font-weight="700" fill="#08665c">gioco 0,25 mm</text><text x="380" y="232">cavo 5,4 · gola 5,25</text><text x="380" y="250" font-weight="700" fill="#b63b1b">entra solo forzando</text></g>`,'Giochi molto ingranditi per renderli visibili. In rosso la parte del cavo che dovrebbe stare dentro la parete.')}
  <h2>Perché i vuoti stampati escono più stretti</h2>
  <p>Nella stampa FDM le gole, i fori e le fessure tendono a risultare un po’ più piccoli del disegno. Le cause sono note e si sommano.</p>
  ${list([
@@ -330,6 +335,13 @@ function giochi(){
  ])}
  <p>Per questo non esiste un gioco valido sempre. Dipende da macchina, materiale, profilo e orientamento. Il metodo corretto è misurare, stampare provini e scegliere sul risultato.</p>
 
+${figura('0 0 560 262','A sinistra un foro quadrato visto dall’alto: il contorno reale è più piccolo del disegno tratteggiato e ha gli angoli arrotondati. A destra la sezione del bordo di un foro: le tracce sporgono un poco verso il vuoto e il primo strato, più schiacciato, sporge di più.',`
+<rect x="30" y="50" width="220" height="180" rx="6" fill="#db6735"/><rect x="72" y="72" width="136" height="136" rx="18" fill="#f7faf8"/><rect x="66" y="66" width="148" height="148" fill="none" stroke="#173f39" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g fill="#db6735">${Array.from({length:9},(_,k)=>`<rect x="330" y="${66+k*16}" width="${k===8?106:96}" height="14" rx="7"/>`).join('')}</g>
+<path d="M422 52V214" stroke="#173f39" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M310 216H540" stroke="#147669" stroke-width="5"/>
+<g stroke="#173f39" stroke-width="1.2" fill="none"><path d="M150 72L170 40"/><path d="M78 202L52 240"/><path d="M432 205L462 180"/><path d="M425 120L462 110"/></g>
+<g ${FT} font-size="14"><text x="30" y="20">Vista dall’alto</text><text x="310" y="20">Sezione del bordo</text></g>
+<g font-family="Segoe UI,Arial" font-size="12" fill="#38564f"><text x="174" y="38">bordo verso l’interno</text><text x="14" y="256">angolo arrotondato</text><text x="466" y="114">tracce che</text><text x="466" y="129">sporgono</text><text x="466" y="184">primo strato</text><text x="466" y="199">più largo</text><text x="372" y="244">tratteggio: bordo del disegno</text><text x="134" y="256">tratteggio: foro disegnato</text><text x="440" y="60">foro</text></g>`,'Schema qualitativo, non in scala. Il ritiro del materiale non è disegnato: cambia con il materiale e con la forma del pezzo.')}
  <h2>Fori verticali e fori orizzontali</h2>
  <p>Lo stesso foro non esce uguale in tutte le direzioni. Un foro con l’asse verticale, perpendicolare al piatto, è formato da tanti anelli sovrapposti: se il profilo è adatto risulta tondo, solo un po’ più stretto del disegno. Un foro con l’asse orizzontale, invece, si costruisce strato dopo strato come un arco. La parte bassa e i fianchi vengono bene. La parte alta è una sporgenza: le prime tracce del tetto poggiano sul vuoto e tendono a cedere, e il foro esce leggermente schiacciato in alto.</p>
  ${list([
@@ -339,8 +351,27 @@ function giochi(){
  ])}
  <p>Lo stesso vale per le gole del fermacavo. Per questo il laboratorio chiede di stampare i tre provini con il canale verso l’alto, come sarà il pezzo finale.</p>
 
+${figura('0 0 560 250','Tre fori. Con l’asse verticale il foro è fatto di anelli sovrapposti e resta tondo. Con l’asse orizzontale il tetto del foro è una sporgenza e cede. Con la sommità a goccia le pareti salgono inclinate e non servono supporti.',`
+<g fill="none" stroke="#db6735" stroke-width="11">${[0,1,2,3,4].map(k=>`<ellipse cx="100" cy="${170-k*22}" rx="54" ry="16"/>`).join('')}</g>
+<g fill="none" stroke="#ec8a5e" stroke-width="2"><ellipse cx="100" cy="82" rx="54" ry="16"/></g>
+<rect x="200" y="60" width="160" height="140" fill="#db6735"/><g stroke="#fff" opacity=".35">${Array.from({length:13},(_,k)=>`<path d="M200 ${70+k*10}H360"/>`).join('')}</g>
+<circle cx="280" cy="135" r="45" fill="#f7faf8"/><g fill="none" stroke="#c25a2d" stroke-width="4" stroke-linecap="round"><path d="M248 104Q280 128 312 104"/><path d="M256 98Q280 116 304 98"/></g>
+<rect x="390" y="60" width="160" height="140" fill="#db6735"/><g stroke="#fff" opacity=".35">${Array.from({length:13},(_,k)=>`<path d="M390 ${70+k*10}H550"/>`).join('')}</g>
+<path d="M438.2 116.2L470 84.4L501.8 116.2A45 45 0 1 1 438.2 116.2Z" fill="#f7faf8"/>
+<g ${FT} font-size="14"><text x="40" y="34">Asse verticale</text><text x="200" y="34">Asse orizzontale</text><text x="390" y="34">Sommità a goccia</text></g>
+<g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f"><text x="40" y="222">anelli sovrapposti:</text><text x="40" y="238">resta tondo</text><text x="200" y="222">il tetto è una sporgenza:</text><text x="200" y="238">cede un poco</text><text x="390" y="222">pareti inclinate:</text><text x="390" y="238">nessun supporto</text></g>`,'Schema qualitativo. Le righe chiare indicano gli strati, sempre orizzontali sul piatto.')}
  <h2>Usare il calibro</h2>
  <p>Il calibro a corsoio ha tre parti di misura: i <b>becchi esterni</b>, per spessori e diametri, i <b>becchi interni</b>, piccoli e rivolti all’esterno, per fori e gole, e l’<b>asta di profondità</b> che esce dal fondo. Quelli digitali leggono di solito al centesimo di millimetro. Quelli a nonio, a seconda del modello, al ventesimo o al cinquantesimo.</p>
+${figura('0 0 560 256','Schema di un calibro a corsoio digitale. I becchi esterni, in basso, stringono un cavo. I becchi interni, in alto, entrano in fori e gole. L’asta di profondità esce dall’estremità del regolo. Il display segna 5,10 mm.',`
+<rect x="40" y="120" width="486" height="28" rx="3" fill="#e3ede8" stroke="#8fb5a8"/>
+<g stroke="#8fb5a8">${Array.from({length:34},(_,k)=>`<path d="M${250+k*8} 120v${k%5?7:12}"/>`).join('')}</g>
+<path d="M40 120V148H70V232H58Q40 232 40 214Z" fill="#1c4d45"/><path d="M40 120V72H50L56 120Z" fill="#1c4d45"/>
+<path d="M130 108H240V160H160V232H142Q130 232 130 220Z" fill="#305d51"/><path d="M130 108V72H140L146 108Z" fill="#305d51"/>
+<rect x="166" y="116" width="66" height="22" rx="3" fill="#f7faf8"/><text x="199" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="13" font-weight="700" fill="#173f39">5,10</text>
+<path d="M526 132H552" stroke="#1c4d45" stroke-width="4"/>
+<circle cx="100" cy="204" r="30" fill="#147669"/><circle cx="100" cy="204" r="13" fill="#a8d5c6"/>
+<g stroke="#173f39" stroke-width="1.2" fill="none"><path d="M54 72L78 46"/><path d="M548 136L500 196"/></g>
+<g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f"><text x="82" y="44" ${FT} font-size="13.5">becchi interni</text><text x="82" y="60">fori e gole</text><text x="180" y="196" ${FT} font-size="13.5">becchi esterni</text><text x="180" y="212">spessori e diametri, senza stringere</text><text x="380" y="214" ${FT} font-size="13.5">asta di profondità</text><text x="250" y="102">regolo</text></g>`,'Schema funzionale: forma e comandi cambiano da un modello all’altro. Azzera sempre a becchi chiusi e puliti.')}
  ${list([
   'Pulisci i becchi e azzera lo strumento a becchi chiusi.',
   'Appoggia i becchi perpendicolari al pezzo. Una misura storta legge un valore più grande.',
@@ -371,7 +402,7 @@ function giochi(){
   ['B','5,33 − 5,5 = −0,17 mm','0,23 mm','Scorre bene'],
   ['C','5,52 − 5,7 = −0,18 mm','0,42 mm','Troppo largo']
  ])}
- <p>La scelta è B: la gola più stretta che lavora bene. C’è però un’informazione in più. Tutte e tre le gole escono circa 0,15–0,18 mm più strette del disegno: è uno <b>scostamento sistematico</b> di questa macchina con questo materiale e profilo. Nei progetti successivi, a parità di condizioni, puoi tenerne conto fin dall’inizio.</p>`)}
+ ${figura('0 0 560 226','Gioco totale reale dei tre provini sul cavo da 5,1 mm: A 0,05 mm, forza e segna; B 0,23 mm, scorre bene; C 0,42 mm, troppo largo.',`<rect x="10" y="98" width="540" height="52" rx="6" fill="#dceee7"/><path d="M300 44V196" stroke="#173f39" stroke-width="1.5"/><g font-family="Segoe UI,Arial" font-size="11.5" fill="#38564f" text-anchor="middle">${[0,1,2,3,4].map(k=>`<path d="M${300+k*50} 196v6" stroke="#173f39"/><text x="${300+k*50}" y="216">${String(k/10).replace('.',',')}</text>`).join('')}</g>${[['A','5,3','5,15',.05,'forza e segna','#b63b1b'],['B','5,5','5,33',.23,'scorre bene','#08665c'],['C','5,7','5,52',.42,'troppo largo','#b0700c']].map(([n,p,m,g,e,c],k)=>{const y=62+k*50;return `<text x="20" y="${y}" ${FT} font-size="13.5">${n} · progetto ${p} · misurata ${m}</text><text x="20" y="${y+18}" font-family="Segoe UI,Arial" font-size="12.5" font-weight="700" fill="${c}">${e}</text><rect x="300" y="${y-6}" width="${g*500}" height="18" rx="3" fill="${c}"/><text x="${306+g*500}" y="${y+8}" font-family="Segoe UI,Arial" font-size="12.5" fill="#173f39">${String(g).replace('.',',')}</text>`}).join('')}<text x="300" y="30" ${FT} font-size="13">gioco totale reale (mm)</text>`,'Cavo di riferimento 5,1 mm. Tutte le gole escono circa 0,15–0,18 mm più strette del disegno.')}<p>La scelta è B: la gola più stretta che lavora bene. C’è però un’informazione in più. Tutte e tre le gole escono circa 0,15–0,18 mm più strette del disegno: è uno <b>scostamento sistematico</b> di questa macchina con questo materiale e profilo. Nei progetti successivi, a parità di condizioni, puoi tenerne conto fin dall’inizio.</p>`)}
  <h2>Una scheda dei giochi da riusare</h2>
  <p>Il risultato di una serie di provini vale più del singolo pezzo. Se lo annoti bene, la prossima volta parti da un valore già provato e stampi un solo provino di conferma invece di tre.</p>
  ${table(['Voce','Esempio'],[
