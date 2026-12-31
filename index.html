@@ -514,6 +514,13 @@ function diagnosi(){
   ['4. Prova','Cambia una sola cosa e stampa un provino piccolo, non il pezzo intero.','Stesso file, stesso profilo, con un bordo di adesione.'],
   ['5. Registra','Annota file, profilo, modifica ed esito misurato.','Angolo alzato di 0,2 mm. Bordo utile, lo tengo.']
  ])}
+${figura('0 0 560 214','Il metodo in cinque passi: osserva, descrivi, ipotizza, prova, registra. Una linea separa i primi due passi, che raccolgono fatti, dagli ultimi tre, che lavorano su ipotesi. Se il difetto resta si riparte dall’osservazione.',`
+${[['1','Osserva','a freddo,','da più lati'],['2','Descrivi','cosa, dove,','da quando'],['3','Ipotizza','una o due','cause'],['4','Prova','una sola','modifica'],['5','Registra','file, profilo,','esito']].map(([n,t,a,b],k)=>{const x=12+k*110;return `<rect x="${x}" y="60" width="96" height="92" rx="8" fill="${k<2?'#dceee7':'#f7e3d8'}" stroke="${k<2?'#8fb5a8':'#e0b79f'}"/><circle cx="${x+20}" cy="82" r="12" fill="${k<2?'#147669':'#c5431e'}"/><text x="${x+20}" y="87" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#fff">${n}</text><text x="${x+38}" y="87" ${FT} font-size="13.5">${t}</text><text x="${x+10}" y="118" font-family="Segoe UI,Arial" font-size="12" fill="#38564f">${a}</text><text x="${x+10}" y="134" font-family="Segoe UI,Arial" font-size="12" fill="#38564f">${b}</text>`}).join('')}
+${[0,1,2,3].map(k=>freccia(110+k*110,106,120+k*110,106)).join('')}
+<path d="M225 40V172" stroke="#173f39" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M500 152V190H60V156" fill="none" stroke="#305d51" stroke-width="2"/>${freccia(60,170,60,154)}
+<g ${FT} font-size="13"><text x="12" y="32" fill="#08665c">fatti</text><text x="236" y="32" fill="#b63b1b">ipotesi e prove</text></g>
+<text x="280" y="206" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f">se il difetto resta, riparti dall’osservazione</text>`,'«È venuta storta» è un giudizio. «L’angolo destro si alza di 1,5 mm da metà altezza» è un’osservazione che si può confrontare con la prova successiva.')}
  <p>La differenza fra il passo 2 e il passo 3 è la più importante. «La stampa è venuta storta» è un giudizio. «L’angolo destro si è alzato di 1,5 mm a partire da metà altezza» è un’osservazione: si può confrontare con la prova successiva.</p>
 
  <h2>Quando compare il difetto conta quanto la forma</h2>
@@ -526,12 +533,33 @@ function diagnosi(){
   ['compare su tutte le stampe da un certo giorno','Qualcosa è cambiato: bobina, piatto, profilo, aggiornamento, ambiente.'],
   ['è comparso dopo un cambio di bobina','Materiale: tipo, profilo associato, umidità, stato della bobina.']
  ])}
+${figura('0 0 560 196','Linea del tempo di una stampa con cinque momenti in cui può comparire un difetto e il primo sospettato per ciascuno: anteprima e file; primo strato e adesione; angoli dopo alcuni strati e ritiro; quote precise e geometria locale; da un certo giorno e qualcosa che è cambiato.',`
+${freccia(20,98,544,98)}
+<g fill="none" stroke="#1c4d45" stroke-width="2">
+<rect x="40" y="40" width="44" height="30" rx="3" fill="#e3ede8"/><path d="M54 78h16M62 70v8"/>
+<path d="M150 74H218" stroke="#147669" stroke-width="5"/><path d="M158 68H210" stroke="#db6735" stroke-width="6"/>
+<path d="M258 74H322" stroke="#147669" stroke-width="5"/>
+<path d="M370 74H434" stroke="#147669" stroke-width="5"/>
+<circle cx="502" cy="56" r="20" fill="#e3ede8"/><circle cx="502" cy="56" r="7"/></g>
+<path d="M262 70V44H306Q318 44 324 34V58Q316 70 304 70Z" fill="#db6735"/>
+<path d="M376 70V36H428V70H416V52H388V70Z" fill="#db6735"/><path d="M388 52Q402 62 416 52" fill="none" stroke="#b63b1b" stroke-width="2"/>
+${[62,184,290,398,506].map(x=>`<circle cx="${x}" cy="98" r="6" fill="#173f39"/>`).join('')}
+<g font-family="Segoe UI,Arial" font-size="12" fill="#38564f" text-anchor="middle">${[[62,'già in anteprima','file: modello,','profilo'],[184,'primo strato','adesione','al piatto'],[290,'dopo alcuni strati','ritiro,','sugli angoli'],[398,'a certe quote','geometria','locale'],[506,'da un certo giorno','che cosa','è cambiato?']].map(([x,t,a,b])=>`<text x="${x}" y="126" font-weight="700" fill="#173f39">${t}</text><text x="${x}" y="146">${a}</text><text x="${x}" y="162">${b}</text>`).join('')}</g>
+<text x="20" y="188" font-family="Segoe UI,Arial" font-size="12" fill="#08665c">quando compare → che cosa sospettare per primo</text>`,'Simboli schematici. Il momento in cui compare il difetto restringe il campo, ma la causa resta un’ipotesi da provare.')}
  <p>Per questo conviene osservare almeno i primi strati di ogni stampa nuova. Molti problemi si riconoscono nei primi minuti. Fermare presto costa meno che scoprire il difetto a fine lavoro.</p>
 
  <h2>Nell’anteprima o nella macchina?</h2>
  <p>La prima domanda da porsi è sempre questa. Apri il progetto nello slicer, scorri gli strati fino alla quota del difetto e confronta. Se nell’anteprima la parete manca, il ponte non ha appoggi o il foro è già più piccolo del previsto, il problema è nel file. Lo correggi al computer, senza toccare la stampante.</p>
  <p>Se invece l’anteprima è corretta e il pezzo no, la causa va cercata in materiale, piatto, ambiente o macchina. In questo caso parti dalle verifiche più semplici e meno invasive: stato della bobina, superficie del piatto, profilo selezionato. Le operazioni di manutenzione e calibrazione si fanno solo seguendo il manuale della X2D.</p>
 
+${figura('0 0 560 232','Domanda iniziale: il difetto è già nell’anteprima? Se sì, il problema è nel file: modello, orientamento o profilo, da correggere al computer. Se no, si cerca in materiale, piatto, ambiente o macchina, partendo dalle verifiche più semplici; manutenzione e calibrazioni solo seguendo il manuale.',`
+<path d="M280 14L420 64L280 114L140 64Z" fill="#e3ede8" stroke="#1c4d45" stroke-width="2"/>
+<text x="280" y="60" text-anchor="middle" ${FT} font-size="13.5">Il difetto è già</text><text x="280" y="78" text-anchor="middle" ${FT} font-size="13.5">nell’anteprima?</text>
+<path d="M150 64H110V138" fill="none" stroke="#305d51" stroke-width="2"/>${freccia(110,124,110,140)}<path d="M410 64H450V138" fill="none" stroke="#305d51" stroke-width="2"/>${freccia(450,124,450,140)}
+<text x="124" y="56" ${FT} font-size="13" fill="#08665c">sì</text><text x="420" y="56" ${FT} font-size="13" fill="#b63b1b">no</text>
+<rect x="12" y="142" width="250" height="80" rx="8" fill="#dceee7" stroke="#8fb5a8"/><rect x="298" y="142" width="250" height="80" rx="8" fill="#f7e3d8" stroke="#e0b79f"/>
+<g ${FT} font-size="13.5"><text x="26" y="166">Nel file</text><text x="312" y="166">Materiale, piatto, ambiente</text></g>
+<g font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f"><text x="26" y="188">modello, orientamento, profilo:</text><text x="26" y="206">si corregge al computer</text><text x="312" y="188">prima bobina, piatto, profilo;</text><text x="312" y="206">manutenzione solo da manuale</text></g>`,'Scorri gli strati dello slicer fino alla quota del difetto e confronta con il pezzo.')}
  <h2>Errori da evitare</h2>
  ${list([
   '<b>Cambiare più parametri insieme.</b> Se il pezzo migliora, non sai quale modifica ha funzionato. Se peggiora, non sai quale annullare.',
@@ -549,7 +577,7 @@ function diagnosi(){
   ['Prova 1','Stesso file e profilo. Piatto pulito secondo le sue istruzioni. Angolo destro 1,2 mm: cambia poco.'],
   ['Prova 2','Come la prova 1, con bordo di adesione da 5 mm. Angolo destro 0,2 mm.'],
   ['Decisione','Tengo il bordo per questo pezzo. Nel modello arrotondo anche gli angoli della base.']
- ])+'<p>La prima prova non ha risolto, ma non è stata inutile: ha escluso la causa più semplice. La seconda ha cambiato una sola cosa e il risultato si misura. Il diario resta valido anche fra un mese, quando lo stesso difetto ricomparirà su un altro pezzo lungo.</p>')}
+ ])+''+figura('0 0 560 206','A sinistra il portacavi visto di lato con l’angolo destro sollevato dal piatto. A destra l’altezza dell’angolo nelle tre stampe: 1,5 mm alla partenza, 1,2 mm con il piatto pulito, 0,2 mm con il bordo di adesione da 5 mm.',`<path d="M20 160H250" stroke="#147669" stroke-width="5"/><path d="M30 157H170Q206 157 236 132V118Q206 143 170 143H30Z" fill="#db6735"/><g stroke="#173f39" stroke-width="1.2" fill="none"><path d="M244 157V132M238 157h12M238 132h12"/></g><text x="20" y="40" ${FT} font-size="14">Portacavi 80 × 20 mm</text><text x="20" y="58" font-family="Segoe UI,Arial" font-size="12.5" fill="#38564f">vista di lato, sollevamento ingrandito</text><text x="252" y="150" font-family="Segoe UI,Arial" font-size="12" fill="#38564f">1,5</text>${[['Partenza',1.5,'#b63b1b'],['Prova 1 · piatto pulito',1.2,'#b0700c'],['Prova 2 · bordo da 5 mm',.2,'#08665c']].map(([t,v,c],k)=>{const y=46+k*54;return `<text x="300" y="${y}" ${FT} font-size="13">${t}</text><rect x="300" y="${y+8}" width="${v*133}" height="16" rx="3" fill="${c}"/><text x="${306+v*133}" y="${y+21}" font-family="Segoe UI,Arial" font-size="12.5" fill="#173f39">${String(v).replace('.',',')} mm</text>`}).join('')}<text x="300" y="198" font-family="Segoe UI,Arial" font-size="12" fill="#38564f">angolo destro sollevato, misurato a freddo</text>`,'Valori dell’esempio. Ogni prova cambia una sola cosa rispetto alla precedente.')+'<p>La prima prova non ha risolto, ma non è stata inutile: ha escluso la causa più semplice. La seconda ha cambiato una sola cosa e il risultato si misura. Il diario resta valido anche fra un mese, quando lo stesso difetto ricomparirà su un altro pezzo lungo.</p>')}
 
  <h2>In pratica</h2><p>Seleziona il disegno più simile al difetto che osservi. I disegni sono schematici. Una stessa forma può avere più cause.</p>
  <div class="sintomi">${difetti.map((v,i)=>`<button data-act="sintomo-${i}" aria-pressed="false">${svg('0 0 128 80',v.nome,`<path d="M7 71H121" stroke="#154d42" stroke-width="5"/><g stroke="#c34b21" stroke-linecap="round" fill="none">${v.disegno}</g>`)}<span>${v.titolo}</span></button>`).join('')}</div>
